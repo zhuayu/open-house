@@ -17,7 +17,7 @@
       const acc2=css.getPropertyValue('--accent-2').trim();
       const text2=css.getPropertyValue('--text-2').trim();
       const border=css.getPropertyValue('--border').trim();
-      new Chart(document.getElementById('c'),{type:'line',
+      renderExampleChart(document.getElementById('c'),{type:'line',
         data:{labels:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'],
           datasets:[
             {label:'DAU (K)',data:[12,14,15,19,24,28,33,38,45,51,58,66],

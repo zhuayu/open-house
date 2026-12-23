@@ -16,7 +16,7 @@
       const a1=css.getPropertyValue('--accent').trim();
       const a2=css.getPropertyValue('--accent-2').trim();
       const text2=css.getPropertyValue('--text-2').trim();
-      new Chart(document.getElementById('c'),{type:'radar',
+      renderExampleChart(document.getElementById('c'),{type:'radar',
         data:{labels:['上手','美观','自定义','性能','导出','生态'],
           datasets:[
             {label:'html-ppt',data:[9,9,10,10,9,6],borderColor:a1,backgroundColor:a1+'33',borderWidth:3,pointRadius:5},

@@ -3371,9 +3371,8 @@ Writes <out|cwd>/<id>/{SKILL.md,open-design.json,README.md}.`);
 // Phase 4 / spec §11.5 / plan §3.W1 — `od plugin validate <folder>`.
 //
 // Pre-install lint pass against an author's working dir. Optionally
-// fetches the daemon's registry view so skill / DS / atom refs in
-// the manifest can be checked too; falls back to an empty registry
-// when --no-daemon is set or the daemon is unreachable.
+// fetches the daemon's registry view. Offline validation still checks
+// plugin-local files and the bundled craft sections.
 async function runPluginValidate(rest) {
   const flags = parseFlags(rest, {
     string:  new Set(['daemon-url']),
@@ -3384,8 +3383,9 @@ async function runPluginValidate(rest) {
   od plugin validate <folder> [--json] [--no-daemon] [--daemon-url <url>]
 
 Runs the plugin doctor against an unfinished plugin folder before
-install. Validates manifest shape, atom ids, until expressions, and
-context refs against the live daemon registry (skip with --no-daemon).
+install. Checks the manifest, local skills, atom ids, until expressions
+and context refs. Use --no-daemon to check bundled craft sections offline
+and skip the live skill and design system registries.
 
 Exit codes:
   0  doctor.ok = true
@@ -3404,7 +3404,7 @@ Exit codes:
     try {
       const designSystemWorkspaceHeaders =
         workspaceHeadersFromExplicitFlags(flags);
-      const [skillsResp, dsResp, atomsResp] = await Promise.all([
+      const [skillsResp, dsResp, atomsResp, craftResp] = await Promise.all([
         fetch(`${base}/api/skills`).catch(() => null),
         fetch(`${base}/api/design-systems`, {
           ...(designSystemWorkspaceHeaders
@@ -3412,16 +3412,21 @@ Exit codes:
             : {}),
         }).catch(() => null),
         fetch(`${base}/api/atoms`).catch(() => null),
+        fetch(`${base}/api/craft`).catch(() => null),
       ]);
-      const skills = (skillsResp?.ok ? (await skillsResp.json())?.skills : []) ?? [];
-      const designSystems = (dsResp?.ok ? (await dsResp.json())?.designSystems : []) ?? [];
-      const atoms = (atomsResp?.ok ? (await atomsResp.json())?.atoms : []) ?? [];
-      registry = {
-        skills:        skills.map((s) => ({ id: s.id, title: s.name ?? s.title, description: s.description })),
-        designSystems: designSystems.map((d) => ({ id: d.id, title: d.title })),
-        craft:         [],
-        atoms:         atoms.map((a) => ({ id: a.id, label: a.label })),
-      };
+      if (skillsResp || dsResp || atomsResp || craftResp) {
+        // An unavailable catalog must not discard the other live results.
+        const entries = async (response, key) => {
+          const list = response?.ok ? (await response.json().catch(() => null))?.[key] : [];
+          return Array.isArray(list) ? list.filter((item) => typeof item?.id === 'string') : [];
+        };
+        registry = {
+          skills: (await entries(skillsResp, 'skills')).map((s) => ({ id: s.id, title: s.name ?? s.title, description: s.description })),
+          designSystems: (await entries(dsResp, 'designSystems')).map((d) => ({ id: d.id, title: d.title })),
+          craft: (await entries(craftResp, 'craft')).filter((c) => c.bytes > 0).map((c) => ({ id: c.id, title: c.label })),
+          atoms: (await entries(atomsResp, 'atoms')).map((a) => ({ id: a.id, label: a.label })),
+        };
+      }
     } catch {
       registry = undefined;
     }
@@ -3430,7 +3435,7 @@ Exit codes:
   let result;
   try {
     const { validatePluginFolder, flattenValidationDiagnostics } = await import('./plugins/validate.js');
-    result = await validatePluginFolder({ folder, ...(registry ? { registry } : {}) });
+    result = await validatePluginFolder({ folder, checkLocalFiles: true, ...(registry ? { registry } : {}) });
     if (flags.json) {
       const flat = flattenValidationDiagnostics(result);
       process.stdout.write(JSON.stringify({

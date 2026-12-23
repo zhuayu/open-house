@@ -2,33 +2,33 @@
   "$schema": "https://open-design.ai/schemas/plugin.v1.json",
   "specVersion": "1.0.0",
   "name": "example-open-design-homepage",
-  "title": "OpenDesign Homepage",
+  "title": "openhouse Homepage",
   "title_i18n": {
-    "en": "OpenDesign Homepage",
-    "zh-CN": "OpenDesign 主页",
-    "zh-TW": "OpenDesign 主頁",
-    "ja": "OpenDesign ホームページ",
-    "ko": "OpenDesign 홈페이지",
-    "de": "OpenDesign Startseite",
-    "fr": "Page d'accueil OpenDesign",
-    "ru": "Главная страница OpenDesign",
-    "es": "Página principal de OpenDesign",
-    "pt-BR": "Página inicial OpenDesign",
-    "it": "Homepage OpenDesign",
-    "vi": "Trang chủ OpenDesign",
-    "pl": "Strona główna OpenDesign",
-    "id": "Beranda OpenDesign",
-    "nl": "OpenDesign startpagina",
-    "ar": "الصفحة الرئيسية OpenDesign",
-    "tr": "OpenDesign Ana Sayfası",
-    "uk": "Головна сторінка OpenDesign"
+    "en": "openhouse Homepage",
+    "zh-CN": "openhouse 主页",
+    "zh-TW": "openhouse 主頁",
+    "ja": "openhouse ホームページ",
+    "ko": "openhouse 홈페이지",
+    "de": "openhouse Startseite",
+    "fr": "Page d'accueil openhouse",
+    "ru": "Главная страница openhouse",
+    "es": "Página principal de openhouse",
+    "pt-BR": "Página inicial openhouse",
+    "it": "Homepage openhouse",
+    "vi": "Trang chủ openhouse",
+    "pl": "Strona główna openhouse",
+    "id": "Beranda openhouse",
+    "nl": "openhouse startpagina",
+    "ar": "الصفحة الرئيسية openhouse",
+    "tr": "openhouse Ana Sayfası",
+    "uk": "Головна сторінка openhouse"
   },
   "version": "1.0.0",
   "publishedAt": "2026-07-09T12:42:32Z",
-  "description": "A pixel-faithful mirror of the live open-design.ai homepage — an interactive WebGL/Three.js (React Three Fiber) hero built on Next.js. Features a real-time 3D \"OpenDesign\" wordmark (Draco-compressed geometry), a scattered sticker collage, custom variable fonts, cursor-reactive parallax, and scroll-driven motion. This is a first-party showcase of the visual ceiling OpenDesign targets for interactive marketing surfaces on the web — with all assets bundled locally (only the Draco decoder loads from a CDN, like the other WebGL examples), rendering in the sandboxed preview. Use as a reference for high-craft 3D landing pages, agent-native product sites, and motion-rich hero sections.",
+  "description": "An interactive openhouse landing page built with Next.js and React Three Fiber. Includes a 3D wordmark, sticker collage, custom fonts, cursor parallax and scroll-driven motion. Models are prepared at build time for offline preview.",
   "description_i18n": {
-    "en": "A pixel-faithful mirror of the live open-design.ai homepage — an interactive WebGL/Three.js (React Three Fiber) hero built on Next.js. Features a real-time 3D \"OpenDesign\" wordmark (Draco-compressed geometry), a scattered sticker collage, custom variable fonts, cursor-reactive parallax, and scroll-driven motion. This is a first-party showcase of the visual ceiling OpenDesign targets for interactive marketing surfaces on the web — with all assets bundled locally (only the Draco decoder loads from a CDN, like the other WebGL examples), rendering in the sandboxed preview. Use as a reference for high-craft 3D landing pages, agent-native product sites, and motion-rich hero sections.",
-    "zh-CN": "open-design.ai 官网主页的像素级镜像——基于 Next.js 的交互式 WebGL/Three.js(React Three Fiber)首屏。含实时 3D「OpenDesign」立体字(Draco 压缩几何)、散落贴纸拼贴、可变字体、光标视差和滚动驱动动效。这是 OpenDesign 面向 Web 交互营销页所追求的视觉天花板的官方范例——资产全部本地打包(仅 Draco 解码器走 CDN，同其他 WebGL 示例），可在沙箱预览中渲染。适合作为高工艺 3D 落地页、agent 原生产品站、动效丰富首屏的参考。"
+    "en": "An interactive openhouse landing page built with Next.js and React Three Fiber. Includes a 3D wordmark, sticker collage, custom fonts, cursor parallax and scroll-driven motion. Models are prepared at build time for offline preview.",
+    "zh-CN": "openhouse 互动主页示例，采用 Next.js 和 React Three Fiber 制作。包含三维字标、贴纸拼贴、可变字体、光标视差和滚动动效。构建时预处理模型，可离线预览。"
   },
   "license": "MIT",
   "author": {
@@ -72,13 +72,13 @@
     },
     "useCase": {
       "query": {
-        "en": "Mirror the live open-design.ai homepage: an interactive React Three Fiber / Next.js hero with a real-time 3D wordmark, sticker collage, variable fonts, cursor parallax, and scroll-driven motion. Fully self-contained and renders in the sandboxed preview.",
-        "zh-CN": "复刻 open-design.ai 官网主页：基于 React Three Fiber / Next.js 的交互式首屏，含实时 3D 立体字、贴纸拼贴、可变字体、光标视差和滚动驱动动效。完全自包含，可在沙箱预览中渲染。"
+        "en": "Mirror the live openhouse showcase: an interactive React Three Fiber / Next.js hero with a real-time 3D wordmark, sticker collage, variable fonts, cursor parallax, and scroll-driven motion. Fully self-contained and renders in the sandboxed preview.",
+        "zh-CN": "制作 openhouse 主页：基于 React Three Fiber / Next.js 的交互式首屏，含实时 3D 立体字、贴纸拼贴、可变字体、光标视差和滚动驱动动效。完全自包含，可在沙箱预览中渲染。"
       },
       "exampleOutputs": [
         {
           "path": "./example.html",
-          "title": "OpenDesign Homepage"
+          "title": "openhouse Homepage"
         }
       ]
     },
@@ -113,6 +113,7 @@
         "./assets/_next/static/chunks/turbopack-425288158aa66df2.js",
         "./assets/apple-icon.png",
         "./assets/bgm.mp3",
+        "./assets/geometry/models.js",
         "./assets/fonts/DepartureMono-Regular.otf",
         "./assets/fonts/GeistMono[wght].ttf",
         "./assets/fonts/TikTokSans.ttf",

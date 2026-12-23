@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { resolve, delimiter } from 'node:path'
 import { existsSync } from 'node:fs'
 import { buildWebKernel } from '../src/web/build.mjs'
+import { prepareShowcase } from './showcase.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const cwd = resolve(root, 'design')
@@ -20,6 +22,14 @@ function run(...args) {
 if (!existsSync(resolve(cwd, 'apps/desktop/node_modules/electron/path.txt'))) {
   throw new Error('Desktop dependencies are missing. See README.md for the project prerequisites.')
 }
+// A legacy design/node_modules/.pnpm can survive a workspace upgrade.
+// Distinct copies of Lexical break node identity even at the same version.
+const webRequire = createRequire(resolve(cwd,'apps/web/package.json'))
+const composerRequire = createRequire(webRequire.resolve('@lexical/react/LexicalComposer'))
+if (webRequire.resolve('lexical') !== composerRequire.resolve('lexical')) {
+  throw new Error('Duplicate Lexical modules. See the upgrade instructions in README.md before rebuilding.')
+}
+await prepareShowcase()
 await buildWebKernel()
 run('run', 'bootstrap')
 run('--filter','@open-design/desktop','build')

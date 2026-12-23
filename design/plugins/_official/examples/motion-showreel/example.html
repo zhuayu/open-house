@@ -52,7 +52,7 @@ html.od-export #main{left:0!important;top:0!important;transform:none!important}
    ============================================================ */
 const CFG = {
   duration: 15, w: 1920, h: 1080, bpm: 128, reducedAt: 14.6,
-  brand: 'OPEN DESIGN', role: 'motion designer', year: '2026',
+  brand: 'openhouse', role: 'motion designer', year: '2026',
   dark: '#202020', ink: '#26251E', green: '#87EA5C', paper: '#FAFAFA', deep: '#007106', pale: '#D0FFB5',
   footer: ['SHOWREEL 2026', '15 SECONDS', 'EVERY FRAME WRITTEN IN CODE', 'AVAILABLE FOR NEW PROJECTS']
 };
@@ -77,19 +77,19 @@ function text(s, x, y, size, fam, color, align = 'left', a = 1, track = 0) {
   if ('letterSpacing' in ctx) ctx.letterSpacing = track + 'px'; ctx.fillText(s, x, y); ctx.restore();
 }
 // A word drawn glyph by glyph; fx(i) returns {dx, dy, sx, sy, a, blur:[vx,vy]}
-// The Open Design mark (apps/web/public/logo.svg, 82×82 viewBox), drawn centred.
-const OD_MARK = new Path2D('M41 0.726562C76.5753 0.726562 82 6.15121 82 41.7266C82 77.3019 76.5753 82.7266 41 82.7266C5.42465 82.7266 0 77.3019 0 41.7266C0 6.15121 5.42465 0.726562 41 0.726562ZM40.8906 16.4258C26.9164 16.4258 15.5879 27.7543 15.5879 41.7285C15.5879 46.7757 15.5879 58.0219 15.5879 63.665C15.588 65.5281 17.091 67.0312 18.9541 67.0312H40.8906C54.8647 67.0311 66.1932 55.7026 66.1934 41.7285C66.1934 27.7544 54.8647 16.4259 40.8906 16.4258ZM40.8906 21.4863C52.0699 21.4864 61.1328 30.5492 61.1328 41.7285C61.1327 52.9078 52.0699 61.9706 40.8906 61.9707C29.7113 61.9707 20.6485 52.9078 20.6484 41.7285C20.6484 30.5491 29.7113 21.4863 40.8906 21.4863ZM32.6445 32.2549C31.9921 32.0027 31.3503 32.6469 31.5996 33.3037L39.3145 53.6045C39.6345 54.4468 40.877 54.2162 40.877 53.3145V41.6836H52.665C53.5605 41.6836 53.7908 40.4368 52.9551 40.1133L32.6445 32.2549Z');
+// The openhouse mark (apps/web/public/logo-mark.svg, 64×64 viewBox), drawn centred.
+const OD_MARK = new Path2D('M6 29Q6 25 9.2 22.6L27.8 7.6Q32 4.2 36.2 7.6L54.8 22.6Q58 25 58 29V49Q58 58 49 58H42V39C42 32 37.5 28 32 28S22 32 22 39V58H15Q6 58 6 49Z');
 function odMark(x, y, size, color, rot = 0) {
   if (size <= 0) return;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const k = size / 82; ctx.scale(k, k); ctx.translate(-41, -41.7266);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const k = size / 64; ctx.scale(k, k); ctx.translate(-32, -32);
   ctx.fillStyle = color; ctx.fill(OD_MARK); ctx.restore();
 }
 // The mark's outline drawn up to `p` (0 → 1) of its length, for the opener's draw-on.
 function odMarkStroke(x, y, size, color, rot, p, lw) {
   if (size <= 0 || p <= 0) return;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const k = size / 82; ctx.scale(k, k); ctx.translate(-41, -41.7266);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const k = size / 64; ctx.scale(k, k); ctx.translate(-32, -32);
   ctx.strokeStyle = color; ctx.lineWidth = lw / k; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  ctx.setLineDash([340 * p, 340]); ctx.stroke(OD_MARK); ctx.restore();
+  ctx.setLineDash([236 * p, 236]); ctx.stroke(OD_MARK); ctx.restore();
 }
 // Largest size up to `max` at which `s` fits `width` in family `fam`.
 function fitSize(s, fam, max, width) { ctx.font = fnt(max, fam); return Math.min(max, max * width / ctx.measureText(s).width); }
@@ -475,7 +475,7 @@ function fit() {
   const s = Math.min(window.innerWidth / CFG.w, window.innerHeight / CFG.h);
   main.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
 }
-// Inside an Open Design project the motion source player wraps the stage,
+// Inside an openhouse project the motion source player wraps the stage,
 // fits it and adds its own controls; leave both to it there.
 const hostPlayer = () => window.__odMotionSourcePlayer || main.parentElement.id !== 'viewport';
 const ownFit = fit;

@@ -1,9 +1,13 @@
 // Phase 4 / spec §11.5 / plan §3.W1 — validatePluginFolder.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
+import { loadCraftSections } from '../src/craft.js';
 import {
   flattenValidationDiagnostics,
   validatePluginFolder,
@@ -28,6 +32,122 @@ async function writeManifest(body: Record<string, unknown>) {
 async function writeSkill(body: string) {
   await writeFile(path.join(folder, 'SKILL.md'), body);
 }
+
+describe('plugin validate CLI', () => {
+  const registry = { skills: [], designSystems: [], atoms: [], craft: [] };
+  const design = path.resolve(import.meta.dirname, '../../..');
+  const example = path.join(design, 'plugins/_official/examples/open-design-homepage');
+
+  async function validateSkill(file: string) {
+    await writeManifest({
+      name: 'my-plugin', version: '1.0.0',
+      od: { context: { skills: [{ path: file }] } },
+    });
+    return validatePluginFolder({ folder, checkLocalFiles: true, registry });
+  }
+
+  async function cli(target: string, ...flags: string[]) {
+    const { stdout } = await promisify(execFile)(process.execPath, [
+      '--import', 'tsx', path.resolve(import.meta.dirname, '../src/cli.ts'),
+      'plugin', 'validate', target, '--json', ...flags,
+    ], {
+      cwd: design,
+      env: { PATH: process.env.PATH, HOME: path.dirname(folder), OD_DATA_DIR: path.dirname(folder) },
+    });
+    return JSON.parse(stdout);
+  }
+
+  it('checks nested skills as files and keeps global skill and design system diagnostics', async () => {
+    await mkdir(path.join(folder, 'guide'));
+    await writeFile(path.join(folder, 'guide/SKILL.md'), '# Instructions');
+    await writeManifest({
+      name: 'my-plugin', version: '1.0.0',
+      od: { context: {
+        skills: [{ path: 'guide/SKILL.md' }, { ref: 'guide/SKILL.md' }, { path: 'uninstalled' }],
+        designSystem: { ref: 'missing' },
+      } },
+    });
+    const result = await validatePluginFolder({ folder, registry, checkLocalFiles: true });
+    expect(result.ok).toBe(true);
+    expect(flattenValidationDiagnostics(result).map((d) => d.message)).toEqual([
+      "Unknown skill ref: 'guide/SKILL.md'", "Unknown skill ref: 'uninstalled'", "Unknown design-system ref: 'missing'",
+    ]);
+  });
+
+  it.each(['./missing.md', '../outside.md', './guide/../SKILL.md', './SKILL.md/', '/absolute.md', 'C:\\outside.md', '..\\outside.md', ''])(
+    'rejects missing or unsafe paths (%s)', async (file) => {
+      await writeSkill('# Good');
+      await writeFile(path.join(folder, '../outside.md'), '# Outside');
+      const result = await validateSkill(file);
+      expect(result.ok).toBe(false);
+      expect(flattenValidationDiagnostics(result)).toContainEqual(expect.objectContaining({ code: 'context.invalid-local-skill' }));
+    },
+  );
+
+  it.each(['', '   \n', '---\nname: my-plugin\n---\n'])('requires a nonempty skill body (%j)', async (source) => {
+    await writeSkill(source);
+    expect((await validateSkill('./SKILL.md')).ok).toBe(false);
+  });
+
+  it('rejects a linked root skill before reading the adapter', async () => {
+    const outside = path.join(folder, '../outside.md');
+    await writeFile(outside, '# Outside');
+    await symlink(outside, path.join(folder, 'SKILL.md'));
+    const result = await validateSkill('./SKILL.md');
+    expect(result.ok).toBe(false);
+    expect(result.resolveErrors[0]).toContain('SKILL.md');
+    await expect(cli(folder, '--no-daemon')).rejects.toMatchObject({
+      code: 4, stdout: expect.stringContaining('manifest.resolve'),
+    });
+  });
+
+  it('rejects a symlinked parent directory and a directory in place of a skill', async () => {
+    await writeFile(path.join(folder, '../outside.md'), '# Outside');
+    await symlink(path.dirname(folder), path.join(folder, 'link'), 'dir');
+    expect((await validateSkill('./link/outside.md')).ok).toBe(false);
+    await mkdir(path.join(folder, 'nested'));
+    expect((await validateSkill('./nested')).ok).toBe(false);
+  });
+
+  it('loads the bundled guidance offline and still reports unknown craft', async () => {
+    const slugs = ['pixel-discipline', 'typographic-rhythm'];
+    const loaded = await loadCraftSections(path.join(design, 'craft'), slugs);
+    expect(loaded.sections).toEqual(slugs);
+    expect(loaded.body).toContain('pixel ratio');
+    expect(loaded.body).toContain('line height');
+    expect(await cli(example, '--no-daemon')).toMatchObject({ ok: true, diagnostics: [] });
+    await writeManifest({ name: 'my-plugin', version: '1.0.0', od: { context: { craft: [...slugs, 'missing'] } } });
+    expect((await cli(folder, '--no-daemon')).diagnostics).toEqual([
+      { code: 'context.unresolved', severity: 'warning', message: "Unknown craft slug: 'missing'" },
+    ]);
+  });
+
+  it('honors the live craft catalog, including missing and empty sections', async () => {
+    const craft = [
+      { id: 'pixel-discipline', label: 'Pixels', bytes: 100 },
+      { id: 'typographic-rhythm', label: 'Rhythm', bytes: 100 },
+    ];
+    const server = createServer((req, res) => {
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify(req.url === '/api/craft' ? { craft } : { skills: [], designSystems: [], atoms: [] }));
+    });
+    try {
+      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+      const address = server.address();
+      if (!address || typeof address === 'string') throw new Error('Expected loopback address');
+      const url = `http://127.0.0.1:${address.port}`;
+      expect(await cli(example, '--daemon-url', url)).toMatchObject({ ok: true, diagnostics: [] });
+      craft.pop();
+      craft[0]!.bytes = 0;
+      expect((await cli(example, '--daemon-url', url)).diagnostics).toEqual([
+        { code: 'context.unresolved', severity: 'warning', message: "Unknown craft slug: 'pixel-discipline'" },
+        { code: 'context.unresolved', severity: 'warning', message: "Unknown craft slug: 'typographic-rhythm'" },
+      ]);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+});
 
 describe('validatePluginFolder', () => {
   it('passes a clean manifest + SKILL.md with no registry refs', async () => {

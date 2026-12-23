@@ -410,7 +410,11 @@ let rows   = SEED_ROWS.slice();
 let feed   = SEED_FEED.map(x => ({ ...x, when: new Date(Date.now() - x.mins * 60000), id: rid() }));
 let series = SEED_SERIES.slice();
 let lastRefresh = new Date();
-let autoOn = JSON.parse(localStorage.live_dashboard_auto || "true");
+// An opaque sandbox has no localStorage. Preserve the toggle for this session.
+let autoOn = true;
+try { autoOn = localStorage.live_dashboard_auto !== "false"; } catch {}
+const refreshSeconds = Number("{{refresh_seconds}}");
+const staleSeconds = Number("{{stale_after_seconds}}");
 let autoTimer = null;
 let busy = false;
 
@@ -604,11 +608,11 @@ function showToast(msg) {
 function updateTimes() {
   $("updatedAt").textContent = "Last refreshed " + timeAgo(lastRefresh);
   $("footerTime").textContent = "Last sync · " + lastRefresh.toLocaleTimeString();
-  const stale = (Date.now() - lastRefresh.getTime()) > ({{stale_after_seconds}} * 1000);
+  const stale = (Date.now() - lastRefresh.getTime()) > (staleSeconds * 1000);
   $("livePill").classList.toggle("stale", stale);
   $("liveText").textContent = stale ? ("Stale · " + timeAgo(lastRefresh)) : "Live · synced";
 }
-function startAuto() { stopAuto(); autoTimer = setInterval(()=>refresh({silent:true}), {{refresh_seconds}} * 1000); }
+function startAuto() { stopAuto(); autoTimer = setInterval(()=>refresh({silent:true}), refreshSeconds * 1000); }
 function stopAuto()  { if (autoTimer) clearInterval(autoTimer); autoTimer = null; }
 
 // .ws / .side-search / .nav-item are styled as clickable rows but they
@@ -625,19 +629,26 @@ document.addEventListener("keydown", (ev) => {
   t.click();
 });
 
-document.getElementById("refreshBtn").addEventListener("click", ()=>refresh());
-document.getElementById("autoBtn").addEventListener("click", () => {
-  autoOn = !autoOn;
-  document.getElementById("autoLbl").textContent = "Auto · " + (autoOn ? "on" : "off");
-  localStorage.live_dashboard_auto = JSON.stringify(autoOn);
-  autoOn ? startAuto() : stopAuto();
-});
-setInterval(updateTimes, 5000);
-setInterval(()=>renderFeed(), 15000);
+// Opening the authoring shell must not display a false live status or poll before setup.
+if (!people.length || series.length !== 7 || ![refreshSeconds, staleSeconds].every(n => Number.isFinite(n) && n > 0)) {
+  $("liveText").textContent = "Template · configure seed data and refresh intervals";
+  $("refreshBtn").disabled = $("autoBtn").disabled = true;
+} else {
+  $("autoLbl").textContent = "Auto · " + (autoOn ? "on" : "off");
+  document.getElementById("refreshBtn").addEventListener("click", ()=>refresh());
+  document.getElementById("autoBtn").addEventListener("click", () => {
+    autoOn = !autoOn;
+    document.getElementById("autoLbl").textContent = "Auto · " + (autoOn ? "on" : "off");
+    try { localStorage.live_dashboard_auto = JSON.stringify(autoOn); } catch {}
+    autoOn ? startAuto() : stopAuto();
+  });
+  setInterval(updateTimes, 5000);
+  setInterval(()=>renderFeed(), 15000);
 
-renderKpi(); renderSpark(); renderFeed(); renderRows(); updateTimes();
-if (autoOn) startAuto();
-setTimeout(()=>refresh({silent:true}), 600);   // refresh-on-open
+  renderKpi(); renderSpark(); renderFeed(); renderRows(); updateTimes();
+  if (autoOn) startAuto();
+  setTimeout(()=>refresh({silent:true}), 600);   // refresh-on-open
+}
 </script>
 </body>
 </html>

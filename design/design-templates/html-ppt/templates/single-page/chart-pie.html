@@ -25,7 +25,7 @@
       const css=getComputedStyle(document.documentElement);
       const colors=['--accent','--accent-2','--accent-3','--good','--warn'].map(k=>css.getPropertyValue(k).trim());
       const text2=css.getPropertyValue('--text-2').trim();
-      new Chart(document.getElementById('c'),{type:'doughnut',
+      renderExampleChart(document.getElementById('c'),{type:'doughnut',
         data:{labels:['写内容','挑版式','调样式','出图','动效'],
           datasets:[{data:[55,18,14,8,5],backgroundColor:colors,borderWidth:0}]},
         options:{cutout:'62%',plugins:{legend:{position:'right',labels:{color:text2}}}}});

@@ -292,8 +292,19 @@
           const thumbs = overview.querySelectorAll('.thumb');
           if (thumbs.length) {
             const scale = thumbs[0].clientWidth / 1920;
-            overview.querySelectorAll('.mini-slide').forEach(m => {
+            overview.querySelectorAll('.mini-slide').forEach((m, i) => {
               m.style.transform = 'scale(' + scale + ')';
+              // cloneNode copies markup but not canvas pixels. Snapshot the
+              // current chart when opening the overview, after first paint.
+              const charts = slides[i]?.querySelectorAll('canvas');
+              m.querySelectorAll('canvas').forEach((thumb, j) => {
+                const chart = charts?.[j];
+                if (!chart?.width || !chart.height) return;
+                thumb.width = chart.width;
+                thumb.height = chart.height;
+                thumb.style.width = thumb.style.height = '100%';
+                thumb.getContext('2d').drawImage(chart, 0, 0);
+              });
             });
           }
         });
@@ -958,3 +969,135 @@
     go(idx);
   });
 })();
+
+// Preserve Chart.js when available. This read-only canvas fallback is limited
+// to the chart configurations bundled in this example.
+function renderExampleChart(target, config) {
+  if (typeof window.Chart === 'function') return new window.Chart(target, config);
+  const canvas = target.canvas || target;
+  const ctx = canvas.getContext('2d');
+  const {labels, datasets} = config.data;
+  const color = d => d.borderColor || d.backgroundColor;
+  const values = datasets.flatMap(d => d.data.map(Number));
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', datasets.map(d => (d.label || '') + ' ' +
+    labels.map((l,i) => l + ' ' + d.data[i]).join(', ')).join(' / '));
+  Object.assign(canvas.style, {width:'100%', height:'100%', display:'block'});
+  function draw() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    ctx.scale(ratio, ratio);
+    const ink = config.options?.plugins?.legend?.labels?.color || '#57534b';
+    const size = Math.min(20, Math.max(11, w / 70));
+    ctx.font = size + 'px sans-serif';
+    ctx.textBaseline = 'middle';
+    function text(label, x, y, align = 'center') {
+      ctx.fillStyle = ink;
+      ctx.textAlign = align;
+      ctx.fillText(label, x, y);
+    }
+    function stroke(points, line, width = 1, fill) {
+      ctx.beginPath();
+      points.forEach(([x,y]) => ctx.lineTo(x,y));
+      if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+      ctx.lineWidth = width;
+      ctx.strokeStyle = line;
+      ctx.stroke();
+    }
+    const grid = 'rgba(128,128,128,.28)';
+    const first = datasets[0];
+    const tiny = h < 90;
+    if (config.type === 'doughnut') {
+      const radius = Math.min(w * .24, h * .39);
+      const total = first.data.reduce((a,b) => a+b, 0);
+      let start = -Math.PI / 2;
+      first.data.forEach((v,i) => {
+        const angle = v / total * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(w * .32, h / 2, radius, start, start + angle);
+        start += angle;
+        ctx.lineWidth = radius * .46;
+        ctx.strokeStyle = first.backgroundColor[i];
+        ctx.stroke();
+        ctx.fillStyle = first.backgroundColor[i];
+        const y = h / 2 + (i - (labels.length - 1) / 2) * 32;
+        ctx.fillRect(w * .69, y - 6, 12, 12);
+        text(labels[i] + ' ' + v + '%', w * .69 + 20, y, 'left');
+      });
+      return;
+    }
+    if (!tiny && config.options?.plugins?.legend?.display !== false) {
+      datasets.forEach((d,i) => {
+        const x = w * (i + .5) / datasets.length;
+        ctx.fillStyle = color(d);
+        ctx.fillRect(x - ctx.measureText(d.label || '').width / 2 - 18, h - 21, 12, 12);
+        text(d.label || '', x, h - 15);
+      });
+    }
+    if (config.type === 'radar') {
+      const r = Math.min((w - 120) / 2, (h - 100) / 2);
+      function point(i, v) {
+        const angle = i * Math.PI * 2 / labels.length;
+        return [w / 2 + Math.sin(angle) * r * v / 10, h / 2 - 17 - Math.cos(angle) * r * v / 10];
+      }
+      for (let v = 2; v <= 10; v += 2) stroke(labels.map((_,i) => point(i,v)), grid, 1, 'transparent');
+      labels.forEach((l,i) => {
+        stroke([point(i,0), point(i,10)], grid);
+        text(l, ...point(i,11.6));
+      });
+      datasets.forEach(d => stroke(d.data.map((v,i) => point(i,v)), color(d), d.borderWidth, d.backgroundColor));
+      return;
+    }
+    const bars = datasets.filter(d => (d.type || config.type) === 'bar');
+    const yScale = config.options?.scales?.y;
+    const zero = tiny || yScale?.beginAtZero === false ? [] : [0];
+    const lo = Math.min(...values, ...zero), hi = Math.max(...values, ...zero);
+    const top = tiny ? 3 : 15, bottom = tiny ? h - 3 : h - 60;
+    const left = tiny ? 1 : size * 4, step = (w - left - 2) / labels.length;
+    const x = i => tiny ? 1 + (w - 2) * i / Math.max(1, labels.length - 1) : left + step * (i + .5);
+    const y = n => bottom - (n - lo) * (bottom - top) / (hi - lo || 1);
+    if (!tiny) {
+      for (let i = 0; i <= 4; i++) {
+        const n = lo + (hi - lo) * i / 4;
+        stroke([[left, y(n)], [w, y(n)]], grid);
+        const tick = +n.toFixed(3);
+        text(yScale?.ticks?.callback?.(tick) ?? tick, left - 6, y(n), 'right');
+      }
+      const interval = Math.ceil((Math.max(...labels.map(l => ctx.measureText(l).width)) + 8) / step);
+      labels.forEach((l,i) => { if (!(i % interval)) text(l, x(i), bottom + 19); });
+    }
+    datasets.forEach(d => {
+      if (bars.includes(d)) {
+        const unit = step * .75 / bars.length;
+        ctx.fillStyle = d.backgroundColor;
+        d.data.forEach((n,i) => ctx.fillRect(x(i) - step * .375 + unit * bars.indexOf(d),
+          y(0), unit * .94, y(n) - y(0)));
+      } else {
+        const points = d.data.map((n,i) => [x(i), y(n)]);
+        ctx.setLineDash(d.borderDash || []);
+        if (d.fill) {
+          ctx.fillStyle = d.backgroundColor;
+          ctx.beginPath();
+          ctx.moveTo(x(0), bottom);
+          for (const [a,b] of points) ctx.lineTo(a,b);
+          ctx.lineTo(x(points.length - 1), bottom);
+          ctx.fill();
+        }
+        stroke(points, color(d), d.borderWidth || 2);
+        if (d.pointRadius) {
+          ctx.fillStyle = color(d);
+          for (const [a,b] of points) {
+            ctx.beginPath();
+            ctx.arc(a, b, d.pointRadius, 0, 2 * Math.PI);
+            ctx.fill();
+          }
+        }
+      }
+    });
+  }
+  new ResizeObserver(draw).observe(canvas);
+  draw();
+}

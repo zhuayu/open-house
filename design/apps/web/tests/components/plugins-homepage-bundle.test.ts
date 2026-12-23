@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
 const runtime = readFileSync(new URL(
@@ -8,6 +9,31 @@ const runtime = readFileSync(new URL(
 ), 'utf8');
 
 describe('bundled homepage hydration', () => {
+  it('ships usable artwork for each public work without exposing a protected post', () => {
+    const entry = new URL(
+      '../../../../plugins/_official/examples/open-design-homepage/example.html',
+      import.meta.url,
+    );
+    const { window } = new JSDOM(readFileSync(entry, 'utf8'));
+    try {
+      const grid = window.document.querySelector('#selected-work')!;
+      const links = Array.from(grid.querySelectorAll<HTMLAnchorElement>('a[data-work]'));
+      expect(links.map(link => link.dataset.work)).toEqual([
+        'reunimos', 'inspire_mono', 'wasm_design_utils', 'adrive', 'shore_icon', 'teambition',
+      ]);
+      for (const link of links) {
+        expect(link.getAttribute('aria-haspopup')).toBe('dialog');
+        const href = link.getAttribute('href')!;
+        expect(href).toMatch(/^\.\/assets\/work\/[\w-]+\.webp$/);
+        expect(readFileSync(new URL(href, entry)).toString('ascii', 8, 12)).toBe('WEBP');
+      }
+      expect(grid.querySelectorAll('a[href^="/"]')).toHaveLength(0);
+      expect(grid.querySelectorAll('a[target="_blank"][href^="https://"]')).toHaveLength(4);
+    } finally {
+      window.close();
+    }
+  });
+
   it.each(['relative', 'root-relative', 'absolute', 'workspace-scoped'] as const)(
     'starts the app after its %s script chunks register',
     async (mode) => {

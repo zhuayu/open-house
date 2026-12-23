@@ -24,6 +24,7 @@ import path from 'node:path';
 import type { RegistryView } from '@open-design/plugin-runtime';
 import { doctorPlugin, type DoctorReport, type Diagnostic } from './doctor.js';
 import { resolvePluginFolder } from './registry.js';
+import { checkCliContext, checkCliEntrypoints } from './validate-local.js';
 import type { ConnectorProbe } from './connector-gate.js';
 
 export interface ValidatePluginFolderInput {
@@ -31,10 +32,10 @@ export interface ValidatePluginFolderInput {
   // `open-design.json` / `SKILL.md` / `.claude-plugin/plugin.json`
   // for resolvePluginFolder() to succeed.
   folder: string;
-  // Optional pre-fetched registry. Tests pass a stub; CLI fetches
-  // from a reachable daemon. Empty / undefined means the validator
-  // skips registry-bound ref checks (skills / DS / craft refs in
-  // the manifest just emit warnings).
+  // CLI-only author checks. Draft generation retains its registry-only pass.
+  checkLocalFiles?: boolean;
+  // An empty registry reports unresolved refs. With no registry, the
+  // CLI checks only local skills and the bundled craft directory.
   registry?: RegistryView;
   // Optional connector probe. Same semantics as the post-install
   // doctor.
@@ -65,6 +66,10 @@ export async function validatePluginFolder(
 ): Promise<ValidatePluginFolderResult> {
   const folder = path.resolve(input.folder);
   const folderId = path.basename(folder).toLowerCase();
+  if (input.checkLocalFiles) {
+    const resolveErrors = await checkCliEntrypoints(folder);
+    if (resolveErrors.length) return { ok: false, folder, resolveErrors, resolveWarnings: [] };
+  }
   // Match the installer's safe-id check so the author sees the
   // same rejection they'll get at install time.
   const probe = await resolvePluginFolder({
@@ -84,11 +89,17 @@ export async function validatePluginFolder(
   }
 
   const doctor = doctorPlugin(probe.record, input.registry ?? EMPTY_REGISTRY, {
-    warnOnMissingRefs: !!input.registry,
+    // The CLI resolves global refs separately from plugin-local paths below.
+    warnOnMissingRefs: !!input.registry && !input.checkLocalFiles,
     ...(input.connectorProbe ? { connectorProbe: input.connectorProbe } : {}),
   });
+  if (input.checkLocalFiles) {
+    const issues = await checkCliContext(folder, probe.record.manifest, input.registry);
+    doctor.issues.push(...issues);
+    if (issues.some((issue) => issue.severity === 'error')) doctor.ok = false;
+  }
   return {
-    ok:              probe.warnings.length > 0 ? doctor.ok : doctor.ok,
+    ok:              doctor.ok,
     resolveErrors:   [],
     resolveWarnings: probe.warnings,
     doctor,

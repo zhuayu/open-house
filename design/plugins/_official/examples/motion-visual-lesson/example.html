@@ -4,7 +4,7 @@
 <meta name="od-motion-output" content="video">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bring Ideas to Life — Open Design Paper Story</title>
+<title>Bring Ideas to Life — openhouse Paper Story</title>
 <script src="assets/gsap.min.js"></script>
 <style>
 @font-face{font-family:Stack;src:url('assets/short-stack-regular.ttf') format('truetype');font-display:block}
@@ -41,7 +41,7 @@ html.od-export #main{left:0!important;top:0!important;transform:none!important}
 <script>
 /* ============================================================
    What Can You Design? — a 20-second paper-collage short.
-   A girl asks Open Design what it can design. Five working paper
+   A girl asks openhouse what it can design. Five working paper
    miniatures fold into a book of possibilities. One canvas, one clock: render(t) draws
    every frame purely from timeline time. Every texture (dry brush,
    crayon grain, newsprint, handwriting, knit) and every cut-paper
@@ -53,7 +53,7 @@ const CFG = {
   night: '#262D70', night2: '#30398A', night3: '#1E2462', star: '#26251E', tile: '#26251E', accent: '#7CE15A',
   girlSweater: '#2E9C82', skin: '#EDB98F', hair: '#3A2723', clip: '#F2C53D', cheek: '#F09AA0',
   ink: '#2B2550', pen: '#3B62B5', red: '#D8443A', paper: '#FFFCF3', wall: '#4A3A8A', yellow: '#F4C443', curtain: '#EE8E96', wood: '#C8914F',
-  question: ['OpenDesign,', 'what can you', 'design?'],
+  question: ['openhouse,', 'what can you', 'design?'],
   answer: ['It starts with', 'your idea.'],
   invitation: ['What will', 'you', 'design?']
 };
@@ -213,14 +213,21 @@ function limb(g, pts, w, color, pawR, pawColor, o = {}) {
   if(pawR)cut(g,ell(hx,hy,pawR,pawR*1.08,955,.035,26),pawColor,{rim:1.4,step:3,seed:955,brush:.4});
 }
 
-/* ---------- the Open Design buddy (from the logo mark) ---------- */
-// Body painted once at R = 320: a dark cut-paper tile with the logo's white ring and green cursor badge.
+/* ---------- the openhouse buddy (from the logo mark) ---------- */
+// Body painted once at R = 320: a dark cut-paper tile with an arched doorway and green cursor badge.
 const BUD_R = 320, BUD_S = BUD_R * 0.92, BUD_r = BUD_S * 0.62;
-const ringPts = (r) => { const p = arcPts(0, 0, r, -Math.PI / 2, Math.PI / 2, 24); p.push([-r * 0.88, r]); p.push(...arcPts(-r * 0.88, r * 0.88, r * 0.12, Math.PI / 2, Math.PI, 4)); p.push(...arcPts(0, 0, r, Math.PI, Math.PI * 1.5, 16)); return p; };
+// A cut-paper roof frames the expression. The arch stays open at the base.
+const housePts = r => [
+  [-r, -0.13*r], [-0.94*r, -0.29*r], [-0.12*r, -0.99*r], [0, -1.04*r],
+  [0.12*r, -0.99*r], [0.94*r, -0.29*r], [r, -0.13*r],
+  ...arcPts(0.82*r, 0.78*r, 0.18*r, 0, Math.PI/2, 5),
+  ...arcPts(-0.82*r, 0.78*r, 0.18*r, Math.PI/2, Math.PI, 5),
+];
 const BUD = layer(700, 700, g => { g.translate(350, 350); const S = BUD_S, r = BUD_r;
   cut(g, rrPts(-S, -S, S * 2, S * 2, S * 0.62, 10), CFG.tile, { rim: 6, seed: 7, brush: 0.55, grainA: 0.5, shade: false });
-  cut(g, ringPts(r), '#F7F2E6', { rim: 0, seed: 8, brush: 0.6, grainA: 0.5 });
-  cut(g, ell(0, 0, r * 0.8, r * 0.8, 9, 0.01), CFG.tile, { rim: 0, seed: 9, brush: 0.55, grainA: 0.5, shade: false });
+  cut(g, housePts(r), '#F7F2E6', { rim: 0, seed: 8, brush: 0.6, grainA: 0.5 });
+  const doorway = [[-0.69*r, r], ...arcPts(0, 0.13*r, 0.69*r, Math.PI, 2*Math.PI, 32), [0.69*r, r]];
+  cut(g, doorway, CFG.tile, { rim: 0, seed: 9, brush: 0.55, grainA: 0.5, shade: false });
   g.save(); g.translate(S * 0.62, S * 0.6); g.scale(2.6, 2.6); cut(g, [[-14, -16], [18, -3], [3, 2], [-3, 18]], CFG.accent, { rim: 1.6, step: 3, seed: 10, brush: 0.6 }); g.restore();
   g.fillStyle = CFG.cheek; g.globalAlpha = 0.8; [-1, 1].forEach(s => { g.beginPath(); g.ellipse(s * r * 0.47, r * 0.16, r * 0.11, r * 0.07, 0, 0, TAU); g.fill(); }); });
 // expr: smile | o | closed | content | wow | squint
@@ -561,7 +568,7 @@ function booklet(x,y,scale,open,t,reveals){
     stroke(ctx,[[0,-203],[0,200]],3,'#C5B99E',0);
     if(open>0)LIST.forEach(([key],i)=>{if(!reveals||reveals[i])at(...BOOK_SPOTS[i],0,()=>workThumbnail(key));});
     if(open<1){ctx.save();ctx.translate(-294,-219);ctx.transform(Math.max(.005,1-open),-.04*Math.sin(open*Math.PI),0,1,0,0);
-      paperBox(0,0,588,438,'#D98065',872,5);hand('OpenDesign',294,124,51,CFG.paper);hand('a book of',294,217,39,CFG.ink);hand('possibilities',294,279,46,CFG.ink);bloom(294,353,42,0);ctx.restore();}
+      paperBox(0,0,588,438,'#D98065',872,5);hand('openhouse',294,124,51,CFG.paper);hand('a book of',294,217,39,CFG.ink);hand('possibilities',294,279,46,CFG.ink);bloom(294,353,42,0);ctx.restore();}
   });
 }
 
@@ -741,7 +748,7 @@ function fit() {
   const s = Math.min(window.innerWidth / CFG.w, window.innerHeight / CFG.h);
   main.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
 }
-// Inside an Open Design project the motion source player wraps the stage,
+// Inside an openhouse project the motion source player wraps the stage,
 // fits it and adds its own controls; leave both to it there.
 const hostPlayer = () => window.__odMotionSourcePlayer || main.parentElement.id !== 'viewport';
 const ownFit = fit;

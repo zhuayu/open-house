@@ -148,7 +148,7 @@ addEventListener('DOMContentLoaded',()=>{
   const a2=css.getPropertyValue('--accent-2').trim();
   const text2=css.getPropertyValue('--text-2').trim();
   const border=css.getPropertyValue('--border').trim();
-  new Chart(document.getElementById('chart'),{type:'bar',
+  renderExampleChart(document.getElementById('chart'),{type:'bar',
     data:{labels:['写内容','挑版式','调样式','出图','动效'],
       datasets:[
         {label:'使用前 (分钟)',data:[92,48,36,22,14],backgroundColor:a2,borderRadius:6},

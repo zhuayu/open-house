@@ -547,6 +547,13 @@ const t0=Date.now();
 
 // =============== Navigation (page flip / dots / keyboard / scroll wheel / touch) ===============
 const deck=document.getElementById('deck');
+// The authoring shell can be opened before the agent inserts the slide data.
+if (!deck.querySelector('.slide')) {
+  const note = document.createElement('section');
+  note.className = 'slide dark';
+  note.textContent = 'Insert slides in the template to preview the deck.';
+  deck.append(note);
+}
 const slides=deck.querySelectorAll('.slide');
 const nav=document.getElementById('nav');
 let idx=0,total=slides.length,lock=false;
@@ -565,11 +572,14 @@ function go(n){
   if(lock)return;
   idx=Math.max(0,Math.min(total-1,n));
   deck.style.transform=`translateX(${-idx*100}vw)`;
-  /* load-bearing: .slide.active is read by OpenDesign's host bridge
+  /* load-bearing: .slide.active is read by openhouse's host bridge
      (src/runtime/srcdoc.ts findActiveByClass) to drive the slide counter.
      No CSS targets it — do not remove. */
   slides.forEach((s,i)=>s.classList.toggle('active',i===idx));
-  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  nav.querySelectorAll('.dot').forEach((d,i)=>{
+    d.classList.toggle('active',i===idx);
+    if (i===idx) d.setAttribute('aria-current','true'); else d.removeAttribute('aria-current');
+  });
   /* Theme switch: read data-theme first, then infer from class (light/dark) */
   const el=slides[idx];
   const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
@@ -642,6 +652,15 @@ addEventListener('touchend',e=>{
 go(0);
 </script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script>lucide.createIcons();</script>
+<script>
+if (window.lucide) {
+  window.lucide.createIcons();
+} else {
+  // The sample uses no icons. Keep user-supplied icons legible when offline.
+  for (const icon of document.querySelectorAll('[data-lucide]')) {
+    if (!icon.textContent.trim()) icon.textContent = icon.getAttribute('aria-label') || icon.dataset.lucide;
+  }
+}
+</script>
 </body>
 </html>

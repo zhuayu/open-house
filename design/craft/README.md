@@ -80,6 +80,8 @@ A purely behavioral craft file (state-coverage, animation-discipline) is guidanc
 | File | Section name | When to require |
 |---|---|---|
 | `typography.md` | `typography` | Any skill that emits typed content (~all skills) |
+| `typographic-rhythm.md` | `typographic-rhythm` | Headings, captions and paragraphs that must keep their spacing as text wraps, fonts load or the language changes |
+| `pixel-discipline.md` | `pixel-discipline` | Precise alignment, crisp dividers and mixed DOM, raster and canvas artwork on responsive pages or slides |
 | `typography-hierarchy.md` | `typography-hierarchy` | Any skill that emits typed content where hierarchy must feel authored, not assembled — especially surfaces with a strong entry point, varied levels, or intentional rhythm. Compose with `typography`. |
 | `typography-hierarchy-editorial.md` | `typography-hierarchy-editorial` | Skills whose primary artifact is a sustained reading surface: `blog-post`, `docs-page`, `digital-eguide`. Requires `typography` + `typography-hierarchy`. |
 | `color.md` | `color` | Any skill that emits styled output (~all skills) |

@@ -41,6 +41,8 @@ npm run build
 
 **从旧版升级**时，先结束正在执行的任务，运行 `npm stop` 并备份 `.local/runtime/` 和自选的项目目录。更新代码后在根目录重新执行上面的安装与构建命令。保留 `.local/`，不需要迁移已有项目数据库。
 
+如果升级出现 `Duplicate Lexical modules` 或首页报 Lexical #290，检查旧版的 `design/node_modules/.pnpm` 是否仍在。停机后把 `design/node_modules` 及各工作区包的 `node_modules` 移到工作区之外备份，再从根目录安装和构建。两个依赖目录即使版本相同，也可能让编辑器加载两份 Lexical。
+
 ### 2. 选一个入口启动
 
 | 用途 | 在仓库根目录执行 | 下一步 |

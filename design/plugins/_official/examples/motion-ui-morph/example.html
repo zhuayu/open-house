@@ -281,7 +281,7 @@ function fit() {
   const s = Math.min(window.innerWidth / CFG.w, window.innerHeight / CFG.h);
   main.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
 }
-// Inside an Open Design project the motion source player wraps the stage,
+// Inside an openhouse project the motion source player wraps the stage,
 // fits it and adds its own controls; leave both to it there.
 const hostPlayer = () => window.__odMotionSourcePlayer || main.parentElement.id !== 'viewport';
 const ownFit = fit;

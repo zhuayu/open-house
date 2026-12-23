@@ -447,7 +447,7 @@
         transition: opacity 280ms ease, visibility 280ms ease;
       }
 
-      .loading-cover::before {
+      .loading-cover:empty::before {
         content: "";
         width: 34px;
         aspect-ratio: 1;
@@ -615,9 +615,15 @@
 
     <script>
       (() => {
-        const config = JSON.parse(
-          document.querySelector("#motion-config").textContent,
-        );
+        const configText = document.querySelector("#motion-config").textContent.trim();
+        // The source template has no atlas until create_explainer.py injects its JSON.
+        if (configText === "__MOTION_" + "EXPLAINER_CONFIG__") {
+          const cover = document.querySelector("#loading-cover");
+          cover.removeAttribute("aria-hidden");
+          cover.textContent = "请使用 scripts/create_explainer.py 载入图集和帧参数，生成动画预览。";
+          return;
+        }
+        const config = JSON.parse(configText);
         const FRAME_COUNT = config.frameCount;
         const COLUMNS = config.columns;
         const ROWS = config.rows;

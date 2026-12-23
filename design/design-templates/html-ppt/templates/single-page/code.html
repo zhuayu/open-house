@@ -7,7 +7,28 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css">
 <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/core.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/javascript.min.js"></script>
-<script>addEventListener('DOMContentLoaded',()=>{hljs.registerLanguage('javascript',window.hljsLangJavascript||window.hljs.getLanguage('javascript'));document.querySelectorAll('pre code').forEach(el=>hljs.highlightElement(el))})</script>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const code = document.querySelector('pre code');
+  if (window.hljs?.getLanguage?.('javascript')) {
+    window.hljs.highlightElement(code);
+    return;
+  }
+  // Highlight the JavaScript sample using only text nodes if highlight.js is unavailable.
+  const text = code.textContent;
+  const tokens = /\/\/[^\n]*|'(?:\\.|[^'\\])*'|\b(?:function|if|else|const|let|return|null|\d+)\b/g;
+  code.replaceChildren();
+  let start = 0;
+  for (const match of text.matchAll(tokens)) {
+    const token = document.createElement('span');
+    token.textContent = match[0];
+    token.style.color = match[0].startsWith('//') ? '#a1accb' : match[0].startsWith("'") ? '#a5d991' : '#c4a7f7';
+    code.append(text.slice(start, match.index), token);
+    start = match.index + match[0].length;
+  }
+  code.append(text.slice(start));
+});
+</script>
 </head><body class="single">
 <div class="deck"><section class="slide is-active" data-title="Code">
   <p class="kicker">Snippet · 运行时核心</p>
