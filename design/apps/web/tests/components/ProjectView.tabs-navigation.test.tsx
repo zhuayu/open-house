@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useEffect, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -394,6 +394,25 @@ describe('ProjectView tab URL hydration', () => {
         { replace: true },
       );
     });
+  });
+
+  it.each([false, true])('resolves a late empty tab list after files arrive (saved=%s)', async (hasSavedState) => {
+    let finish!: (state: Awaited<ReturnType<typeof loadTabs>>) => void;
+    mockedLoadTabs.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    mockedFetchProjectFiles.mockResolvedValue([{
+      name: 'index.html', path: 'index.html', type: 'file', size: 1,
+      mtime: 1, mime: 'text/html', kind: 'html',
+    }]);
+    renderProjectView();
+    await waitFor(() => {
+      expect(mockedFetchProjectFiles).toHaveBeenCalled();
+      expect(mockedLoadTabs).toHaveBeenCalled();
+      expect(screen.getByTestId('workspace-active-tab').textContent).toBe('');
+    });
+    expect(mockedCacheTabsLocally).not.toHaveBeenCalled();
+    await act(async () => { finish({ tabs: [], active: null, hasSavedState }); });
+    expect(screen.getByTestId('workspace-active-tab').textContent).toBe(hasSavedState ? '' : 'index.html');
+    expect(mockedCacheTabsLocally).toHaveBeenCalledTimes(hasSavedState ? 0 : 1);
   });
 
   it('does not reopen the primary file after the user closes the last tab', async () => {

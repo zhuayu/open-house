@@ -1843,7 +1843,7 @@ export async function loadTabs(
   options: {
     reconcileNewerCacheToDaemon?: boolean;
   } = {},
-): Promise<OpenTabsState> {
+): Promise<OpenTabsState & { readFailed?: true }> {
   const cached = readCachedTabs(projectId, workspaceContext);
   const requestKey =
     `project-tabs:${projectId}:${workspaceIdentityCacheKey(workspaceContext)}`;
@@ -1858,7 +1858,9 @@ export async function loadTabs(
           : undefined,
       );
       if (!resp.ok) throw new Error(`tabs ${resp.status}`);
-      return normalizeTabsState(await resp.json());
+      const state = normalizeTabsState(await resp.json());
+      if (!state) throw new Error('Invalid project tabs response');
+      return state;
     });
     const latest = newestTabsState(cached, saved);
     if (
@@ -1871,7 +1873,8 @@ export async function loadTabs(
     }
     return latest;
   } catch {
-    return cached ?? { tabs: [], active: null };
+    // A failed read cannot establish that this is a first visit.
+    return cached ?? { tabs: [], active: null, readFailed: true };
   }
 }
 

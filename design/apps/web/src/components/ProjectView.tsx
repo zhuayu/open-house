@@ -3456,7 +3456,7 @@ export function ProjectView({
     useState<WorkspaceContextItem | null>(null);
   const [workspaceContexts, setWorkspaceContexts] = useState<WorkspaceContextItem[]>([]);
   const tabsLoadedRef = useRef(false);
-  const tabsHydratedFromSavedStateRef = useRef(false);
+  const suppressDefaultTabRef = useRef(false);
   const [tabsHydrationVersion, setTabsHydrationVersion] = useState(0);
   const hasAppliedInitialPrimaryOpenRef = useRef(false);
   // Routed to FileWorkspace — bumped whenever the user clicks "open" on a
@@ -4714,11 +4714,11 @@ export function ProjectView({
     let cancelled = false;
     const requestWorkspaceContext = projectRunWorkspaceContextRef.current;
     tabsLoadedRef.current = false;
-    tabsHydratedFromSavedStateRef.current = false;
+    suppressDefaultTabRef.current = false;
     hasAppliedInitialPrimaryOpenRef.current = false;
     setOpenTabsState({ tabs: [], active: null });
     (async () => {
-      const state = await loadTabs(project.id, requestWorkspaceContext, {
+      const { readFailed, ...state } = await loadTabs(project.id, requestWorkspaceContext, {
         reconcileNewerCacheToDaemon: projectTabsCanPersistToDaemonRef.current,
       });
       if (cancelled) return;
@@ -4739,7 +4739,7 @@ export function ProjectView({
           || !state.tabs.includes(routeActive)
         ),
       );
-      if (routeActive && routeChangesSavedState) {
+      if (routeActive && routeChangesSavedState && !readFailed) {
         nextState = cacheTabsLocally(
           project.id,
           nextState,
@@ -4753,7 +4753,7 @@ export function ProjectView({
           );
         }
       }
-      tabsHydratedFromSavedStateRef.current = state.hasSavedState === true;
+      suppressDefaultTabRef.current = state.hasSavedState === true || readFailed === true;
       setOpenTabsState(nextState);
       tabsLoadedRef.current = true;
       setTabsHydrationVersion((version) => version + 1);
@@ -5143,7 +5143,7 @@ export function ProjectView({
       hasAppliedInitialPrimaryOpenRef.current = true;
       return;
     }
-    if (tabsHydratedFromSavedStateRef.current) {
+    if (suppressDefaultTabRef.current) {
       hasAppliedInitialPrimaryOpenRef.current = true;
       return;
     }
@@ -5164,6 +5164,8 @@ export function ProjectView({
     projectFiles,
     refreshInitialHomeAttachmentFileNames,
     routeFileName,
+    // An unsaved empty tab list can arrive after the files without changing active or length.
+    tabsHydrationVersion,
   ]);
 
   /**
@@ -13304,7 +13306,7 @@ export function ProjectView({
       autoOpenedBrandDesignSystemRef.current = designSystemProject.id;
       return;
     }
-    if (tabsHydratedFromSavedStateRef.current) {
+    if (suppressDefaultTabRef.current) {
       autoOpenedBrandDesignSystemRef.current = designSystemProject.id;
       return;
     }

@@ -2497,6 +2497,15 @@ describe('saved project tabs cache', () => {
     });
   });
 
+  it.each([503, 200])('distinguishes unavailable or malformed tabs from a first visit (%i)', async (status) => {
+    vi.stubGlobal('window', { localStorage: { getItem: () => null } });
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => Response.json({}, { status })));
+
+    await expect(loadTabs(`unavailable-selection-${status}`)).resolves.toEqual({
+      tabs: [], active: null, readFailed: true,
+    });
+  });
+
   it('keeps an absent local and daemon selection unsaved for first-file auto-open', async () => {
     vi.stubGlobal('window', { localStorage: { getItem: () => null } });
     vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => Response.json({
