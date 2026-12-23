@@ -1,0 +1,34 @@
+{
+  "name": "open-house",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node .local/host.mjs desktop",
+    "desktop": "node .local/host.mjs desktop",
+    "web": "node .local/host.mjs web",
+    "status": "node .local/host.mjs status",
+    "stop": "node .local/host.mjs stop",
+    "build": "node scripts/rebuild.mjs",
+    "test": "node scripts/build.mjs && node --test .local/feasibility.mjs tests/local.mjs tests/tools.mjs tests/cli-home.mjs tests/mcp-routing.mjs src/profile/tests/local-openai.test.mjs src/profile/tests/local-mcp.test.mjs",
+    "test:app": "node tests/features.mjs http://127.0.0.1:17573 && node tests/extras.mjs http://127.0.0.1:17573 && node tests/run.mjs",
+    "build:host": "node scripts/build.mjs",
+    "test:visual": "node scripts/compare.mjs && node tests/report.mjs",
+    "build:launcher": "sh scripts/launcher.sh",
+    "test:desktop": "node tests/export.mjs http://127.0.0.1:17573",
+    "typecheck": "node scripts/check-profile.mjs && node --check src/host.mjs",
+    "test:provider-stub": "node --test src/profile/tests/profile.test.mjs tests/routing.mjs",
+    "test:connected": "node tests/connected.mjs",
+    "test:chat": "node tests/chat-scenarios.mjs",
+    "test:cli-project": "node tests/agents-project.mjs",
+    "test:chat-audit": "node scripts/chat-audit.mjs --test",
+    "test:flows": "node tests/flows.mjs http://127.0.0.1:17573",
+    "test:automation": "node tests/automation.mjs --scheduled",
+    "test:inventory": "node scripts/inventory.mjs",
+    "test:media-offline": "node tests/media-offline.mjs"
+  },
+  "dependencies": {
+    "zod": "4.6.6",
+    "eventsource-parser": "3.1.0"
+  }
+}

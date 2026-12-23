@@ -1,0 +1,97 @@
+# Open House
+
+在一个项目里把需求做成可预览的页面，继续对话改稿，再导出交付。Open House 将 [OpenDesign 的设计工作台](design/README.md) 与 [DeepSeek Harness 的插件架构](harness/README.zh.md) 组合在一起，提供 Electron 桌面版和本机 Web 版。
+
+**第一次体验可以不用模型账号。** 内置离线模板能做出第一份 HTML。要让 Agent 理解复杂需求、读取插件资源或修改已有代码，可以切换到 Codex、Claude Code、支持工具调用的本机模型或 DeepSeek 官方模型。
+
+[快速开始](#快速开始) · [使用指南](docs/usage.md) · [开发与测试](docs/development.md) · [架构图](docs/architecture.md) · [让 Agent 操作工作台](docs/agents.md) · [给代码 Agent 的入口](AGENTS.md)
+
+![Open House 工作区，左侧为 Codex 对话和交付文件，右侧为月港书会的网页预览](docs/images/studio.png)
+
+## 可以做什么
+
+| 要完成的任务 | 从哪里开始 | 怎样检查结果 |
+| --- | --- | --- |
+| 做网页、移动端原型或数据看板 | 首页写需求，或从社区挑一个示例 | 在「设计文件」检查预览、代码和不同屏幕尺寸 |
+| 制作演示稿、海报和动效 | 选类型、模板和设计体系，提供文案与尺寸 | 检查分页、配色和动态效果，按文件类型导出 |
+| 给已有作品改稿 | 在同一项目继续对话，指明文件和要保留的内容 | 重新打开项目，核对会话、文件内容和预览 |
+| 让 Agent 遵循指定流程 | 选插件或技能，填写参数，必要时指定示例文件 | 展开工具记录，再检查实际交付物。[练习含 Codex Plan](docs/usage.md#插件与技能) |
+| 连接其他能力 | 在设置里选择本机 CLI、API 提供方、媒体服务或集成 | 分别验证发现、连接和实际生成。云端服务可能需要账号、网络或额度 |
+
+桌面端可选择工作目录，并提供 PNG、长图、PDF、PPTX 等导出方式。可用选项取决于当前文件和运行环境。离线模板只生成 HTML。图片、视频生成和团队协作需要各自的服务条件。
+
+## 快速开始
+
+以下步骤按 **macOS Apple Silicon** 验证环境编写。准备 Git、Node.js **24.22.3**（含 npm）和 pnpm **10.33.2**。首次安装需要获取项目依赖和 Electron 等原生组件。其他平台的支持范围见[环境与依赖](docs/development.md#环境与依赖)。
+
+### 1. 获取源码并构建
+
+```sh
+git clone https://github.com/zhuayu/open-house.git
+cd open-house
+node --version
+npm ci
+(cd design && pnpm --version && pnpm install --frozen-lockfile)
+npm run build
+```
+
+仓库已包含 `design/` 和 `harness/` 源码。正常构建只需上面两次依赖安装。保留 pnpm 的默认依赖布局和安装脚本，Web 模式也要完成 Electron 依赖准备。
+
+### 2. 选一个入口启动
+
+| 用途 | 在仓库根目录执行 | 下一步 |
+| --- | --- | --- |
+| 桌面版 | `npm start` | 等待 Electron 窗口出现 |
+| 浏览器版 | `npm run web` | 打开 [http://127.0.0.1:17573/](http://127.0.0.1:17573/) |
+| 检查状态 | `npm run status` | 核对服务和端口 |
+| 停止或切换入口 | `npm stop` | 等服务停止，再启动所需模式 |
+
+两种入口共享项目和端口。下次使用直接启动即可。macOS 构建完成后也可以双击 [Open House.command](Open%20House.command)。
+
+### 3. 用两句话验证改稿和恢复
+
+在首页使用默认原型，确认模型是 **DeepSeek Harness → 本地模板 · 离线**。首次发送时可以复制这句话。
+
+> 做一个蓝色的品牌网站，标题为北岸书屋，副标题为沿着海风读好书。
+
+打开 `index.html` 看原稿。在同一会话中继续发送下面的修改。
+
+> 标题改为海风书局，主色改为绿色。
+
+打开 `index-2.html` 查看新版本。停止并重启后，从「全部项目」重新打开项目，确认两轮消息与两份文件都在。换用真实模型后，文件名和改稿方式由任务要求与 Agent 决定。
+
+<details>
+<summary>查看首页、输入框和工作目录入口</summary>
+
+![Open House 首页，中央是创作输入框，下方可选工作目录和项目类型](docs/images/home.png)
+
+</details>
+
+### 4. 接入真实模型
+
+- **已有 Codex 或 Claude Code** → 在「设置 → 模型与提供商 → 本机 CLI」重新扫描，选择对应 CLI，确认模型与登录状态。先用合成需求测试创建和修改一个文件。
+- **已有本机模型服务** → 在 DeepSeek Harness 的高级设置里填写回环地址和模型 ID。服务需要支持免密 Chat Completions，地址形如 `http://127.0.0.1:11434/v1`。
+- **使用 DeepSeek 官方模型** → 由用户在启动环境中提供 `OPEN_HOUSE_DEEPSEEK_API_KEY`，重启并显式选择官方模型。切换端点、账号或服务时建议新建会话。
+
+本机 CLI 可能把提示词和项目内容交给它配置的远程服务。测试前请确认数据范围和费用。只用离线模板时无须配置密钥。[完整设置、注意事项与故障排查](docs/usage.md#选择执行方式)
+
+## 让 Agent 直接试用
+
+完成构建后，从根目录执行以下示例。它会启动临时 Web 服务、创建示例项目、用内置模板改稿、读回预览和消息，最后清理临时实例。成功时输出一行 JSON。
+
+```sh
+node docs/examples/first-project.mjs
+```
+
+需要在日常工作区保留这个示例，或希望编写自己的 API 客户端，请先读 [Agent 使用手册](docs/agents.md)。修改代码的 Agent 从 [AGENTS.md](AGENTS.md) 开始。
+
+## 项目结构与验证
+
+- [src/host.mjs](src/host.mjs) 通过 Cordis 组装工作区、Harness 和应用进程。[src/profile/](src/profile/) 负责模型协议、项目工具与资源访问。
+- [design/](design/) 提供 Web、桌面端、本地守护进程、设计体系、模板、技能和插件。[harness/](harness/) 提供 Cordis、AgentLoop、模型与工具模块。Codex 和 Claude Code 走各自的 CLI 协议。详见[架构与数据流](docs/architecture.md)。
+- [开发指南](docs/development.md) 区分基础测试、临时实例测试、真实桌面验收与外部服务验证。快速检查可执行 `npm run typecheck` 和 `npm test`。
+- 本地项目、会话和配置保存在 `.local/runtime/`。使用外部工作目录时也要备份该目录。请先停止应用再备份，避免清空 `.local/`。[备份和恢复](docs/usage.md#数据与备份)
+
+## 上游与许可
+
+本仓库为独立集成项目。OpenDesign 源码采用 [Apache-2.0](design/LICENSE)，DeepSeek Harness 源码采用 [MIT](harness/LICENSE)。查看[来源与修改说明](NOTICE.md)和 [Harness 第三方声明](harness/THIRD_PARTY_NOTICES.md)。文中截图来自本地桌面验收，使用合成项目。

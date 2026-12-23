@@ -1,0 +1,17 @@
+# Dependencies and Open House runtime (includes private project data)
+node_modules/
+.local/
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Local launchers, test runs, screenshots and per-machine reports
+/Open House.app/
+/acceptance/
+/.tmp/
+/coverage/

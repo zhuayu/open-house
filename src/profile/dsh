@@ -1,0 +1,17 @@
+#!/bin/sh
+# OpenDesign runs the selected agent in the project's working directory.
+set -eu
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+runtime="$root/.local/node-v24.22.3-darwin-arm64/bin/node"
+if [ ! -x "$runtime" ]; then runtime=node; fi
+for option in "$@"; do
+  if [ "$option" = "--local-template" ]; then
+    unset DEEPSEEK_API_KEY OPEN_HOUSE_DEEPSEEK_API_KEY
+    exec "$runtime" "$root/.local/local.mjs" --stdio
+  fi
+done
+if [ -n "${OPEN_HOUSE_DEEPSEEK_API_KEY:-}" ]; then
+  export DEEPSEEK_API_KEY="$OPEN_HOUSE_DEEPSEEK_API_KEY"
+  unset OPEN_HOUSE_DEEPSEEK_API_KEY
+fi
+exec "$runtime" "$root/.local/dsh-work/bin/profile.mjs" "$@"
