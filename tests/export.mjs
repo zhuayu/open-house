@@ -1,4 +1,4 @@
-// Use an existing Open House desktop session. The vector /export/pdf endpoint
+// Use an existing openhouse desktop session. The vector /export/pdf endpoint
 // opens a native Save dialog, so this test uses the in-memory PDF image route.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -58,7 +58,7 @@ async function json(...args) {
 
 async function download(kind, mime, options = {}) {
   const response = await request(`${projectPath}/export/${kind}`, 'POST', {
-    fileName, deck: true, title: 'Open House', width, height, ...options,
+    fileName, deck: true, title: 'openhouse', width, height, ...options,
   })
   assert.equal(response.headers.get('content-type')?.split(';')[0], mime)
   assert.match(response.headers.get('content-disposition'), /^attachment;/)
@@ -156,7 +156,7 @@ function verify(project) {
 const status = await json('/api/daemon/status')
 assert.ok(status.ok && !status.shuttingDown && status.bindHost === '127.0.0.1')
 const root = await realpath(join(import.meta.dirname, '..'))
-assert.ok((await realpath(status.dataDir)).startsWith(root + sep), 'Expected isolated Open House data')
+assert.ok((await realpath(status.dataDir)).startsWith(root + sep), 'Expected isolated openhouse data')
 await json(projectPath, 'GET', undefined, 404)
 const { project } = await json('/api/projects', 'POST', {
   id, name: id, conversationId: randomUUID(), projectLocationId: 'default',

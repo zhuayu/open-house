@@ -22,6 +22,7 @@
     "build:launcher": "sh scripts/launcher.sh",
     "test:desktop": "node tests/export.mjs http://127.0.0.1:17573",
     "test:workbench": "node tests/workbench.mjs",
+    "test:brand": "node tests/brand.mjs",
     "typecheck": "node scripts/check-profile.mjs && node --check src/host.mjs",
     "audit:harness": "node scripts/check-profile.mjs --audit",
     "test:provider-stub": "node --test src/profile/tests/profile.test.mjs tests/routing.mjs",

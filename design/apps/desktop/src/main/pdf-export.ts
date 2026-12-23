@@ -533,13 +533,15 @@ export async function waitForPrintReadyHandshake(webContents: Electron.WebConten
   // from untrusted artifact code.
   const handshake = webContents.executeJavaScript(
     `(function() {
-      if (window.__odPrintReady) return Promise.resolve(true);
+      function ready() { return window.__odPrintDeckOverflow !== true; }
+      if (window.__odPrintReady) return Promise.resolve(ready());
       return new Promise(function(resolve) {
         window.addEventListener('message', function handler(event) {
-          if (event.data && event.data.type === 'OD_PRINT_READY' && event.data.nonce === '${nonce}') {
+          if (event.data && event.data.type === 'OD_PRINT_READY' && event.data.nonce === ${JSON.stringify(nonce)}
+              && (event.source === window || event.source === window.frames[0])) {
             window.__odPrintReady = true;
             window.removeEventListener('message', handler);
-            resolve(true);
+            resolve(ready());
           }
         });
       });
@@ -549,11 +551,19 @@ export async function waitForPrintReadyHandshake(webContents: Electron.WebConten
 
   // Prevent indefinite hangs if the document is malformed or the
   // injected handshake script was blocked (e.g. by a CSP violation).
-  const timeout = new Promise<never>((_, reject) =>
-    setTimeout(() => reject(new Error('Print handshake timed out')), 30_000),
-  );
-
-  await Promise.race([handshake, timeout]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Print handshake timed out')), 30_000);
+  });
+  try {
+    // A partial PDF must never be reported as a successful save. Both
+    // early and late readiness use the wrapper's validated overflow flag.
+    if (await Promise.race([handshake, timeout]) === false) {
+      throw new Error('OD_PDF_DECK_TOO_LARGE');
+    }
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function inferPageSize(window: BrowserWindow): Promise<PageSize> {

@@ -222,11 +222,11 @@ describe('injected print-ready parent cache script — runtime behavior (#4458)'
   // and drive it with postMessage to assert the runtime size gate: a usable
   // size is cached for the desktop inferPageSize(); a zero or non-finite size
   // is rejected so it cannot blank the page (viewport fallback) or poison it.
-  async function extractCacheScript(): Promise<{ body: string; nonce: string }> {
+  async function extractCacheScript(deck = false): Promise<{ body: string; nonce: string }> {
     const printPdfMock = vi.fn().mockResolvedValue({ ok: true });
     const restoreHost = installMockOpenDesignHost({ host: { pdf: { print: printPdfMock } } });
     try {
-      await exportAsPdf('<div style="height:4000px">tall artifact</div>', 'Cache Eval');
+      await exportAsPdf('<div style="height:4000px">tall artifact</div>', 'Cache Eval', { deck });
     } finally {
       restoreHost();
     }
@@ -250,7 +250,7 @@ describe('injected print-ready parent cache script — runtime behavior (#4458)'
     __odPrintSize?: unknown;
   };
 
-  function loadCache(body: string): { win: FakeWindow; fire: (event: unknown) => void } {
+  function loadCache(body: string, document?: unknown): { win: FakeWindow; fire: (event: unknown) => void } {
     const handlers: Array<(event: unknown) => void> = [];
     const win: FakeWindow = {
       addEventListener: (type: string, fn: (event: unknown) => void) => {
@@ -260,7 +260,7 @@ describe('injected print-ready parent cache script — runtime behavior (#4458)'
     };
     win.frames = [win];
     // eslint-disable-next-line @typescript-eslint/no-implied-eval, no-new-func
-    new Function('window', body)(win);
+    new Function('window', 'document', body)(win, document);
     return { win, fire: (event) => handlers.slice().forEach((h) => h(event)) };
   }
 
@@ -272,6 +272,42 @@ describe('injected print-ready parent cache script — runtime behavior (#4458)'
   ): { data: unknown; source: unknown } {
     return { data: { type: 'OD_PRINT_READY', nonce, width, height }, source };
   }
+
+  it('sizes the print frame only for authenticated, bounded desktop deck messages', async () => {
+    const { body, nonce } = await extractCacheScript(true);
+    const setProperty = vi.fn();
+    const { win, fire } = loadCache(body, { documentElement: { style: { setProperty } } });
+    const child = {};
+    win.frames = [child];
+    const send = (slides: unknown, token = nonce, source = child) => {
+      fire({ data: { type: 'OD_PRINT_READY', nonce: token, slides }, source });
+    };
+    send(3, 'wrong');
+    send(3, nonce, {});
+    send(3, nonce, win);
+    for (const bad of [undefined, '3', 0, -1, 3.5, NaN, Infinity]) send(bad);
+    expect(setProperty).not.toHaveBeenCalled();
+    send(3);
+    expect(setProperty).toHaveBeenCalledWith('--od-deck-height', '3240px');
+    for (const count of [199, 200, 201, 1000]) {
+      send(count);
+      expect(setProperty).toHaveBeenLastCalledWith('--od-deck-height', count * 1080 + 'px');
+      expect(win.__odPrintDeckOverflow).toBeUndefined();
+    }
+    setProperty.mockClear();
+    send(1001, 'wrong');
+    send(1001, nonce, {});
+    expect(win.__odPrintDeckOverflow).toBeUndefined();
+    send(1001);
+    expect(win.__odPrintDeckOverflow).toBe(true);
+    expect(win.__odPrintReady).toBe(true);
+    expect(setProperty).not.toHaveBeenCalled();
+  });
+
+  it('does not apply deck height to ordinary desktop pages', async () => {
+    const { body } = await extractCacheScript();
+    expect(body).not.toContain('--od-deck-height');
+  });
 
   it('caches a usable content size so the desktop bridge sizes the page to the artifact', async () => {
     const { body, nonce } = await extractCacheScript();
@@ -1257,6 +1293,8 @@ describe('sandboxed preview Blob exports', () => {
     const wrapper = await capturedBlob!.text();
     expect(wrapper).toContain('sandbox="allow-scripts allow-modals"');
     expect(wrapper).toContain('data-deck-print=&quot;injected&quot;');
+    expect(wrapper).not.toContain('@layer od-print');
+    expect(wrapper).not.toContain('--od-deck-height');
     expect(wrapper).toContain('page-break-after: always;');
   });
 
@@ -1355,7 +1393,31 @@ describe('sandboxed preview Blob exports', () => {
 
     expect(printPdfMock).toHaveBeenCalledTimes(1);
     expect(printPdfMock.mock.calls[0]![2]).toEqual({ deck: true });
-    expect(printPdfMock.mock.calls[0]![0]).toContain('data-deck-print=&quot;injected&quot;');
+    const wrapper = printPdfMock.mock.calls[0]![0] as string;
+    expect(wrapper).toContain('data-deck-print=&quot;injected&quot;');
+    expect(wrapper).toContain('print-color-adjust: exact');
+    expect(wrapper).toContain('sandbox="allow-scripts"');
+    expect(wrapper).not.toContain('allow-same-origin');
+    expect(wrapper).not.toContain('allow-modals');
+    const outer = wrapper.split('srcdoc=')[0];
+    expect(outer).toContain('@page { size: 1920px 1080px; margin: 0; }');
+    expect(outer).toContain('display: block; height: var(--od-deck-height, 1080px)');
+    expect(buildSandboxedPreviewDocument('x', 'view')).not.toContain('--od-deck-height');
+  });
+
+  it('reports a refused deck export without falling through to a partial browser export', async () => {
+    const print = vi.fn().mockResolvedValue({ ok: false, reason: 'IPC error: OD_PDF_DECK_TOO_LARGE' });
+    const restore = installMockOpenDesignHost({ host: { pdf: { print } } });
+    const alert = vi.fn();
+    vi.stubGlobal('alert', alert);
+    try {
+      await exportAsPdf('<section class="slide">One</section>', 'Large', { deck: true });
+      expect(print).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('1000'));
+    } finally {
+      vi.unstubAllGlobals();
+      restore();
+    }
   });
 
   it('injects image-waiting logic into the print-ready handshake for the desktop bridge', async () => {

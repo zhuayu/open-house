@@ -192,7 +192,7 @@ export function buildDesignManifestContent(opts: {
   files?: string[];
   kind?: 'html' | 'react';
 }): string {
-  const title = opts.title || 'OpenDesign artifact';
+  const title = opts.title || 'openhouse artifact';
   const requestedEntryFile = opts.entryFile || 'index.html';
   const { files, htmlFiles, screenHtmlFiles, cssFiles, jsFiles, assetFiles, entryFile } = designFileMap(requestedEntryFile, opts.files);
   const screenFiles = screenHtmlFiles.length > 0 ? screenHtmlFiles : [entryFile];
@@ -283,7 +283,7 @@ export function buildDesignHandoffContent(opts: {
   files?: string[];
   kind?: 'html' | 'react';
 }): string {
-  const title = opts.title || 'OpenDesign artifact';
+  const title = opts.title || 'openhouse artifact';
   const requestedEntryFile = opts.entryFile || 'index.html';
   const { files, htmlFiles, cssFiles, jsFiles, assetFiles, entryFile } = designFileMap(requestedEntryFile, opts.files);
   const accentLikelyBrandLed =
@@ -306,7 +306,7 @@ This archive is the source of truth for turning the design into production code.
 - Build production UI from the exported design, not a loose reinterpretation.
 - Preserve typography scale, spacing rhythm, color tokens, border radii, shadows, motion timing, and component states.
 - Replace static placeholders only when the target app has real data or functional equivalents.
-- Keep generated product UI free of OpenDesign chrome, preview labels, or design-process annotations.
+- Keep generated product UI free of openhouse chrome, preview labels, or design-process annotations.
 - Treat this handoff as a visual contract: if implementation choices conflict, match the exported pixels and behavior first, then refactor internals.
 
 ## Source map
@@ -337,7 +337,7 @@ For responsive web exports, treat these as a modern breakpoint system for one ad
 - Preserve real copy, labels, and data shown in the export. Do not replace specific text with generic marketing filler.
 - Preserve interactive affordances: hover, focus, pressed, disabled, loading, validation, copy/share, tab/accordion, modal/sheet, and keyboard states where present.
 - Preserve accessibility semantics when converting: headings stay hierarchical, controls remain buttons/links/inputs, focus states stay visible.
-- Do not keep prototype-only annotations, frame labels, or OpenDesign chrome in the production UI.
+- Do not keep prototype-only annotations, frame labels, or openhouse chrome in the production UI.
 
 ## CJX-ready UX contract
 - Use \`${DESIGN_MANIFEST_FILENAME}\` as the machine-readable map for screens, app modules, OS widgets, landing pages, tokens, interactions, and viewport checks.
@@ -1351,9 +1351,19 @@ function escapeHtmlAttribute(value: string): string {
 export function buildSandboxedPreviewDocument(
   doc: string,
   title: string,
-  opts?: { allowModals?: boolean },
+  opts?: { allowModals?: boolean; nativePdf?: 'page' | 'deck' },
 ): string {
   const safeTitle = escapeHtmlAttribute(title || 'Preview');
+  // Inline frames leave a text baseline below the page, which Chromium
+  // paginates as a blank sheet. A deck needs its @page on the outer document
+  // as well, and a single tall frame so printing can fragment it across pages.
+  const printStyle = opts?.nativePdf === 'deck'
+    ? `@media print {
+         @page { size: 1920px 1080px; margin: 0; }
+         html,body { height: auto; width: 1920px; overflow: visible; }
+         iframe { display: block; height: var(--od-deck-height, 1080px); }
+       }`
+    : opts?.nativePdf ? '@media print { iframe { display: block; } }' : '';
   const sandbox = opts?.allowModals ? 'allow-scripts allow-modals' : 'allow-scripts';
   return `<!doctype html>
 <html lang="en">
@@ -1361,7 +1371,7 @@ export function buildSandboxedPreviewDocument(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${safeTitle}</title>
-  <style>html,body,iframe{margin:0;width:100%;height:100%;border:0}body{overflow:hidden;background:#fff}</style>
+  <style>html,body,iframe{margin:0;width:100%;height:100%;border:0}body{overflow:hidden;background:#fff}${printStyle}</style>
 </head>
 <body>
   <iframe title="${safeTitle}" sandbox="${sandbox}" srcdoc="${escapeHtmlAttribute(doc)}"></iframe>
@@ -1434,7 +1444,22 @@ export async function exportAsPdf(
   const nonce = randomUUID();
   let doc = buildBlobSafeSrcdoc(html, opts);
   if (opts?.deck) doc = injectDeckPrintStylesheet(doc);
-  doc = injectPrintReadyHandshake(doc, nonce);
+  const desktop = isOpenDesignHostAvailable();
+  const framedDeck = desktop && sandboxedPreview && !!opts?.deck;
+  if (desktop && sandboxedPreview) {
+    // Electron's printBackground option reaches the main frame, but Chromium
+    // can still apply print economy colors inside a sandboxed srcdoc.
+    // Paint the background on the body instead of letting it propagate to
+    // the iframe canvas (which prints white). Yield to author styles.
+    doc = injectBeforeDocumentEnd(doc, `<style media="print">
+      html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      @layer od-print {
+        :where(html) { contain: style; }
+        :where(body) { background: inherit; }
+      }
+    </style>`);
+  }
+  doc = injectPrintReadyHandshake(doc, nonce, framedDeck);
 
   // Desktop native PDF bridge — the main process runs a direct
   // Save-as-PDF flow: a native Save dialog, then Electron's
@@ -1443,14 +1468,21 @@ export async function exportAsPdf(
   // omits allow-modals here because the native flow never calls
   // window.print(); granting it would let untrusted artifact code call
   // alert()/confirm() and stall the hidden Electron window indefinitely.
-  if (isOpenDesignHostAvailable()) {
+  if (desktop) {
     if (sandboxedPreview) {
-      doc = buildSandboxedPreviewDocument(doc, title);
+      doc = buildSandboxedPreviewDocument(doc, title, { nativePdf: framedDeck ? 'deck' : 'page' });
     }
-    doc = injectParentPrintReadyCache(doc, nonce);
+    doc = injectParentPrintReadyCache(doc, nonce, framedDeck);
     try {
       const result = await printHostPdf(doc, nonce, opts?.deck ? { deck: true } : undefined);
       if (result.ok) return;
+      if (typeof alert !== 'undefined' && result.reason?.includes('OD_PDF_DECK_TOO_LARGE')) {
+        const zh = typeof document !== 'undefined' && document.documentElement?.lang?.startsWith('zh');
+        alert(zh
+          ? `预览导出最多支持 ${MAX_PREVIEW_PDF_SLIDES} 页。请拆分演示稿或使用项目导出。本次未写入文件。`
+          : `Preview PDF supports up to ${MAX_PREVIEW_PDF_SLIDES} slides. Split the deck or use project export. No file was written.`);
+        return;
+      }
       if (typeof alert !== 'undefined') {
         alert('Print failed. Please try Export PDF again or use the browser version.');
       }
@@ -1607,8 +1639,22 @@ export function injectPrintScript(doc: string, title: string): string {
   return injectBeforeDocumentEnd(doc, script);
 }
 
+// Executed inside the opaque-origin print frame. Mirror the desktop
+// project exporter’s visibility classes, counting only top-level slides.
+// Keep this self-contained since it is injected via Function.toString().
+function revealPrintSlides(): number {
+  const selector = '.slide, [data-screen-label], .deck-slide, .ppt-slide';
+  let count = 0;
+  document.querySelectorAll(selector).forEach((slide) => {
+    if (slide.parentElement?.closest(selector)) return;
+    slide.classList.add('active', 'visible', 'is-active', 'current');
+    count++;
+  });
+  return count;
+}
+
 /** @internal Exported for unit testing; not part of the public API surface. */
-export function injectPrintReadyHandshake(doc: string, nonce: string): string {
+export function injectPrintReadyHandshake(doc: string, nonce: string, framedDeck = false): string {
   // Wait for fonts, the window load event (which covers initial images), and
   // any images that are still loading after load fires (dynamically added or
   // slow images that weren't complete by the time this script ran). Also wait
@@ -1630,11 +1676,17 @@ export function injectPrintReadyHandshake(doc: string, nonce: string): string {
   // The nonce is a per-export random UUID that verifies the readiness signal
   // came from our injected handshake, not a spoofed message from untrusted
   // artifact code.
-  const script = `<script data-od-print-ready>(function(){window.parent.postMessage({type:'OD_PRINT_READY_STARTED',nonce:'${nonce}'},'*');function waitForImages(){var imgs=Array.from(document.images).filter(function(img){if(img.loading==='lazy')img.loading='eager';return !img.complete});return Promise.all(imgs.map(function(img){return new Promise(function(r){img.addEventListener('load',r,{once:true});img.addEventListener('error',r,{once:true});if(img.complete)r()})}))}function cssUrlValues(value){var urls=[];if(!value||value==='none')return urls;value.replace(/url\\((['"]?)(.*?)\\1\\)/g,function(_,q,rawUrl){if(rawUrl&&!/^data:/i.test(rawUrl))urls.push(rawUrl);return''});return urls}function waitForCssBackgroundImages(){var urls=new Set();Array.from(document.querySelectorAll('*')).forEach(function(el){var style=window.getComputedStyle(el);cssUrlValues(style.backgroundImage).forEach(function(url){urls.add(url)});cssUrlValues(style.borderImageSource).forEach(function(url){urls.add(url)});cssUrlValues(style.listStyleImage).forEach(function(url){urls.add(url)})});return Promise.all(Array.from(urls).map(function(url){return new Promise(function(r){var img=new Image();img.onload=r;img.onerror=r;img.src=url})}))}function nextFrame(){return new Promise(function(r){requestAnimationFrame(function(){r(true)})})}Promise.all([document.fonts&&document.fonts.ready?document.fonts.ready.catch(function(){}):Promise.resolve(),new Promise(function(r){if(document.readyState==='complete')r();else window.addEventListener('load',r,{once:true})})]).then(function(){return Promise.all([waitForImages(),waitForCssBackgroundImages()])}).then(nextFrame).then(nextFrame).then(function(){var __odReport=${reportPrintSizeWhenStable.toString()};function measure(){var de=document.documentElement;var b=document.body||de;return {width:Math.max(de.scrollWidth,b.scrollWidth,de.offsetWidth,b.offsetWidth),height:Math.max(de.scrollHeight,b.scrollHeight,de.offsetHeight,b.offsetHeight)}}__odReport(measure,function(size){window.parent.postMessage({type:'OD_PRINT_READY',nonce:'${nonce}',width:size.width,height:size.height},'*')},30)})})();<\/script>`;
+  const slideCount = framedDeck ? `,slides:(${revealPrintSlides.toString()})()` : '';
+  const script = `<script data-od-print-ready>(function(){window.parent.postMessage({type:'OD_PRINT_READY_STARTED',nonce:'${nonce}'},'*');function waitForImages(){var imgs=Array.from(document.images).filter(function(img){if(img.loading==='lazy')img.loading='eager';return !img.complete});return Promise.all(imgs.map(function(img){return new Promise(function(r){img.addEventListener('load',r,{once:true});img.addEventListener('error',r,{once:true});if(img.complete)r()})}))}function cssUrlValues(value){var urls=[];if(!value||value==='none')return urls;value.replace(/url\\((['"]?)(.*?)\\1\\)/g,function(_,q,rawUrl){if(rawUrl&&!/^data:/i.test(rawUrl))urls.push(rawUrl);return''});return urls}function waitForCssBackgroundImages(){var urls=new Set();Array.from(document.querySelectorAll('*')).forEach(function(el){var style=window.getComputedStyle(el);cssUrlValues(style.backgroundImage).forEach(function(url){urls.add(url)});cssUrlValues(style.borderImageSource).forEach(function(url){urls.add(url)});cssUrlValues(style.listStyleImage).forEach(function(url){urls.add(url)})});return Promise.all(Array.from(urls).map(function(url){return new Promise(function(r){var img=new Image();img.onload=r;img.onerror=r;img.src=url})}))}function nextFrame(){return new Promise(function(r){requestAnimationFrame(function(){r(true)})})}Promise.all([document.fonts&&document.fonts.ready?document.fonts.ready.catch(function(){}):Promise.resolve(),new Promise(function(r){if(document.readyState==='complete')r();else window.addEventListener('load',r,{once:true})})]).then(function(){return Promise.all([waitForImages(),waitForCssBackgroundImages()])}).then(nextFrame).then(nextFrame).then(function(){var __odReport=${reportPrintSizeWhenStable.toString()};function measure(){var de=document.documentElement;var b=document.body||de;return {width:Math.max(de.scrollWidth,b.scrollWidth,de.offsetWidth,b.offsetWidth),height:Math.max(de.scrollHeight,b.scrollHeight,de.offsetHeight,b.offsetHeight)}}__odReport(measure,function(size){window.parent.postMessage({type:'OD_PRINT_READY',nonce:'${nonce}',width:size.width,height:size.height${slideCount}},'*')},30)})})();<\/script>`;
   return injectBeforeDocumentEnd(doc, script);
 }
 
-function injectParentPrintReadyCache(doc: string, nonce: string): string {
+// The sandbox can report an arbitrary slide count. Limit the single print
+// frame to 1,080,000 CSS pixels and fail explicitly before writing any file.
+// The thumbnail parser's smaller preview budget must not truncate a PDF.
+const MAX_PREVIEW_PDF_SLIDES = 1000;
+
+function injectParentPrintReadyCache(doc: string, nonce: string, framedDeck = false): string {
   // Cache the readiness flag and the content size the artifact reports through
   // the handshake. window.__odPrintSize is read by inferPageSize() in
   // apps/desktop/src/main/pdf-export.ts to size the PDF page to the real
@@ -1644,7 +1696,16 @@ function injectParentPrintReadyCache(doc: string, nonce: string): string {
   // either signal. window.__odPrintReadyStarted distinguishes a live handshake
   // from a CSP-blocked one so the browser fallback can preserve the historical
   // quick print path when the inner script never runs.
-  const script = `<script>window.__odPrintReady=false;window.__odPrintReadyStarted=false;window.__odPrintSize=null;var __odUsable=${isUsablePrintSize.toString()};window.addEventListener('message',function(e){if(e.data&&e.data.nonce==='${nonce}'&&(e.source===window||(window.frames&&e.source===window.frames[0]))){if(e.data.type==='OD_PRINT_READY_STARTED'){window.__odPrintReadyStarted=true;return}if(e.data.type==='OD_PRINT_READY'){window.__odPrintReady=true;if(__odUsable(e.data.width,e.data.height))window.__odPrintSize={width:e.data.width,height:e.data.height}}}});<\/script>`;
+  const setDeckHeight = framedDeck
+    ? `if(e.source===window.frames[0] && Number.isSafeInteger(e.data.slides) && e.data.slides>0){
+        if(e.data.slides>${MAX_PREVIEW_PDF_SLIDES}){
+          window.__odPrintDeckOverflow=true;
+        }else{
+          document.documentElement.style.setProperty('--od-deck-height', e.data.slides*1080+'px');
+        }
+      }`
+    : '';
+  const script = `<script>window.__odPrintReady=false;window.__odPrintReadyStarted=false;window.__odPrintSize=null;var __odUsable=${isUsablePrintSize.toString()};window.addEventListener('message',function(e){if(e.data&&e.data.nonce==='${nonce}'&&(e.source===window||(window.frames&&e.source===window.frames[0]))){if(e.data.type==='OD_PRINT_READY_STARTED'){window.__odPrintReadyStarted=true;return}if(e.data.type==='OD_PRINT_READY'){${setDeckHeight}window.__odPrintReady=true;if(__odUsable(e.data.width,e.data.height))window.__odPrintSize={width:e.data.width,height:e.data.height}}}});<\/script>`;
   const headEnd = findRealTagEnd(doc, HTML_TAG_PATTERNS.headOpen);
   if (headEnd >= 0) return doc.slice(0, headEnd) + script + doc.slice(headEnd);
   return script + doc;

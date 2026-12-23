@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [日常使用](usage.md) · [架构与协议](architecture.md) · [Agent 接口示例](agents.md)
 
-下列命令使用 POSIX shell，均从仓库根目录执行。**依赖只在根目录安装一次。** [pnpm 工作区](../pnpm-workspace.yaml) 包含 Open House、工作台各应用、共享包、进程管理工具和端到端测试。Harness 源码通过构建入口直接引用。npm 在这里负责运行 [package.json](../package.json) 中的脚本。
+下列命令使用 POSIX shell，均从仓库根目录执行。**依赖只在根目录安装一次。** [pnpm 工作区](../pnpm-workspace.yaml) 包含 openhouse、工作台各应用、共享包、进程管理工具和端到端测试。Harness 源码通过构建入口直接引用。npm 在这里负责运行 [package.json](../package.json) 中的脚本。
 
 ## 环境与依赖
 
@@ -64,9 +64,9 @@ npm run status
 | 仅改 `src/host.mjs`、`src/agents/`、`src/local/`、`src/profile/` 或 `src/runtime/` | 已做过全量构建时可用 `npm run build:host`，再重启 | `.local/host.mjs`、`.local/agents.mjs`、`.local/local.mjs`、`.local/dsh-work/bin/profile.mjs` |
 | `src/web/`、`design/apps/`、共享包、进程管理工具或跨端 Harness 模块 | `npm run build`，重新启动 | 浏览器内核、桌面控制器和 daemon 接口与源码一致 |
 | 拉取了新的依赖清单与锁文件 | 根目录执行 `pnpm install --frozen-lockfile` 后全量构建 | 清单与根锁文件保持同步 |
-| macOS Finder 启动器 | 在已具备 Xcode 命令行工具时执行 `npm run build:launcher` | 根目录生成 `Open House.app`，需与仓库和构建产物一起使用 |
+| macOS Finder 启动器 | 在已具备 Xcode 命令行工具时执行 `npm run build:launcher` | 根目录生成 `openhouse.app`，需与仓库和构建产物一起使用 |
 
-macOS 的 [命令文件](../Open%20House.command) 和 [Finder 启动器](../src/macos/launcher.m) 可能无法继承终端里的版本管理器环境。使用 nvm 等工具时优先从选好 Node 版本的终端启动。若仓库已有 `.local/node-v24.22.3-darwin-arm64/bin/node`，宿主优先使用它。仓库不分发该二进制。
+macOS 的 [命令文件](../openhouse.command) 和 [Finder 启动器](../src/macos/launcher.m) 可能无法继承终端里的版本管理器环境。使用 nvm 等工具时优先从选好 Node 版本的终端启动。若仓库已有 `.local/node-v24.22.3-darwin-arm64/bin/node`，宿主优先使用它。仓库不分发该二进制。
 
 ## 运行目录和端口
 
@@ -132,7 +132,9 @@ npm run test:media-offline
 ### 需要额外条件的验收
 
 - **真实浏览器和桌面**。已具备 Playwright 对应的 Chromium 及图形桌面时，运行 [`npm run test:workbench`](agents.md#验证真实工作台)。它在隔离端口串行启动 Web 和桌面，核验真实工作台、跨端重开与导出。
-
+- **品牌检查**。全量构建后单独运行 `npm run test:brand`。该命令也占用临时实例端口，请和工作台测试串行运行。它使用临时项目及内存登录服务，检查浏览器和 Electron 的页面标题、可见文字、提示和辅助标签，截图保存在 `acceptance/brand/`。外链内容、图片内嵌文字和个人项目需另行核对。
+- **三维主页示例**。完整构建会运行 [模型预处理](../scripts/showcase.mjs)。只改模型时可从根目录单独执行 `node scripts/showcase.mjs`。它用已安装的 Three.js 解码内置模型，在示例的 `assets/geometry/models.js` 写入可重复生成的数据，不访问 CDN。预览保留原有沙箱限制。
+- **账号服务**。见[登录服务与 Google 公钥刷新](../services/auth/README.md)。本机开发和构建不会上传登录服务或修改线上 OAuth 配置。
 - **会写入运行实例**。先用专用工作副本和空数据目录启动常规服务，再按需执行 `npm run test:app`、`npm run test:flows`。这些脚本指向 17573，可能创建、修改、清理测试项目。桌面导出用 `npm run test:desktop`，需要真实 Electron 窗口。
 - **需要上游对照目录**。`npm run test:inventory` 和 `npm run test:chat-audit` 要求仓库旁有对应版本的 `../open-design/`，并会写入本机 `acceptance/`。仅做普通构建和离线测试可以跳过。
 - **需要已有验收素材**。`npm run test:visual` 读取本地截图重算对比报告。它不会启动应用或采集新截图。历史运行证据、会话原文及私人工作区截图不随源码分发。

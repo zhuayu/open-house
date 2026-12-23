@@ -21,6 +21,7 @@ import {
   pdfFilenameFromDocument,
   savePrintReadyDocumentAsPdf,
   waitForPrintableContent,
+  waitForPrintReadyHandshake,
   type PrintReadyPdfTarget,
 } from '../../src/main/pdf-export.js';
 
@@ -163,6 +164,29 @@ describe('savePrintReadyDocumentAsPdf', () => {
     expect(result).toEqual({ ok: true, canceled: true });
     expect(written).toEqual([]);
     expect(calls).toEqual(['promptSavePath', 'dispose']);
+  });
+
+  test.each(['cached', 'event'])('rejects %s deck overflow before printing or writing', async (mode) => {
+    const { target, calls, written } = createStubTarget();
+    const child = {};
+    const nonce = "deck-'nonce";
+    const win = {
+      frames: [child],
+      __odPrintReady: mode === 'cached',
+      __odPrintDeckOverflow: true,
+      addEventListener(_type: string, listener: (event: unknown) => void) {
+        listener({ data: { type: 'OD_PRINT_READY', nonce }, source: child });
+      },
+      removeEventListener() {},
+    };
+    const contents = {
+      executeJavaScript: (source: string) => new Function('window', 'return ' + source)(win),
+    };
+    target.waitUntilReady = (value) => waitForPrintReadyHandshake(contents as never, value);
+    const result = await savePrintReadyDocumentAsPdf('<title>Atlas</title>', nonce, target, { deck: true });
+    expect(result).toEqual({ ok: false, error: 'OD_PDF_DECK_TOO_LARGE' });
+    expect(calls).toEqual(['promptSavePath', 'load', 'dispose']);
+    expect(written).toEqual([]);
   });
 
   test('surfaces a render failure without writing a partial file', async () => {
