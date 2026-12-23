@@ -1,9 +1,6 @@
 // @vitest-environment node
 
-// P0: connect the packaged feature gate to a real daemon transaction. Unit
-// tests already pin the emitted env byte-for-byte; this witness proves that the
-// exact env can drive Personal/Team authority and that persisted project homes
-// survive a complete daemon restart.
+// Exercise the public Personal and Team transports across a full daemon restart.
 
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -39,7 +36,7 @@ afterEach(async () => {
   externalRoot = null;
 });
 
-describe('packaged Workspace Team transaction', () => {
+describe('Workspace Team transaction', () => {
   test(
     '[P0] feature-test transport keeps Personal and Team project homes across a daemon restart',
     { timeout: 360_000 },
@@ -54,25 +51,12 @@ describe('packaged Workspace Team transaction', () => {
         includePersonalWorkspace: true,
       });
       const velaBin = await hub.writeVelaBin(join(externalRoot, 'fake-vela'));
-      // apps/packaged/tests/workspace-team.test.ts pins the feature gate that
-      // emits this exact set. E2E consumes the public process environment,
-      // keeping the guarded packaged leaf out of the broad test runtime.
-      const packagedEnv = {
-        OD_WORKSPACE_CONTEXT_SOURCE: 'vela',
-        OD_TEAM_PROJECTS_TRANSPORT: 'vela-cli',
-        OD_COLLAB_TRANSPORT: 'vela-cli',
-        OD_RESOURCE_TRANSPORT: 'vela-cli',
-        OD_VELA_WEB_URL: 'https://feature-test.vela.example',
-      };
-      expect(packagedEnv).toEqual({
-        OD_WORKSPACE_CONTEXT_SOURCE: 'vela',
-        OD_TEAM_PROJECTS_TRANSPORT: 'vela-cli',
-        OD_COLLAB_TRANSPORT: 'vela-cli',
-        OD_RESOURCE_TRANSPORT: 'vela-cli',
-        OD_VELA_WEB_URL: 'https://feature-test.vela.example',
-      });
       const runtimeEnv = {
-        ...packagedEnv,
+        OD_WORKSPACE_CONTEXT_SOURCE: 'vela',
+        OD_TEAM_PROJECTS_TRANSPORT: 'vela-cli',
+        OD_COLLAB_TRANSPORT: 'vela-cli',
+        OD_RESOURCE_TRANSPORT: 'vela-cli',
+        OD_VELA_WEB_URL: 'https://feature-test.vela.example',
         AMR_HOME: join(externalRoot, 'empty-amr-home'),
         VELA_API_URL: hub.url,
         VELA_BIN: velaBin,

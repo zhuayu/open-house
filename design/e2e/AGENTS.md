@@ -6,9 +6,9 @@ For the current coverage posture, recent hardening work, grouped-run status, and
 
 ## Directory layout
 
-- `specs/`: highest-ROI, long-running core business capability regressions suitable for PR or release gating. Each spec should describe one nearly orthogonal product capability chain, such as main dialog generation, Pet, Orbit, or packaged runtime. Keep this layer small and expand it only when a core capability deserves always-on signal.
+- `specs/`: highest-ROI, long-running core business capability regressions for Open House. Each spec should describe one nearly orthogonal product capability chain, such as main dialog generation, Pet, Orbit, or Web Clone. Keep this layer small and expand it only when a core capability deserves always-on signal.
 - `tests/`: broader user-level end-to-end coverage and local hotspot checks that intentionally span app/package/resource boundaries. Prefer adding tests here when a repeated or high-risk local capability naturally falls out of a core spec. Do not build a speculative coverage matrix before the core spec needs it.
-- `tests/scripts/`: behavior-contract coverage for root operational scripts whose regressions affect install, CI, or release flows. Keep fixtures hermetic and runnable through e2e Vitest; do not put `*.test.ts` siblings directly under root `scripts/`.
+- `tests/scripts/`: behavior-contract coverage for root operational scripts whose regressions affect local builds or product behavior. Keep fixtures hermetic and runnable through e2e Vitest; do not put `*.test.ts` siblings directly under root `scripts/`.
 - `ui/`: flat Playwright UI automation test files only. Keep helpers, resources, and non-Playwright harnesses out of this directory.
 - `resources/`: declarative resources for e2e suites, such as Playwright UI scenario lists.
 - `lib/fake-agents.ts`: shared fake local agent CLI harness used by UI and pure-inspect daemon specs.
@@ -18,9 +18,9 @@ For the current coverage posture, recent hardening work, grouped-run status, and
 - `lib/vitest/suite.ts`: Vitest-only suite assembly. It composes the neutral tools-dev runtime with report creation, scratch preservation, and Vitest assertions for non-UI smoke suites.
 - `lib/playwright/mock-factory.ts`: shared Playwright mock helpers. `applyStandardMocks(page)` seeds localStorage and intercepts `/api/agents` and `/api/app-config` with standard daemon/mock-agent fixtures. Use in `beforeEach` for tests that do not need a custom agent or protocol setup.
 - `lib/vitest/`: Vitest-specific atomic helpers only. Helpers describe actions such as mock servers, HTTP calls, and reports; tools-dev lifecycle belongs in `lib/tools-dev/` and is only composed through `lib/vitest/suite.ts`.
-- `lib/vitest/report.ts`: the report boundary. Specs save curated output through `report.save(<relpath>, <blob>)` or `report.json(<relpath>, value)`; release workflows should consume only the final report path, not its internal file layout.
+- `lib/vitest/report.ts`: the report boundary. Specs save curated output through `report.save(<relpath>, <blob>)` or `report.json(<relpath>, value)`.
 - `createSmokeSuite(...).with.*`: suite-owned lifecycle composition from `@/vitest/suite`. Prefer this shape for namespace-bound resources such as `suite.with.toolsDev(...)` so specs keep business workflow code in the foreground.
-- Temporary e2e Vitest env/PATH mutations, AMR fake endpoint URLs, and packaged smoke default namespaces belong behind `@/vitest/suite` helpers such as `suite.with.env(...)`, `suite.with.pathEntry(...)`, `suite.amr`, and `resolvePackagedSmokeNamespace(...)`. Do not hand-roll save/restore blocks or fixed localhost ports in individual specs.
+- Temporary e2e Vitest env/PATH mutations and AMR fake endpoint URLs belong behind `@/vitest/suite` helpers such as `suite.with.env(...)`, `suite.with.pathEntry(...)`, and `suite.amr`. Do not hand-roll save/restore blocks or fixed localhost ports in individual specs.
 - `lib/playwright/`: Playwright-specific fixtures, resource accessors, route helpers, and UI actions.
 - `scripts/playwright.ts`: Playwright auxiliary subcommands such as artifact cleanup; it must not wrap `playwright test`.
 
@@ -31,7 +31,7 @@ For the current coverage posture, recent hardening work, grouped-run status, and
 - `tests/` should pin reusable local hotspots, such as `tools-dev/inspect.test.ts`, provider mocks, report lifecycle, artifact file shape, or namespace cleanup.
 - High-confidence infrastructure checks may be added to `tests/` before a full core spec exists, but most tests should be extracted only after a spec proves the local hotspot matters.
 - Treat `tests/` as maintainable support material, not permanent coverage inventory. Merge, split, shrink, or delete tests as product capabilities evolve.
-- Keep new non-UI e2e smoke chains pure inspect by default. Do not use Playwright for these chains; use daemon/web APIs, sidecar IPC, tools-dev/tools-pack inspect, logs, reports, and screenshots when available.
+- Keep new non-UI e2e smoke chains pure inspect by default. Do not use Playwright for these chains; use daemon/web APIs, sidecar IPC, tools-dev inspect, logs, reports, and screenshots when available.
 - External service dependencies must use temporary server-level mocks. Do not rely on real API keys, real provider accounts, or UI-level route patching for core e2e smoke.
 - Every atomic suite must run in an isolated namespace. Successful suites should keep only curated reports and high-value artifacts, then clean process/runtime scratch. Failed suites should preserve runtime scratch, logs, mock requests, screenshots, and report pointers for diagnosis.
 
@@ -42,31 +42,10 @@ These invariants complement the coverage posture in
 this section is the source of truth for how a UI test must be written to stay
 green under the sharded full pool.
 
-The `ui-extended-main` full pool (the prerelease gate at its resolved build
-commit, or `workflow_dispatch` with `suite=full`)
-executes every non-visual functional shade in one generically sharded matrix
-(`visual-*.test.ts` is excluded by the config's `testIgnore` and runs in its
-own lane): arbitrary P0/P1/P2 interleavings, contiguous shard slices that
-start mid-file, an isolated tools-dev runtime per Playwright worker
-(`nproc / 2`, so two on the `ui_hot` runner) with
-`OD_PLAYWRIGHT_FULLY_PARALLEL=1`, and slow CI runners. It is the only lane
-that runs the whole non-visual `ui` suite together — every P1/P2 shade, plus
-any P0 case whose file has not been enrolled in `uiP0Groups` or the
-`playwright_critical` file matrix. A `[P0]`/`@critical` tag alone does not
-enroll a new file, so topology validation and the prerelease full pool are both
-required backstops. Two order hazards then hide from
-narrower runs: within-file interleaving (the tests of one file racing under
-fully-parallel workers) and cross-file carry-over (the worker-scoped tools-dev
-runtime — `suite.ts`, `scope: 'worker'` — retaining daemon/config/project
-state between the files a worker runs in sequence). Merge lanes touch each in
-part — `playwright_critical` runs fully-parallel, `ui_p0`'s single-worker
-multi-file groups accumulate carry-over — but only the full pool exercises the
-whole suite interleaved with mid-file shards, so treat it as the acceptance
-gate. New and repaired UI tests must hold the following invariants.
-
-The merge-gated `workspace-restoration` group also runs fully-parallel across
-its two worker-isolated tools-dev runtimes. Its cases must remain independent
-within the file as well as across files.
+Run the functional suite in isolated workers. With `OD_PLAYWRIGHT_FULLY_PARALLEL=1`,
+workers may start mid-file. A worker can also reuse the same daemon across files.
+Check that a case stays independent both within a file and across files.
+Use the visual Playwright config for `visual-*.test.ts`.
 
 - **Keep browser witnesses at cross-layer boundaries.** Before adding a UI
   case, identify which assertions already belong to component or runtime tests
@@ -148,17 +127,7 @@ within the file as well as across files.
   `agentCliEnv` — and daemon detection resolves `byok-opencode` through the
   `opencode` agent's env. A spec that only passes where a real CLI happens to
   be installed is broken.
-- **Oracles assert the running product's observable behavior.** When a spec
-  goes stale, realign it against the current product, not the spec's own
-  history. A merged product PR is not proof its oracle is verified: what runs
-  on the merge path is governed by registration, not priority tag — the
-  `ui_p0` group files and the `@merge-extra` P1 subset (`playwright_critical`
-  is a mutually-exclusive PR fallback — `run_playwright_critical` is
-  `&& !runUiP0` — so `@critical` does not add coverage on the merge queue). A
-  non-visual P1 case outside those also runs in the manual `p0p1` lane; a
-  non-visual P2 case, or a P0 case in a file no group lists, runs only in the
-  full pool (visual tests have their own lane). Confirm a realigned oracle in
-  the lane that actually executes it, not by the PR merging.
+- **Oracles assert the running product’s observable behavior.** Update stale assertions against the current product and run the affected file directly. Priority tags select subsets of the suite.
 - **Name your failure causes.** A long wait should fail with a diagnosis, not
   an opaque timeout. `sendPrompt` in `ui/real-daemon-run.test.ts` tracks
   whether the create-run request was ever issued, so its failure separates "no
@@ -184,7 +153,7 @@ within the file as well as across files.
 Run commands from this directory:
 
 ```bash
-pnpm test specs/mac.spec.ts
+pnpm test specs/dialog/main.spec.ts
 pnpm test tests/tools-dev/inspect.test.ts
 pnpm test specs
 pnpm test tests

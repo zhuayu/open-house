@@ -31,10 +31,9 @@ export {
 } from "./invite-deeplink-core.js";
 
 const deeplinkDispatcher = createInviteDeeplinkDispatcher();
-let secondInstanceHandlerRegistered = false;
 
 /**
- * Attach the macOS `open-url` handler at import time rather than inside
+ * Attach the macOS `open-url` and second-launch argv handlers at import time rather than inside
  * {@link registerInviteDeeplink}: registration only happens late in bootstrap
  * (after `app.whenReady()`), while a cold start through the deeplink delivers
  * `open-url` well before that. The dispatcher queues until deps arrive, so
@@ -46,15 +45,18 @@ let secondInstanceHandlerRegistered = false;
  * resolves to the binary-path shim that has no `app`. Attaching unconditionally
  * would turn every such import into a TypeError at module load.
  */
-function attachOpenUrlListenerWhenHosted(): void {
+function attachLaunchListenersWhenHosted(): void {
   if (typeof app?.on !== "function") return;
   app.on("open-url", (event, url) => {
     event.preventDefault();
     deeplinkDispatcher.dispatch(url);
   });
+  app.on("second-instance", (_event, argv) => {
+    deeplinkDispatcher.dispatch(findDeeplinkArg(argv));
+  });
 }
 
-attachOpenUrlListenerWhenHosted();
+attachLaunchListenersWhenHosted();
 
 export function dispatchInviteDeeplink(url: string | null): void {
   deeplinkDispatcher.dispatch(url);
@@ -84,13 +86,6 @@ export function registerInviteDeeplink(deps: InviteDeeplinkDeps): void {
     }
   }
   deeplinkDispatcher.setDeps(deps);
-
-  if (!secondInstanceHandlerRegistered) {
-    secondInstanceHandlerRegistered = true;
-    app.on("second-instance", (_event, argv) => {
-      deeplinkDispatcher.dispatch(findDeeplinkArg(argv));
-    });
-  }
 
   const initial = findDeeplinkArg(process.argv);
   if (initial) void app.whenReady().then(() => deeplinkDispatcher.dispatch(initial));

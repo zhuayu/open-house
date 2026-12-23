@@ -1,19 +1,19 @@
 # Open House 的来源与修改说明
 
-Open House 是独立的集成工程。仓库保留两个上游项目的源码、许可与第三方说明，便于从同一份检出构建和检查行为。下列版本来自随附源码清单。来源为源码快照，未对上游提交号作推断。
+Open House 是独立的集成工程。仓库按需保留两个上游项目的源码、许可与第三方说明，便于从同一份检出构建和检查行为。下列版本来自随附源码清单。来源为源码快照，未对上游提交号作推断。
 
 | 目录 | 上游和快照版本 | 许可与说明 |
 | --- | --- | --- |
 | [design/](design/) | [nexu-io/open-design](https://github.com/nexu-io/open-design) · [0.27.4](design/package.json) | [Apache License 2.0](design/LICENSE) · [上游介绍](design/README.md) |
-| [harness/](harness/) | [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) · [0.3.0-rc.4](harness/package.json) | [MIT](harness/LICENSE) · [第三方说明](harness/THIRD_PARTY_NOTICES.md) · [上游介绍](harness/README.zh.md) |
+| [harness/](harness/) | [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) · [0.3.0-rc.4](harness/package.json) | [MIT](harness/LICENSE) · [第三方说明](harness/THIRD_PARTY_NOTICES.md) · [上游介绍](harness/README.md) |
 
 上游文档中的官方应用、下载、账号、支持渠道与发布流程归各自项目所有。Open House 的使用与构建以[根目录 README](README.md)为准。随附的插件、字体、示例、第三方库和素材可能有各自的许可或归属说明，例如 [dom-to-pptx](design/apps/desktop/vendor/dom-to-pptx/LICENSE)。以上上游许可分别适用于相应材料。
 
 ## 集成改动
 
 - 根目录新增独立宿主、离线模板、模型与工具适配、桌面启动器、构建与验收脚本和使用文档。
-- Harness 代码由根构建按需打包，相关的 Open House profile 位于 [src/profile/](src/profile/)。
-- OpenDesign 工作区经过修改，涉及应用数据目录、运行时、模型发现与选择、工作区路由、插件与技能资源、桌面与界面行为、国际化和回归测试。
+- Harness 保留运行和类型依赖图中的 TypeScript，裁剪了上游应用、工程清单、路径映射和独立构建流程。浏览器构建排除仅用于 Node 的动态加载分支。客户端、桌面和任务控制器由根构建统一集成，相关的 Open House profile 位于 [src/profile/](src/profile/)。
+- OpenDesign 产品包已纳入根工作区，移除了上游独立部署、打包、发布及相关测试工程。功能改动，涉及应用数据目录、运行时、模型发现与选择、工作区路由、插件与技能资源、桌面与界面行为、国际化和回归测试。
 - 源码快照不含本地安装目录、工作区数据、临时附件、个人验收记录或生成的应用程序。构建所需的压缩依赖保留在相应上游目录。
 
 ## 初次导入时修改或新增的 OpenDesign 文件

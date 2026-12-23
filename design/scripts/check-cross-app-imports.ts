@@ -35,22 +35,19 @@ export type CrossAppImportViolation = {
   reason: string;
 };
 
-type CrossAppImportAllowlistEntry = {
-  pathPattern: RegExp;
-  specifierPattern: RegExp;
-  reason: string;
-};
-
-// Only deliberate, documented exceptions belong here. Prefer promoting the
-// shared logic to packages/ instead.
-const crossAppImportAllowlist: CrossAppImportAllowlistEntry[] = [
-  {
-    pathPattern: /^apps\/packaged\/(?:src|tests)\//,
-    specifierPattern: /^@open-design\/desktop\/main$/,
-    reason:
-      "apps/packaged is the thin packaged Electron entry that wraps the desktop shell through its declared ./main package export",
-  },
-];
+// A checkout can leave ignored build output and empty folders behind after a
+// workspace is removed. Reject files and symlinks outside its generated roots.
+export async function hasOnlyWorkspaceCaches(directory: string): Promise<boolean> {
+  async function check(current: string): Promise<boolean> {
+    for (const entry of await readdir(current, { withFileTypes: true })) {
+      if (!entry.isDirectory()) return false;
+      if (current === directory && (entry.name === "dist" || entry.name === "node_modules")) continue;
+      if (!(await check(path.join(current, entry.name)))) return false;
+    }
+    return true;
+  }
+  return check(directory);
+}
 
 function appDirectoryForRepositoryPath(repositoryPath: string): string | null {
   const [scope, appDirectory] = repositoryPath.split("/");
@@ -59,12 +56,6 @@ function appDirectoryForRepositoryPath(repositoryPath: string): string | null {
 
 export function isCrossAppImportSourceFile(fileName: string): boolean {
   return crossAppImportSourceExtensions.has(path.extname(fileName));
-}
-
-function isCrossAppImportAllowlisted(repositoryPath: string, specifier: string): boolean {
-  return crossAppImportAllowlist.some(
-    (entry) => entry.pathPattern.test(repositoryPath) && entry.specifierPattern.test(specifier),
-  );
 }
 
 function targetAppForSpecifier(
@@ -270,7 +261,7 @@ export function collectCrossAppImportViolationsFromSource(
     seen.add(dedupeKey);
 
     const targetApp = targetAppForSpecifier(repositoryPath, reference.specifier, registry);
-    if (targetApp == null || isCrossAppImportAllowlisted(repositoryPath, reference.specifier)) continue;
+    if (targetApp == null) continue;
 
     violations.push({
       filePath: repositoryPath,
@@ -291,6 +282,7 @@ export async function loadAppDirectoryRegistry(
 
   for (const entry of await readdir(appsRoot, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
+    if (["packaged", "closure"].includes(entry.name) && await hasOnlyWorkspaceCaches(path.join(appsRoot, entry.name))) continue;
 
     const manifestPath = path.join(appsRoot, entry.name, "package.json");
     let manifest: { name?: unknown };

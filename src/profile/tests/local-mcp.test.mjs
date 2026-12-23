@@ -7,7 +7,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
-import { tsImport } from '../../../design/node_modules/tsx/dist/esm/api/index.mjs'
+import { tsImport } from 'tsx/esm/api'
 
 const protocol = await tsImport('../../../design/apps/daemon/src/agent-protocol/dsh-profile/index.ts', import.meta.url)
 const root = resolve(import.meta.dirname, '../../..')

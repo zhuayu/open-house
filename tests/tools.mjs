@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { copyFile, link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { build } from '../design/apps/daemon/node_modules/esbuild/lib/main.js'
+import { build } from 'esbuild'
 
 const root = resolve(import.meta.dirname, '..')
 const scratch = join(root, '.local', 'tool-check-' + randomUUID())

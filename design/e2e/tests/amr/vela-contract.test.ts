@@ -13,9 +13,9 @@ import { attachAcpSession } from '../../../apps/daemon/src/agent-protocol/acp/se
 import { summarizeRunToolProgress } from '../../../apps/daemon/src/run-diagnostics.ts';
 import { decideSafeRunRetry } from '../../../apps/daemon/src/run-retry-policy.ts';
 
-// This resolves the exact dependency used by packaging; no developer PATH fallback.
-const requirePack = createRequire(new URL('../../../tools/pack/package.json', import.meta.url));
-const resolveBinary = () => (requirePack('@powerformer/vela-cli') as { resolveVelaCliBin: (input: { strict: boolean }) => string }).resolveVelaCliBin({ strict: true });
+// Use the version pinned by the development host, independent of the developer PATH.
+const requireDev = createRequire(new URL('../../../tools/dev/package.json', import.meta.url));
+const resolveBinary = () => (requireDev('@powerformer/vela-cli') as { resolveVelaCliBin: (input: { strict: boolean }) => string }).resolveVelaCliBin({ strict: true });
 
 class ReplayChild extends EventEmitter {
   stdin = new PassThrough();
@@ -53,7 +53,7 @@ describe.skipIf(process.platform === 'win32')('Vela package dependency / daemon 
   }, T.long);
 
   it('[P1] runs the exact package pin rather than trusting initialize agentInfo', () => {
-    const pin = (requirePack('./package.json') as { optionalDependencies: Record<string, string> }).optionalDependencies['@powerformer/vela-cli'];
+    const pin = (requireDev('./package.json') as { optionalDependencies: Record<string, string> }).optionalDependencies['@powerformer/vela-cli'];
     expect(execFileSync(binary, ['--version'], { encoding: 'utf8', timeout: 10_000 }).trim()).toBe(pin);
   }, T.long);
 

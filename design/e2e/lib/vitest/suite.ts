@@ -193,36 +193,6 @@ async function reserveFreePort(): Promise<number> {
   return address.port;
 }
 
-export type PackagedSmokePlatform = 'linux' | 'mac' | 'win';
-
-export function resolvePackagedSmokeNamespace(
-  platform: PackagedSmokePlatform,
-  env: Record<string, string | undefined> = process.env,
-): string {
-  if (env.OD_PACKAGED_E2E_NAMESPACE != null && env.OD_PACKAGED_E2E_NAMESPACE.trim() !== '') {
-    return env.OD_PACKAGED_E2E_NAMESPACE;
-  }
-  const channel = env.OD_PACKAGED_E2E_RELEASE_CHANNEL;
-  if (channel === 'prerelease' || channel === 'preview') {
-    switch (platform) {
-      case 'linux':
-        return `release-${channel}-linux`;
-      case 'mac':
-        return `release-${channel}`;
-      case 'win':
-        return `release-${channel}-win`;
-    }
-  }
-  switch (platform) {
-    case 'linux':
-      return 'ci-pr-linux';
-    case 'mac':
-      return 'release-beta';
-    case 'win':
-      return 'release-beta-win';
-  }
-}
-
 async function withEnv<T>(patch: EnvPatch, run: () => Promise<T>): Promise<T> {
   const previous = new Map<string, string | undefined>();
   for (const key of Object.keys(patch)) {

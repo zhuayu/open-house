@@ -1,22 +1,17 @@
 /** OpenDesign's one-request JSONL protocol over the 0.3 Harness plugin graph. */
+import { writeFrame } from '../runtime/stdio.ts'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, realpath } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
+import { installAgentKernel } from '../runtime/kernel.ts'
 import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { installModelSelection } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
+import { installModelSelection } from '@deepseek-ai/dsh-agent'
 import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import LlmRuntime, { createUserMessage, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
 import { resolveAdapterOptions } from '@deepseek-ai/dsh-llm-deepseek'
 import * as ApiKey from '@deepseek-ai/dsh-llm-deepseek-api-key'
 import { SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
 import type { ExecuteCommand, ModelCatalogEntry } from '../../design/packages/dsh-runtime/src/protocol.ts'
 import { modelInfo } from '../../harness/packages/llm/llm-deepseek/src/model-info.ts'
 import { registerFiles } from './files.ts'
@@ -40,10 +35,6 @@ export const catalog: ModelCatalogEntry[] = connection.models.map(({ id }) => {
 if (local) catalog.push({
   provider: localProvider, provider_name: '本机 OpenAI 兼容服务', id: local.model, name: local.model,
 })
-
-export function writeFrame(frame: object) {
-  process.stdout.write(JSON.stringify(frame) + '\n')
-}
 
 // The daemon limits each JSONL event to 1 MiB. Tool previews can include a
 // complete source file. Keep the original payload in the durable Harness log.
@@ -69,24 +60,18 @@ function sendText(send: (frame: object) => void, type: 'text' | 'thinking', text
 }
 
 async function setup(ctx: Context, root: string, selectedProvider: string, images: TurnImages) {
-  await ctx.plugin(LlmRuntime)
-  if (selectedProvider === localProvider && local) {
-    ctx.llm.registerAdapter([localProvider], new LocalOpenAI(local, images))
-  } else {
-    await ctx.plugin(DeepSeekAuth)
-    await ctx.plugin(ApiKey, {})
-  }
-  await ctx.plugin(SessionStore)
-  await ctx.plugin(PersistedSessionDataService)
-  await ctx.plugin(SessionProjectionRegistry)
-  await ctx.plugin(SystemPrompt, {
+  await installAgentKernel(ctx, {
     personaPrefix: 'You are a coding and design agent for OpenDesign. Follow the project brief and delivery format in the current user message.',
+    async registerModel(scope) {
+      if (selectedProvider === localProvider && local) {
+        scope.llm.registerAdapter([localProvider], new LocalOpenAI(local, images))
+      } else {
+        await scope.plugin(DeepSeekAuth)
+        await scope.plugin(ApiKey, {})
+      }
+    },
+    registerTools: scope => registerFiles(scope, root),
   })
-  await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolRegistry)
-  registerFiles(ctx, root)
-  await ctx.plugin(AgentRegistry)
-  await ctx.plugin(AgentLoop, {})
 }
 
 function describeError(error: unknown) {

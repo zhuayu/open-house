@@ -184,14 +184,30 @@ test("cross-app import check ignores relatives that escape apps/ without hitting
   assert.deepEqual(violations, []);
 });
 
-test("cross-app import check allows allowlisted packaged -> desktop main export", () => {
+test("cross-app import check rejects direct access to the desktop main export", () => {
   const violations = collectCrossAppImportViolationsFromSource(
     "apps/packaged/src/index.ts",
     "import { applyOsLocaleSwitch, createSplashWindow } from '@open-design/desktop/main';",
     { packageNameByDirectory: new Map([["packaged", "@open-design/packaged"], ["desktop", "@open-design/desktop"]]) },
   );
 
-  assert.deepEqual(violations, []);
+  assert.equal(violations.length, 1);
+  assert.equal(violations[0]?.targetApp, "desktop");
+});
+
+test("app discovery ignores retired build caches and checks any remaining source", async () => {
+  const appsRoot = await mkdtemp(path.join(os.tmpdir(), "open-house-apps-"));
+  try {
+    const root = path.join(appsRoot, "packaged");
+    await mkdir(path.join(root, "dist"), { recursive: true });
+    await mkdir(path.join(root, "src"));
+    await writeFile(path.join(root, "dist", "index.js"), "export {}");
+    assert.equal((await loadAppDirectoryRegistry(appsRoot)).packageNameByDirectory.size, 0);
+    await writeFile(path.join(root, "src", "index.ts"), "export {}");
+    await assert.rejects(loadAppDirectoryRegistry(appsRoot), /Failed to load app package manifest/);
+  } finally {
+    await rm(appsRoot, { recursive: true, force: true });
+  }
 });
 
 test("cross-app import check ignores files outside apps/", () => {

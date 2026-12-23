@@ -2,27 +2,20 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createInterface } from 'node:readline'
+import { serveProfile, writeFrame as emit } from '../runtime/stdio.ts'
+import { version } from '../../harness/package.json'
+import { installAgentKernel } from '../runtime/kernel.ts'
 import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
 import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LlmRuntime, { createUserMessage, LlmAdapter, ToolCallId, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmAdapter, ToolCallId, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
 import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { defineTool } from '@deepseek-ai/dsh-tools'
 import Storage from '@deepseek-ai/dsh-storage'
 import * as JsonStorage from '@deepseek-ai/dsh-storage-json'
-import { identityFrame, modelsFrame, parseHostCommand, type ExecuteCommand } from '../../design/packages/dsh-runtime/src/protocol.ts'
+import { identityFrame, modelsFrame, type ExecuteCommand } from '../../design/packages/dsh-runtime/src/protocol.ts'
 import { brief, kind, render, revise, type Draft } from './template.ts'
 
-const version = '0.3.0-rc.4'
 const toolName = 'render_template'
-const emit = (body: object) => process.stdout.write(JSON.stringify(body) + '\n')
 type Snapshot = { cwd: string; events: readonly SessionEvent[]; draft: Draft; revision: number }
 
 /** Versioned exclusive creation preserves both pre-existing files and manual edits. */
@@ -74,8 +67,7 @@ class LocalAdapter extends LlmAdapter {
   }
 }
 
-async function execute(command: ExecuteCommand, controller: AbortController) {
-  const { signal } = controller
+async function execute(command: ExecuteCommand, signal: AbortSignal) {
   const ctx = new Context()
   const session = SessionId(command.resume_session_id ?? 'local_' + randomUUID().replaceAll('-', ''))
   const respond = (body: object) => emit({ v: 1, request_id: command.request_id, ...body })
@@ -99,16 +91,9 @@ async function execute(command: ExecuteCommand, controller: AbortController) {
         || !Number.isSafeInteger(saved.revision) || saved.revision < 1)) {
         throw Error('未找到此项目的本地模板会话。')
       }
-      await ctx.plugin(LlmRuntime)
-      await ctx.plugin(SessionStore)
-      await ctx.plugin(PersistedSessionDataService)
-      await ctx.plugin(SessionProjectionRegistry)
-      await ctx.plugin(SystemPrompt)
-      await ctx.plugin(ToolRuntime)
-      await ctx.plugin(NativeToolRegistry)
-      await ctx.plugin(AgentRegistry)
-      await ctx.plugin(AgentLoop, {})
-      ctx.llm.registerAdapter(['local'], new LocalAdapter())
+      await installAgentKernel(ctx, {
+        registerModel(scope) { scope.llm.registerAdapter(['local'], new LocalAdapter()) },
+      })
       let change: { draft: Draft; revision: number } | undefined
       ctx.tools.register(defineTool({
         name: toolName,
@@ -173,36 +158,9 @@ async function execute(command: ExecuteCommand, controller: AbortController) {
   }
 }
 
-async function serve() {
-  const input = createInterface({ input: process.stdin, crlfDelay: Infinity })
-  if (!process.argv.includes('--ready-sent')) emit(identityFrame('ready', version))
-  const controller = new AbortController()
-  let active: string | undefined
-  let work: Promise<void> | undefined
-  for await (const line of input) {
-    try {
-      const command = parseHostCommand(JSON.parse(line))
-      if (command.type === 'cancel') {
-        if (active === command.request_id) controller.abort()
-      } else if (!active) {
-        active = command.request_id
-        work = execute(command, controller).finally(() => {
-          input.close()
-          process.stdin.pause()
-        })
-      }
-    } catch {
-      controller.abort()
-      if (!active) emit({ v: 1, type: 'protocol_error', code: 'BAD_REQUEST', message: '无效的执行请求。' })
-      break
-    }
-  }
-  await work
-}
-
 if (process.argv.includes('--version')) console.log(version)
 else if (process.argv.includes('--probe')) emit(identityFrame('probe', version))
 else if (process.argv.includes('--models')) {
   emit(modelsFrame([{ provider: 'local', provider_name: '离线', id: 'template', name: '本地模板' }]))
-} else if (process.argv.includes('--stdio')) await serve()
+} else if (process.argv.includes('--stdio')) await serveProfile(execute, process.argv.includes('--ready-sent'))
 else process.exitCode = 2

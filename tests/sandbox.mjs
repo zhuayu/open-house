@@ -23,6 +23,6 @@ export async function sandbox({mcpIds=''}={}) {
     await run('web')
     const status=await (await fetch(base+'/api/daemon/status',{redirect:'error'})).json()
     assert.equal(status.dataDir,join(dir,'data'))
-    return {dir,id,close}
+    return {dir,id,close,run}
   } catch(err) { await close(); throw err }
 }

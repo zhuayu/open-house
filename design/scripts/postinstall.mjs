@@ -18,7 +18,6 @@ const localDevelopment = Object.freeze({
   targets: Object.freeze([
     "packages/release",
     "packages/contracts",
-    "packages/standalone",
     "packages/components",
     "packages/platform",
     "packages/download",
@@ -28,15 +27,11 @@ const localDevelopment = Object.freeze({
     "packages/plugin-runtime",
     "packages/sidecar-proto",
     "packages/launcher-proto",
-    "packages/launcher",
     "packages/sidecar",
     "packages/diagnostics",
     "packages/dsh-runtime",
     "apps/daemon",
     "tools/dev",
-    "tools/pack",
-    "tools/release",
-    "tools/serve",
   ]),
 });
 const buildTargets = localDevelopment.targets;

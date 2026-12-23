@@ -1,6 +1,6 @@
 # Open House
 
-在一个项目里把需求做成可预览的页面，继续对话改稿，再导出交付。Open House 将 [OpenDesign 的设计工作台](design/README.md) 与 [DeepSeek Harness 的插件架构](harness/README.zh.md) 组合在一起，提供 Electron 桌面版和本机 Web 版。
+在一个项目里把需求做成可预览的页面，继续对话改稿，再导出交付。Open House 用 [DeepSeek Harness](harness/README.md) 管理工作台挂载、桌面生命周期和 Agent 任务，沿用 [OpenDesign](design/README.md) 的产品界面、项目、对话和设计资源。Electron 与浏览器使用同一个工作台。
 
 **第一次体验可以不用模型账号。** 内置离线模板能做出第一份 HTML。要让 Agent 理解复杂需求、读取插件资源或修改已有代码，可以切换到 Codex、Claude Code、支持工具调用的本机模型或 DeepSeek 官方模型。
 
@@ -32,12 +32,14 @@
 git clone https://github.com/zhuayu/open-house.git
 cd open-house
 node --version
-npm ci
-(cd design && pnpm --version && pnpm install --frozen-lockfile)
+pnpm --version
+pnpm install --frozen-lockfile
 npm run build
 ```
 
-仓库已包含 `design/` 和 `harness/` 源码。正常构建只需上面两次依赖安装。保留 pnpm 的默认依赖布局和安装脚本，Web 模式也要完成 Electron 依赖准备。
+在仓库根目录安装一次即可。全量构建会一起准备 Web 和 Electron。请使用 pnpm 的默认依赖布局，允许工作区清单列出的构建脚本。
+
+**从旧版升级**时，先结束正在执行的任务，运行 `npm stop` 并备份 `.local/runtime/` 和自选的项目目录。更新代码后在根目录重新执行上面的安装与构建命令。保留 `.local/`，不需要迁移已有项目数据库。
 
 ### 2. 选一个入口启动
 
@@ -87,12 +89,20 @@ npm run build
 node docs/examples/first-project.mjs
 ```
 
+具备图形桌面和 Playwright Chromium 时，可执行 [`npm run test:workbench`](docs/agents.md#验证真实工作台) 检查浏览器与 Electron 跨端重开和导出。
+
 想在重启后核对原项目，可以用 [Agent 使用手册](docs/agents.md#保留并重新打开示例)中的 `--keep` 和 `--reopen`。手册还给出了本地 API 请求顺序。修改代码的 Agent 从 [AGENTS.md](AGENTS.md) 开始。
 
 ## 项目结构与验证
 
-- [src/host.mjs](src/host.mjs) 通过 Cordis 组装工作区、Harness 和应用进程。[src/profile/](src/profile/) 负责模型协议、项目工具与资源访问。
-- [design/](design/) 提供 Web、桌面端、本地守护进程、设计体系、模板、技能和插件。[harness/](harness/) 提供 Cordis、AgentLoop、模型与工具模块。Codex 和 Claude Code 走各自的 CLI 协议。详见[架构与数据流](docs/architecture.md)。
+| 入口 | Harness 负责 | 产品层负责 |
+| --- | --- | --- |
+| [Web](src/web/kernel.ts) | 加载客户端模块、挂载和卸载工作台 | Next.js 路由、React 界面和预览 |
+| [桌面](design/apps/desktop/src/main/desktop-owner.ts) | 单实例、唤起、启动和关闭 | 窗口、原生桥、菜单和导出 |
+| [Agent](src/agents/runtime.ts) | 作业调度、取消、停机清理，[内置模型循环](src/runtime/kernel.ts) | 项目、对话存储、插件与技能路由、Codex 和 Claude Code 原生协议 |
+
+[架构与数据流](docs/architecture.md) 说明进程边界和一次对话的执行路径。[重构验收记录](docs/refactor-verification.md) 列出对比方法与验证范围。
+
 - [开发指南](docs/development.md) 区分基础测试、临时实例测试、真实桌面验收与外部服务验证。快速检查可执行 `npm run typecheck` 和 `npm test`。
 - 本地项目、会话和配置保存在 `.local/runtime/`。使用外部工作目录时也要备份该目录。请先停止应用再备份，避免清空 `.local/`。[备份和恢复](docs/usage.md#数据与备份)
 

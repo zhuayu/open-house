@@ -2,53 +2,68 @@
 
 [返回首页](../README.md) · [日常使用](usage.md) · [架构与协议](architecture.md) · [Agent 接口示例](agents.md)
 
-本文说明怎样从检出源码走到一次可复现的本机验证。命令从仓库根目录执行，采用 POSIX shell 语法。
+下列命令使用 POSIX shell，均从仓库根目录执行。**依赖只在根目录安装一次。** [pnpm 工作区](../pnpm-workspace.yaml) 包含 Open House、工作台各应用、共享包、进程管理工具和端到端测试。Harness 源码通过构建入口直接引用。npm 在这里负责运行 [package.json](../package.json) 中的脚本。
 
 ## 环境与依赖
 
 | 组件 | 建议或锁定版本 | 用途 |
 | --- | --- | --- |
-| Git、Node.js 与 npm | Node.js 24.22.3 | 根目录为 ESM，构建目标为 Node 24。此版本同时符合两个上游工作区的引擎约束 |
-| pnpm | 10.33.2 | 负责 [design 工作区](../design/package.json) 和其中的原生构建。使用 `design/pnpm-lock.yaml` |
-| npm 依赖 | [package-lock.json](../package-lock.json) | 根目录的 Zod 与 eventsource-parser。用 `npm ci` 保持可复现 |
+| Git、Node.js 与 npm | Node.js 24.22.3 | 检出源码，运行构建脚本、应用服务与测试。宿主构建目标为 Node 24 |
+| pnpm | 10.33.2 | 按根目录 [pnpm-lock.yaml](../pnpm-lock.yaml) 安装整个工作区，包括原生依赖和开发工具 |
 | 前端与桌面 | Next.js 16.2.6、React 18.3.1、Electron 41.3.0 | Web、桌面主进程、预览与导出 |
 | 数据与编译 | better-sqlite3、esbuild、TypeScript | SQLite 原生绑定、宿主打包、应用编译和类型检查 |
-| [Harness 工作区](../harness/package.json) | 0.3.0-rc.4，独立开发使用 pnpm 11.28.5 | 根构建直接引用所需源码。仅在维护上游工作区自身时按其说明准备独立依赖 |
+| [Harness 源码](../harness/) | 版本见 [元数据](../harness/package.json) | 按 [路径映射](../harness/tsconfig.base.json) 和源码相对路径编译所需模块 |
 
-已验证的集成环境是 macOS Apple Silicon。建议在本机文件系统上检出，保留 Git 可执行位和符号链接。本项目使用 POSIX 启动脚本，Finder 启动器仅适用于 macOS。Linux 和 Windows 原生环境尚未完成同等验收，不能依据上游平台清单推断本仓库的支持情况。
+本文以 macOS Apple Silicon 的本机开发环境为例。检出时保留 Git 可执行位和符号链接。Finder 启动器仅适用于 macOS。其他平台上的 Electron、原生模块和启动脚本需分别验证。
 
 ## 首次构建
 
 ```sh
 node --version
 npm --version
-npm ci
-(
-  cd design || exit 1
-  pnpm --version && pnpm install --frozen-lockfile
-)
+pnpm --version
+pnpm install --frozen-lockfile
 npm run build
 ```
 
-逐步执行，某一步报错先解决再继续。首次安装通常需要网络，以便下载锁文件依赖、Electron 和原生预编译件。使用 Corepack 时，请先确保 `design/` 中的 `pnpm --version` 返回 `10.33.2`。构建脚本会禁止 Corepack 临时联网。使用默认 pnpm 布局、完整开发依赖和仓库允许的安装脚本。无需另行克隆两个上游工程。
+先确认 `pnpm --version` 返回 `10.33.2`。首次安装通常需要下载锁文件依赖、Electron 和原生预编译件。使用默认 pnpm 布局、完整开发依赖和工作区允许的安装脚本。构建阶段禁用 Corepack 临时联网。两侧上游的独立发行流程已移出当前构建链，无需另行克隆、安装或启动上游应用。
 
 [全量构建](../scripts/rebuild.mjs) 分四步完成。
 
-1. 检查 `design/apps/desktop/node_modules/electron/path.txt`。Web 和桌面共用此入口。
-2. 在 `design/` 执行 [bootstrap](../design/scripts/postinstall.mjs)，展开压缩的 PPTX 依赖，检查 SQLite 绑定，编译共享包、daemon 和管理工具。
-3. 编译桌面主进程、Web sidecar 与 Next.js 服务端构建。脚本设置 `OD_WEB_OUTPUT_MODE=server`。
-4. [打包宿主](../scripts/build.mjs) 和 [Harness profile](../src/profile/build.mjs)。esbuild 使用 [Harness 路径表](../harness/tsconfig.base.json)，将选中的源码及依赖打入 `.local/`，并将 OpenDesign contracts 指向仓库中的 TypeScript 入口。
+1. 检查 `design/apps/desktop/node_modules/electron/path.txt`。Web 和桌面共用全量构建入口。随后 [构建 Web 内核](../src/web/build.mjs)，把 Harness 浏览器模块和挂载逻辑打包为 `design/apps/web/src/runtime/harness-web.mjs`。该文件由脚本生成，接口见 [类型声明](../design/apps/web/src/runtime/harness-web.d.mts)。
+2. 在 `design/` 执行 [bootstrap](../design/scripts/postinstall.mjs)，展开压缩的 PPTX 依赖，检查 SQLite 绑定，编译共享包、daemon 和进程管理工具。
+3. 桌面先按 [tsconfig.harness.json](../design/apps/desktop/tsconfig.harness.json) 将 Harness 桌面控制模块编译到 `design/apps/desktop/dist/harness/`，再编译 Electron 主进程等产品代码。随后编译 Web sidecar 与 Next.js 服务端应用，设置 `OD_WEB_OUTPUT_MODE=server`。
+4. [打包宿主与 Agent 任务控制器](../scripts/build.mjs)、[离线模板](../src/local/index.ts) 和 [模型 profile](../src/profile/build.mjs)。离线与模型入口共用 [内核](../src/runtime/kernel.ts) 和 [标准输入输出协议处理](../src/runtime/stdio.ts)，产物位于 `.local/`。
 
-构建后启动 `npm start` 或 `npm run web`，再执行 `npm run status`。两种模式共用命名空间。同一工作副本要切换模式或重建前先等正在运行的任务结束，执行 `npm stop`。
+### 启动和切换
+
+首次启动选择 `npm start` 打开桌面版，或执行 `npm run web` 后访问 [本地 Web 版](http://127.0.0.1:17573)。用 `npm run status` 确认当前实例。两种模式共用默认命名空间、端口和项目数据。切换前等正在运行的任务结束，确认实例归属，再执行 `npm stop`。
+
+例如，按以下步骤检查两端能否打开同一项目。先启动桌面版。
+
+```sh
+npm start
+npm run status
+```
+
+选择 DeepSeek Harness 和本地模板，创建原型、发送一条修改并记下项目名称。等生成结束后切换到 Web。
+
+```sh
+npm stop
+npm run web
+npm run status
+```
+
+在浏览器打开同一项目，对照两轮消息、文件和预览。检查完成后执行 `npm stop`。这项检查使用当前实例的项目目录，数据会保留。需要临时数据时可改用[隔离示例](agents.md#默认运行一次)。
 
 ### 哪些改动需要重建
 
 | 改动 | 建议执行 | 检查点 |
 | --- | --- | --- |
 | 根目录说明、纯文档 | 核对相对路径和示例命令 | 新检出中链接仍然有效 |
-| `src/host.mjs`、`src/local/`、`src/profile/`、被引用的 Harness 模块 | `npm run build:host`，重新启动 | `.local/host.mjs`、`.local/local.mjs`、`.local/dsh-work/bin/profile.mjs` |
-| `design/apps/`、共享包、进程管理工具 | `npm run build`，重新启动 | 桌面与 Web 加载新构建，daemon 接口匹配 |
-| 依赖清单或锁文件 | 先按所属工作区恢复依赖，再全量构建 | 不同工作区的包管理器和锁文件各自独立 |
+| 仅改 `src/host.mjs`、`src/agents/`、`src/local/`、`src/profile/` 或 `src/runtime/` | 已做过全量构建时可用 `npm run build:host`，再重启 | `.local/host.mjs`、`.local/agents.mjs`、`.local/local.mjs`、`.local/dsh-work/bin/profile.mjs` |
+| `src/web/`、`design/apps/`、共享包、进程管理工具或跨端 Harness 模块 | `npm run build`，重新启动 | 浏览器内核、桌面控制器和 daemon 接口与源码一致 |
+| 拉取了新的依赖清单与锁文件 | 根目录执行 `pnpm install --frozen-lockfile` 后全量构建 | 清单与根锁文件保持同步 |
 | macOS Finder 启动器 | 在已具备 Xcode 命令行工具时执行 `npm run build:launcher` | 根目录生成 `Open House.app`，需与仓库和构建产物一起使用 |
 
 macOS 的 [命令文件](../Open%20House.command) 和 [Finder 启动器](../src/macos/launcher.m) 可能无法继承终端里的版本管理器环境。使用 nvm 等工具时优先从选好 Node 版本的终端启动。若仓库已有 `.local/node-v24.22.3-darwin-arm64/bin/node`，宿主优先使用它。仓库不分发该二进制。
@@ -62,7 +77,7 @@ macOS 的 [命令文件](../Open%20House.command) 和 [Finder 启动器](../src/
 
 两个检出目录的默认实例会共用进程命名空间。日常应用运行期间，请先按[第二份副本的操作步骤](agents.md#在第二份副本中验收)设置测试 ID，让启动、检查、停止与重开均指向独立实例。
 
-- `data/app-config.json` 记录应用设置。宿主只在文件不存在时写入首次默认值。项目索引、会话和项目文件归属详见[数据目录约定](../design/AGENTS.md#daemon-data-directory-contract)。
+- `data/app-config.json` 记录应用设置。宿主只在文件不存在时写入初始值，默认 Agent 为 `deepseek-harness`，模型为 `local/template`。项目索引与文件位置见 [daemon 路径解析](../design/apps/daemon/src/daemon-paths.ts)。
 - `home/` 是应用独立的主目录，`electron/` 保存桌面浏览器状态，`data/dsh/` 存放内置 profile 和会话相关数据。导入外部目录的文件可能在仓库之外。
 - `npm run status` 查看状态。定位问题也可读当前实例的日志。分享前去掉令牌、用户路径、私有项目名、对话和请求体。日常项目与构建结果共处 `.local/`，清理构建时请保留 `.local/runtime/`。
 - 测试模式使用独立数据目录并给 Node 服务加载[回环限制](../tests/loopback-only.mjs)。限制作用于该进程内的 Node TCP 连接，不能替代操作系统沙箱。
@@ -81,11 +96,16 @@ macOS 的 [命令文件](../Open%20House.command) 和 [Finder 启动器](../src/
 
 ## 验证顺序
 
-构建完成后，下面这组命令不需要真实模型账号。逐条运行，保留失败命令和第一条有效错误。
+先做一次完整的 `npm run build`。部分测试直接导入 daemon 的 `dist/` 文件，改动 daemon 后也要重新构建。下面这组命令不需要真实模型账号。逐条运行，保留失败命令和第一条有效错误。
 
 ```sh
 npm run typecheck
+npm run audit:harness
+pnpm -C design run typecheck
+pnpm -C design run guard
+pnpm -C design run i18n:check
 npm test
+pnpm --filter @open-design/desktop test tests/main/desktop-owner.test.ts tests/main/invite-deeplink-protocol-registration.test.ts tests/main/shutdown.test.ts
 npm run test:provider-stub
 node docs/examples/first-project.mjs
 npm run test:chat
@@ -97,8 +117,11 @@ npm run test:media-offline
 
 | 命令 | 检查内容与边界 |
 | --- | --- |
-| `typecheck` | 检查根 `src/` 下的 TypeScript 和宿主语法。各上游工作区有独立的类型检查 |
-| `npm test` | 重建宿主，验证 Cordis 和 AgentLoop 最小流程、离线模板、文件边界、会话、CLI 环境和本机工具 |
+| `typecheck` | 检查根 `src/` 下的 TypeScript 和宿主语法。桌面、Web 和 daemon 的编译检查包含在全量构建中 |
+| `audit:harness` | 核对保留的 TypeScript 是否都属于运行或类型依赖。带参考源码路径时逐字节比较，详见 [Harness 维护说明](../harness/README.md) |
+| `pnpm -C design run …` | 在产品层检查工作区类型、模块边界、资源清单和语言注册 |
+| `npm test` | 重建宿主和 Agent 模块，检查 [Web 激活与卸载](../src/web/kernel.test.mjs)、[Harness 任务派发与取消](../src/agents/runtime.test.mjs)、AgentLoop、离线模板、文件边界、会话、CLI 环境和本机工具 |
+| 桌面定向测试 | 检查 Harness 单实例、并发启动、邀请链接和退出清理。真实窗口与跨端恢复另按上文验证 |
 | `test:provider-stub` | 验证 profile 协议和默认路由，使用模拟提供方 |
 | `first-project.mjs`、`test:chat` | 在临时实例跑两轮真实离线模板。前者核验原稿和改稿预览，后者还回读固定消息样例 |
 | `test:connected` | 回环模拟模型和 MCP 服务，覆盖工具调用、续聊、图片与 HTML 编辑 |
@@ -108,20 +131,25 @@ npm run test:media-offline
 
 ### 需要额外条件的验收
 
+- **真实浏览器和桌面**。已具备 Playwright 对应的 Chromium 及图形桌面时，运行 [`npm run test:workbench`](agents.md#验证真实工作台)。它在隔离端口串行启动 Web 和桌面，核验真实工作台、跨端重开与导出。
+
 - **会写入运行实例**。先用专用工作副本和空数据目录启动常规服务，再按需执行 `npm run test:app`、`npm run test:flows`。这些脚本指向 17573，可能创建、修改、清理测试项目。桌面导出用 `npm run test:desktop`，需要真实 Electron 窗口。
 - **需要上游对照目录**。`npm run test:inventory` 和 `npm run test:chat-audit` 要求仓库旁有对应版本的 `../open-design/`，并会写入本机 `acceptance/`。仅做普通构建和离线测试可以跳过。
 - **需要已有验收素材**。`npm run test:visual` 读取本地截图重算对比报告。它不会启动应用或采集新截图。历史运行证据、会话原文及私人工作区截图不随源码分发。
 - **需要真实用户环境**。只有在获准使用相应服务与数据后才验证在线模型、媒体、协作或外部 CLI。可按[使用指南](usage.md#插件与技能)分别验证显式插件、独立技能、默认自动路由、与 Plan 同轮调用。记录选中项、工具读取、实际文件和重开结果。声明服务限制时区分未配置、未运行与运行失败。
 
+工作区中保留的 `design/packages/dsh-runtime` 用于外部 DSH 的连接组件，并提供宿主通信类型。它锁定的 0.1 系列依赖可能提示 peer 版本不匹配。内置模型直接使用 `harness/` 的 0.3.0-rc.4 源码。不要为了压制警告而放宽版本或批准全部安装脚本。
+
 ## 常见构建问题
 
 | 症状 | 处理方式 |
 | --- | --- |
-| 找不到 `.local/host.mjs` | 确认位于根目录。首次启动先完成两处依赖安装并运行全量构建 |
-| Corepack 报离线或 pnpm 版本不符 | 在 `design/` 先确认 pnpm 10.33.2 可执行，再从根目录构建 |
-| npm 包已下载，但 Electron 的 `node install.js` 报 `ETIMEDOUT` | Electron 会从 GitHub Releases 另取平台二进制。如果终端已有可用的 `HTTP_PROXY` 或 `HTTPS_PROXY`，在根目录执行 `(cd design && ELECTRON_GET_USE_PROXY=1 pnpm install --frozen-lockfile)`。保留 TLS 和下载校验 |
+| 找不到 `.local/host.mjs`、`.local/agents.mjs` 或 `harness-web.mjs` | 确认位于根目录。完成 `pnpm install --frozen-lockfile` 后执行 `npm run build`。仅运行 `build:host` 会跳过浏览器内核和桌面编译 |
+| Corepack 报离线或 pnpm 版本不符 | 在根目录先确认 pnpm 10.33.2 可执行，再构建 |
+| Electron 的 `node install.js` 报 `ETIMEDOUT` | Electron 会从 GitHub Releases 另取平台二进制。如果终端已有可用的 `HTTP_PROXY` 或 `HTTPS_PROXY`，在根目录执行 `ELECTRON_GET_USE_PROXY=1 pnpm install --frozen-lockfile`。保留 TLS 和下载校验 |
 | `Desktop dependencies are missing` | 检查 Electron 下载和安装脚本是否完成，确认 `path.txt` 指向可执行文件。不要手工伪造标记 |
-| SQLite 原生模块无法加载 | 对齐 Node 版本和 CPU 架构，再在 `design/` 执行 `pnpm --filter @open-design/daemon rebuild better-sqlite3`。没有匹配的预编译件时需要本机编译工具链 |
-| TypeScript 或 esbuild 导入失败 | 检查是否使用了扁平化依赖或跳过开发依赖。[类型检查脚本](../scripts/check-profile.mjs) 依赖锁定的 TypeScript 6.0.3 与 Node 类型 24.12.2 路径。更新锁文件时同步检查路径 |
+| SQLite 原生模块无法加载 | 对齐 Node 版本和 CPU 架构，再执行 `pnpm --filter @open-design/daemon rebuild better-sqlite3`。没有匹配的预编译件时需要本机编译工具链 |
+| TypeScript 或 esbuild 导入失败 | 检查是否跳过开发依赖。根目录提供 [类型检查脚本](../scripts/check-profile.mjs) 使用的 TypeScript、Node 类型和构建工具。若缺失 Harness 源码，核对 [路径映射](../harness/tsconfig.base.json) 和对应的入口依赖 |
+| Web 构建报告 `Cordis import branches changed` | 检查 [Web 打包脚本](../src/web/build.mjs) 与 Harness 中的加载器。浏览器构建只保留内部模块加载逻辑。上游分支结构变化后需同步更新识别条件并重跑客户端测试 |
 | 收到 401、403、目录校验错误 | 检查实例、端口、工作副本和桌面鉴权状态。保留鉴权与目录核对，使用对应的 Web 实例或受支持的桌面入口 |
 | 临时实例端口被占 | 等同组测试完成，再查看占用端口的进程和所属实例。不要停止其他工作区的服务 |

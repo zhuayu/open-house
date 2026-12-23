@@ -86,4 +86,17 @@ describe("registerInviteDeeplink protocol-client registration", () => {
     await registerOn("darwin", false);
     expect(electron.on).toHaveBeenCalledWith("second-instance", expect.any(Function));
   });
+
+  it("queues a second launch while the primary window is still opening", async () => {
+    vi.resetModules();
+    electron.isPackaged = false;
+    const { registerInviteDeeplink } = await import("../../src/main/invite-deeplink.js");
+    const handler = electron.on.mock.calls.find(([name]) => name === "second-instance")?.[1];
+    handler({}, ["Open House", "opendesign://workspace/open"]);
+    const focus = vi.fn();
+    registerInviteDeeplink({ resolveDaemonBaseUrl: async () => { throw new Error("focus only"); }, focus });
+    expect(focus).toHaveBeenCalledOnce();
+    expect(electron.on.mock.calls.filter(([name]) => name === "second-instance")).toHaveLength(1);
+    expect(electron.setAsDefaultProtocolClient).not.toHaveBeenCalled();
+  });
 });

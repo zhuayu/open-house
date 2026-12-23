@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
-const sharp=createRequire(import.meta.url)('../design/node_modules/.pnpm/node_modules/sharp')
+const sharp=createRequire(import.meta.url)('sharp')
 const dir=new URL('../acceptance/codex-plugins/',import.meta.url)
 async function read(name){
   assert.match(name,/^[a-z0-9.-]+$/)

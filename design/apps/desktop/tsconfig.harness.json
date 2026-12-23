@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../../../harness/apps/desktop/src",
+    "outDir": "./dist/harness",
+    "rewriteRelativeImportExtensions": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": []
+  },
+  "include": [
+    "../../../harness/apps/desktop/src/backend-controller.ts",
+    "../../../harness/apps/desktop/src/single-instance.ts",
+    "../../../harness/apps/desktop/src/startup-error.ts"
+  ]
+}

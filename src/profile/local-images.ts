@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, open, realpath } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { basename, extname, isAbsolute, resolve, win32 } from 'node:path'
+import { basename, extname, isAbsolute, win32 } from 'node:path'
 import { AttachmentId } from '@deepseek-ai/dsh-attachment'
 import type { ImageBlock } from '@deepseek-ai/dsh-llm'
 import { checkedPath, taskInput } from './project-paths.ts'
@@ -57,10 +57,8 @@ export async function selectedImages(root: string, paths: string[], signal: Abor
   if (paths.length > 4) throw new Error('每轮最多选择 4 张图片。')
   if (!paths.length) return { blocks, urls }
   // Keep the native decoder outside the esbuild bundle. Use the dependency
-  // already installed by OpenDesign, lazily and only for a selected image.
-  const directory = resolve(import.meta.dirname, basename(import.meta.dirname) === 'bin' ? '../../..' : '../..')
-  const sharp: typeof import('sharp').default = createRequire(import.meta.url)(
-    resolve(directory, 'design/node_modules/.pnpm/node_modules/sharp'))
+  // from the root workspace, lazily and only for a selected image.
+  const sharp: typeof import('sharp').default = createRequire(import.meta.url)('sharp')
   for (const path of paths) {
     signal.throwIfAborted()
     try {

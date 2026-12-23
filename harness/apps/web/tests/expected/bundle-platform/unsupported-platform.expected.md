@@ -1,1 +1,0 @@
-- status: "原因: 此插件仅支持 freebsd"

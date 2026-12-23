@@ -10,13 +10,15 @@
     "status": "node .local/host.mjs status",
     "stop": "node .local/host.mjs stop",
     "build": "node scripts/rebuild.mjs",
-    "test": "node scripts/build.mjs && node --test .local/feasibility.mjs tests/local.mjs tests/tools.mjs tests/cli-home.mjs tests/mcp-routing.mjs src/profile/tests/local-openai.test.mjs src/profile/tests/local-mcp.test.mjs",
+    "test": "node scripts/build.mjs && node --test .local/feasibility.mjs tests/local.mjs tests/tools.mjs tests/cli-home.mjs tests/mcp-routing.mjs src/profile/tests/local-openai.test.mjs src/profile/tests/local-mcp.test.mjs src/web/kernel.test.mjs src/agents/runtime.test.mjs",
     "test:app": "node tests/features.mjs http://127.0.0.1:17573 && node tests/extras.mjs http://127.0.0.1:17573 && node tests/run.mjs",
     "build:host": "node scripts/build.mjs",
     "test:visual": "node scripts/compare.mjs && node tests/report.mjs",
     "build:launcher": "sh scripts/launcher.sh",
     "test:desktop": "node tests/export.mjs http://127.0.0.1:17573",
+    "test:workbench": "node tests/workbench.mjs",
     "typecheck": "node scripts/check-profile.mjs && node --check src/host.mjs",
+    "audit:harness": "node scripts/check-profile.mjs --audit",
     "test:provider-stub": "node --test src/profile/tests/profile.test.mjs tests/routing.mjs",
     "test:connected": "node tests/connected.mjs",
     "test:chat": "node tests/chat-scenarios.mjs",
@@ -29,6 +31,20 @@
   },
   "dependencies": {
     "zod": "4.6.6",
-    "eventsource-parser": "3.1.0"
+    "eventsource-parser": "3.1.0",
+    "semver": "7.8.5",
+    "sharp": "0.35.3"
+  },
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": "~24",
+    "pnpm": ">=10.33.2 <11"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.2",
+    "esbuild": "0.28.0",
+    "playwright": "1.60.0",
+    "tsx": "4.22.3",
+    "typescript": "6.0.3"
   }
 }

@@ -1,4 +1,4 @@
-import { build } from '../../design/apps/daemon/node_modules/esbuild/lib/main.js'
+import { build } from 'esbuild'
 import { resolve } from 'node:path'
 import { copyFile, mkdir } from 'node:fs/promises'
 
@@ -20,8 +20,6 @@ export async function buildProfile() {
     target: 'node24',
     format: 'esm',
     bundle: true,
-    // OpenDesign's pnpm tree already provides Harness's semver version.
-    nodePaths: [resolve(root, 'design/node_modules/.pnpm/node_modules')],
     logLevel: 'warning',
   })
 }

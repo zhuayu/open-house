@@ -5,7 +5,7 @@ import { once } from 'node:events'
 import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { initializeProfile } from '../setup.mjs'
-import { tsImport } from '../../../design/node_modules/tsx/dist/esm/api/index.mjs'
+import { tsImport } from 'tsx/esm/api'
 
 const root = resolve(import.meta.dirname, '../../..')
 const launcher = join(root, 'src/profile/dsh')

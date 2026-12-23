@@ -523,6 +523,7 @@ import { subscribe as subscribeFileEvents } from './project-watchers.js';
 import { importFigmaFromBytes } from './figma/figma-import.js';
 import { renderDesignSystemPreview } from './design-systems/preview.js';
 import { renderDesignSystemShowcase } from './design-systems/showcase.js';
+import { loadAgentRuntime } from './runtimes/harness.js';
 import { createChatRunService } from './runtimes/runs.js';
 import { reapLeftoverAgentProcesses, spawnAgentProcess } from './runtimes/agent-process.js';
 import {
@@ -3258,6 +3259,8 @@ export async function startServer({
       `Set OD_DISABLE_API_AUTH=1 only when a trusted reverse proxy already authenticates every request.`,
     );
   }
+
+  const agentRuntime = await loadAgentRuntime();
 
   // Agent CLIs a previous daemon spawned and never saw finish (it died without
   // running any shutdown path) keep running until this point. Verify them by
@@ -8415,6 +8418,7 @@ export async function startServer({
   const codexThreadCleanupOwner = createCodexThreadCleanupOwner();
   const design = {
     runs: createChatRunService({
+      agentRuntime,
       createSseResponse,
       createSseErrorPayload,
       runsLogDir: path.join(RUNTIME_DATA_DIR, 'runs'),
@@ -18829,6 +18833,7 @@ export async function startServer({
         clearTerminalTelemetryFallbackTimers();
         const shutdownGraceMs = resolveChatRunShutdownGraceMs();
         await design.runs.shutdownActive({ graceMs: shutdownGraceMs });
+        await agentRuntime?.dispose();
         // Cleanup runs independently of user terminal classification. Give
         // confirmed closed writers at most three additional seconds at shutdown.
         const cleanupDrain = await codexThreadCleanupOwner.drain(shutdownGraceMs);

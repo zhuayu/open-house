@@ -728,6 +728,7 @@ function readDurableRunEvents(eventsLogPath) {
 }
 
 export function createChatRunService({
+  agentRuntime = null,
   createSseResponse,
   createSseErrorPayload,
   maxEvents = 2_000,
@@ -1945,9 +1946,23 @@ export function createChatRunService({
     const effectiveStarter = replaySource
       ? (r) => replayRecordedEvents(r, replaySource)
       : starter;
-    void effectiveStarter(run).catch((err) => {
+    const onError = (err) => {
       fail(run, 'AGENT_EXECUTION_FAILED', err instanceof Error ? err.message : String(err));
-    });
+    };
+    const launch = () => { void effectiveStarter(run).catch(onError); };
+    try {
+      if (agentRuntime) {
+        agentRuntime.start(run, {
+          launch,
+          wait: () => wait(run),
+          shutdown: () => stopForShutdown(run, shutdownGraceMs),
+        });
+      } else {
+        launch();
+      }
+    } catch (err) {
+      onError(err);
+    }
     return run;
   };
 
@@ -2494,7 +2509,7 @@ export function createChatRunService({
     }
   };
 
-  const cancel = async (run, origin = 'unknown') => {
+  const cancelNative = async (run, origin) => {
     if (TERMINAL_RUN_STATUSES.has(run.status)) return statusBody(run);
     run.cancelRequested = true;
     run.cancelOrigin = origin;
@@ -2549,35 +2564,42 @@ export function createChatRunService({
     return finishCanceledFromChildState(run, termination.forced ? 'SIGKILL' : 'SIGTERM');
   };
 
+  const requestStop = (run, stop) => agentRuntime ? agentRuntime.cancel(run, stop) : stop();
+  const cancel = (run, origin = 'unknown') => requestStop(run, () => cancelNative(run, origin));
+
+  const stopForShutdown = async (run, graceMs) => {
+    if (TERMINAL_RUN_STATUSES.has(run.status)) return statusBody(run);
+    run.cancelRequested = true;
+    run.cancelOrigin = 'daemon_shutdown';
+    run.updatedAt = Date.now();
+    clearPendingRetryRestart(run);
+    const termination = terminateProcessTree(
+      run,
+      run.child,
+      run.processGroupId,
+      {
+        gracefulWaitMs: graceMs,
+        termGraceMs: graceMs,
+        killGraceMs: 500,
+        reason: 'daemon_shutdown',
+      },
+    );
+    if (run.acpSession?.abort) {
+      try {
+        run.acpSession.abort();
+      } catch {
+        // Process signals below are the shutdown fallback.
+      }
+    }
+    closeRunStdin(run);
+    const terminationResult = await termination;
+    finish(run, 'canceled', null, terminationResult.forced ? 'SIGKILL' : 'SIGTERM');
+    return statusBody(run);
+  };
+
   const shutdownActive = async ({ graceMs = shutdownGraceMs } = {}) => {
     const activeRuns = Array.from(runs.values()).filter((run) => !TERMINAL_RUN_STATUSES.has(run.status));
-    await Promise.all(activeRuns.map(async (run) => {
-      run.cancelRequested = true;
-      run.cancelOrigin = 'daemon_shutdown';
-      run.updatedAt = Date.now();
-      clearPendingRetryRestart(run);
-      const termination = terminateProcessTree(
-        run,
-        run.child,
-        run.processGroupId,
-        {
-          gracefulWaitMs: graceMs,
-          termGraceMs: graceMs,
-          killGraceMs: 500,
-          reason: 'daemon_shutdown',
-        },
-      );
-      if (run.acpSession?.abort) {
-        try {
-          run.acpSession.abort();
-        } catch {
-          // Process signals below are the shutdown fallback.
-        }
-      }
-      closeRunStdin(run);
-      const terminationResult = await termination;
-      finish(run, 'canceled', null, terminationResult.forced ? 'SIGKILL' : 'SIGTERM');
-    }));
+    await Promise.all(activeRuns.map((run) => requestStop(run, () => stopForShutdown(run, graceMs))));
   };
 
   const wait = (run) => {

@@ -6,13 +6,15 @@
 
 1. [README](README.md) 说明用户可以做什么、怎样启动和验证两轮改稿。
 2. [架构图](docs/architecture.md) 区分宿主、工作台、内置 Harness、外部 CLI 和自备密钥模式。[开发指南](docs/development.md) 列出运行目录和测试副作用。
-3. 改 `design/` 前读 [design/AGENTS.md](design/AGENTS.md) 和目标子目录适用的说明。改 `harness/` 前读 [harness/AGENTS.md](harness/AGENTS.md)、[安全说明](harness/SAFETY.zh.md) 和 [Harness 架构](harness/docs/architecture.zh.md)。两棵树有自己的工作区、打包与测试约定。
+3. 改 `design/` 前读 [design/AGENTS.md](design/AGENTS.md) 和目标子目录适用的说明。改 `harness/` 前读 [harness/AGENTS.md](harness/AGENTS.md)、[安全说明](harness/SAFETY.zh.md) 和 [Harness 架构](harness/docs/architecture.zh.md)。仓库只有根目录一个 pnpm 工作区。Harness 使用按需保留的源码，更新前后用 `npm run audit:harness` 核对可达性。
 
 ## 按问题进入源码
 
 | 问题 | 先检查 | 验证 |
 | --- | --- | --- |
 | 启动、环境、数据目录 | [宿主](src/host.mjs)、[启动工具](design/tools/dev/src/index.ts) | 全量构建、状态、临时示例 |
+| 浏览器启动、桌面单实例 | [客户端内核](src/web/kernel.ts)、[桌面生命周期](design/apps/desktop/src/main/desktop-owner.ts) | 全量构建、双端实际运行、核对挂载和退出 |
+| Agent 运行与取消 | [作业注册表](src/agents/runtime.ts)、[工作台执行服务](design/apps/daemon/src/runtimes/runs.ts) | `npm test`、`npm run test:cli-project`、恢复与并发检查 |
 | 首页、Agent 选择、对话、文件预览 | [Web 组件](design/apps/web/src/components/)、[可见 Agent](design/apps/web/src/utils/visibleAgents.ts) | 对应组件测试、实际界面、重启后回读 |
 | 默认原型和显式插件冲突 | [运行路由](design/apps/daemon/src/routes/runs.ts)、[技能快照](design/apps/daemon/src/strategies/od-next/frozen-skill-package.ts) | 自动默认与显式选择各验证一次，检查参数、资源读取和文件 |
 | 离线模板与模型工具 | [模板](src/local/)、[profile](src/profile/)、[运行时](design/apps/daemon/src/runtimes/defs/deepseek-harness.ts) | `npm test`、`npm run test:provider-stub`、`npm run test:connected` |
@@ -21,8 +23,8 @@
 ## 工作步骤
 
 - 先看 `git status --short`。保留已有修改，优先改所属模块的源码。根目录集成层在 `src/` 和 `scripts/`。生成文件、运行时目录和个人设置保持在 Git 之外。
-- 初次构建的前提是 Node 24.22.3、npm、pnpm 10.33.2。确认具有安装条件和授权后按 [README](README.md#快速开始) 准备根目录与 `design/` 依赖。普通开发可以直接打包仓库内的 Harness 源码。
-- 从根目录执行下列检查。涉及 `design/` 时先执行 `npm run build`。仅改集成层可执行 `npm run build:host`。运行临时实例示例需要已完成全量构建。
+- 初次构建的前提是 Node 24.22.3、npm、pnpm 10.33.2。确认具有安装条件和授权后按 [README](README.md#快速开始) 在根目录执行一次 `pnpm install --frozen-lockfile` 安装工作区依赖。普通开发可以直接打包仓库内的 Harness 源码。
+- 从根目录执行下列检查。首次或改动 Web、桌面、产品依赖后先执行 `npm run build`。首次构建后，仅改 Agent 与宿主可执行 `npm run build:host`。运行临时实例示例需要已完成全量构建。
 
 ```sh
 npm run typecheck

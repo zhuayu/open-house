@@ -323,7 +323,7 @@ describe('non-OD-Next scenario golden witness', () => {
   });
 
   it('does not add the demo repository to workspace or lockfile dependencies', () => {
-    for (const path of ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml']) {
+    for (const path of ['package.json', '../package.json', '../pnpm-workspace.yaml', '../pnpm-lock.yaml']) {
       expect(readFileSync(`${repoRoot}/${path}`, 'utf8'), path).not.toMatch(
         /(?:workspace:|link:|file:)[^\n]*od_strategy/,
       );

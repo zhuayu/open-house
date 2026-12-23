@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { readFile, writeFile, readdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-const sharp = createRequire(import.meta.url)('../design/node_modules/.pnpm/node_modules/sharp')
+const sharp = createRequire(import.meta.url)('sharp')
 const base = new URL('../acceptance/', import.meta.url)
 const results = []
 const groups = {

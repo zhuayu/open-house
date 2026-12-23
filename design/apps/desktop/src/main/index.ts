@@ -46,6 +46,7 @@ import {
 } from "@open-design/sidecar";
 
 import { createDesktopRuntime, type DesktopRuntime } from "./runtime.js";
+import { claimDesktopOwner } from "./desktop-owner.js";
 import { registerDesktopAuthWithDaemon } from "./register-desktop-auth.js";
 export { registerDesktopAuthWithDaemon } from "./register-desktop-auth.js";
 import { dispatchInviteDeeplink, registerInviteDeeplink } from "./invite-deeplink.js";
@@ -215,6 +216,8 @@ export type DesktopMainOptions = {
    * resulting AbortErrors as expected teardown rather than fatal errors.
    */
   onShutdownStarted?: () => void;
+  /** Direct launches share one shutdown owner with the sidecar stop handler. */
+  requestShutdown?: () => Promise<void>;
   /** Prevent packaged renderer traffic from reaching sidecars as they retire. */
   quiesceRendererTransport?: () => void | Promise<void>;
   onExternalShow?: () => void | Promise<void>;
@@ -1037,7 +1040,7 @@ async function runDesktopMainWithTiming(
   }
 
   function shutdownAndExit(): void {
-    void shutdown().finally(() => process.exit(0));
+    void (options.requestShutdown?.() ?? shutdown()).finally(() => process.exit(0));
   }
 
   async function invoke(action: string, messageInput: unknown): Promise<unknown> {
@@ -1242,7 +1245,7 @@ async function runDesktopMainWithTiming(
   app.on("before-quit", (event) => {
     if (shutdownComplete) return;
     event.preventDefault();
-    void shutdown().finally(() => process.exit(0));
+    shutdownAndExit();
   });
 
   app.on("window-all-closed", () => {
@@ -1260,7 +1263,7 @@ async function runDesktopMainWithTiming(
   };
 }
 
-if (isDirectEntry()) {
+function startDirectDesktop(): void {
   const userData = process.env.OPEN_HOUSE_USER_DATA;
   if (userData) {
     mkdirSync(userData, { recursive: true, mode: 0o700 });
@@ -1268,11 +1271,11 @@ if (isDirectEntry()) {
     app.setPath("userData", userData);
     app.setPath("sessionData", userData);
   }
-  let runtimeHandle: DesktopMainHandle | null = null;
-  const invoke = async (action: string, input: unknown) => {
-    if (runtimeHandle == null) throw new Error("desktop sidecar is not running");
-    return await runtimeHandle.invoke(action, input);
-  };
+  const owner = claimDesktopOwner<DesktopMainHandle>(
+    userData ? app : undefined,
+    (desktop) => desktop.invoke(SIDECAR_MESSAGES.SHOW, undefined),
+  );
+  if (!owner) return;
   let client!: SidecarClient<DesktopMainHandle>;
   client = SidecarFactory.create<DesktopMainHandle>({
     handlers: Object.fromEntries([
@@ -1286,7 +1289,7 @@ if (isDirectEntry()) {
       SIDECAR_MESSAGES.SCREENSHOT,
       SIDECAR_MESSAGES.SHOW,
       SIDECAR_MESSAGES.UPDATE,
-    ].map((action) => [action, (input: unknown) => invoke(action, input)])),
+    ].map((action) => [action, (input: unknown) => owner.current().invoke(action, input)])),
     lifecycle: {
       async start(resources) {
         if (client.stamp.app !== APP_KEYS.DESKTOP) throw new Error(`desktop sidecar cannot run stamp app ${client.stamp.app}`);
@@ -1299,7 +1302,8 @@ if (isDirectEntry()) {
           namespace: client.stamp.namespace,
           source: client.stamp.source,
         };
-        const started = await runDesktopMain(runtime, {
+        return owner.start(() => runDesktopMain(runtime, {
+          requestShutdown: () => owner.close(),
           discoverDaemonUrl: async () => {
             try {
               return (await client.status<DaemonStatusSnapshot>(APP_KEYS.DAEMON, { timeoutMs: 600 })).url ?? null;
@@ -1315,16 +1319,13 @@ if (isDirectEntry()) {
             }
           },
           registerDesktopAuth: (secret, authOptions) => registerDesktopAuthWithDaemon(client, secret, authOptions),
-        });
-        runtimeHandle = started;
-        return started;
+        }));
       },
       async status(runtime) {
         return await runtime.status();
       },
-      async stop(runtime) {
-        await runtime.stop();
-        runtimeHandle = null;
+      async stop() {
+        await owner.close();
       },
     },
   });
@@ -1333,3 +1334,5 @@ if (isDirectEntry()) {
     process.exit(1);
   });
 }
+
+if (isDirectEntry()) startDirectDesktop();

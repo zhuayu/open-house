@@ -27,7 +27,7 @@ const shouldStaticExport = isProd && !isServerOutput;
 const WEB_ROOT = dirname(fileURLToPath(import.meta.url));
 
 function resolveWorkspaceRoot(): string {
-  const computed = dirname(dirname(WEB_ROOT));
+  const computed = dirname(dirname(dirname(WEB_ROOT)));
   const override = process.env.OD_WORKSPACE_ROOT;
   if (override && override.trim()) {
     const resolved = isAbsolute(override.trim()) ? override.trim() : resolve(WEB_ROOT, override.trim());
@@ -200,7 +200,7 @@ const nextConfig: NextConfig = {
     // Embedded in the client at build time. Packaged servers use the already
     // compiled client and need not retain source files to load this config.
     NEXT_PUBLIC_CMS_HOST_RELEASE: existsSync(resolve(WEB_ROOT, 'src/components/touchpoint-component.ts'))
-      ? cmsHostReleaseFingerprint((file) => readFileSync(resolve(WORKSPACE_ROOT, file)))
+      ? cmsHostReleaseFingerprint((file) => readFileSync(resolve(WEB_ROOT, '../..', file)))
       : undefined,
   },
   allowedDevOrigins: configuredAllowedDevHosts(),

@@ -4,10 +4,12 @@ import { fileURLToPath } from "node:url";
 import { API } from "@typescript/native/unstable/sync";
 import * as ts from "@typescript/native/unstable/ast";
 import { describe, expect, it, vi } from "vitest";
+import { claimDesktopOwner } from "../../src/main/desktop-owner.js";
 
 // Execute the entry's actual shutdown declarations, substituting only Electron
 // and the sidecar cleanup boundary. This catches premature process.exit calls.
 function shutdownHarness(options: {
+  requestShutdown?: () => Promise<void>;
   onRendererClosed?: () => void;
   onRendererTransportQuiesced?: () => void;
   onSidecarRetirementStarted?: () => void;
@@ -64,7 +66,8 @@ function shutdownHarness(options: {
     memorySampler: { stop: vi.fn() },
     startupTiming: { finish: vi.fn() }, removeStartupIpc: vi.fn(),
     updater: { recordLifecycle },
-    options: { beforeShutdown, quiesceRendererTransport }, desktop: { close }, app: { quit, on }, process: { exit },
+    options: { beforeShutdown, quiesceRendererTransport, requestShutdown: options.requestShutdown },
+    desktop: { close }, app: { quit, on }, process: { exit },
     updateScheduler: { stop: vi.fn() }, disposeMenu: vi.fn(), removeDiagnosticsIpc: vi.fn(),
     endDesktopSessionCleanly: endSession, recordDesktopHostEvent: recordHostEvent,
     sessionStatePath: "test-session", console: { info: vi.fn(), error: vi.fn() },
@@ -82,6 +85,25 @@ async function flushPromises() {
 }
 
 describe("desktop shutdown", () => {
+  it("joins Electron quit and sidecar stop through the Harness owner", async () => {
+    const owner = claimDesktopOwner(undefined, async () => {})!;
+    const h = shutdownHarness({ requestShutdown: () => owner.close() });
+    await owner.start(async () => ({ stop: h.shutdown }));
+    const preventDefault = vi.fn();
+    h.beforeQuit({ preventDefault });
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(() => owner.current()).toThrow(/not running/);
+    const sidecarStop = owner.close();
+    await flushPromises();
+    expect(h.close).toHaveBeenCalledOnce();
+    expect(h.beforeShutdown).toHaveBeenCalledOnce();
+    expect(h.exit).not.toHaveBeenCalled();
+    h.finishCleanup();
+    await sidecarStop;
+    expect(h.quit).toHaveBeenCalledOnce();
+    expect(h.exit).toHaveBeenCalledWith(0);
+  });
+
   it("records one quit request before cleanup, however often quit is asked for", async () => {
     const h = shutdownHarness();
     void h.shutdown();

@@ -12,6 +12,7 @@
     "outDir": "./dist",
     "resolveJsonModule": true,
     "rootDir": "./src",
+    "rootDirs": ["./src", "./dist"],
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2024",
