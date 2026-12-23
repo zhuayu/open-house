@@ -24,17 +24,40 @@ node docs/examples/first-project.mjs
 {"ok":true,"agentId":"deepseek-harness","model":"local/template","messages":4,"files":["index.html","index-2.html"],"kept":false}
 ```
 
-成功表示两个任务都返回成功状态、事件中出现模板工具、消息顺序正确、两份预览包含各自预期标题。它没有重启用户的应用，也没有测试第三方模型、真实桌面渲染或付费服务。异常中断后检查是否仍存在本次临时实例，勿清空整个 `.local/`。
+成功表示两个任务都返回成功状态、事件中出现模板工具、消息顺序与内容正确、两份预览的标题和主色符合要求且副标题得以保留。它没有重启用户的应用，也没有测试第三方模型、真实桌面渲染或付费服务。异常中断后检查是否仍存在本次临时实例，勿清空整个 `.local/`。
 
-### 经用户要求保留示例
+### 在第二份副本中验收
 
-明确需要把作品留在当前工作副本时，先用 `npm run status` 确认应用状态。若尚未启动，运行 `npm run web`。已有桌面会话时先确认能否切换模式，避免打断其他任务。然后执行下列命令。
+如果日常应用仍在运行，请从另一份已构建的源码目录打开独立终端。先跑完上面的默认示例，再在该终端执行一次下列命令。单独启动日常应用的用户可跳过这一步。
+
+```sh
+export OPEN_HOUSE_TEST_ID=$(node -p 'require("node:crypto").randomBytes(6).toString("hex")')
+echo "$OPEN_HOUSE_TEST_ID"
+```
+
+保留这个 12 位小写十六进制 ID。该终端中的 `npm start`、`npm run web`、`npm run status`、`npm stop` 和下方的两个示例命令将使用同一测试实例。Web 地址为 [http://127.0.0.1:17574/](http://127.0.0.1:17574/)，daemon 使用 17457，数据位于 `.local/qa-<ID>/`。更换终端时重新导出**原 ID**。先停止本实例再关闭终端。未设置 ID 时，停止命令会指向默认实例。
+
+该模式适合离线验收，默认不复用个人 CLI 登录目录。它和默认示例、其他临时测试共用端口，请串行运行。测试 ID 对应的项目会保留到清理该测试目录为止。
+
+### 保留并重新打开示例
+
+明确需要保留示例时，先用 `npm run status` 确认当前实例状态。若尚未启动，运行 `npm run web`。已有桌面会话时先确认能否切换模式，避免打断其他任务。然后执行下列命令。
 
 ```sh
 node docs/examples/first-project.mjs --keep
 ```
 
-此选项会向本机 17573 端口发请求。脚本校验数据目录和内置 Agent 路径，每次新建一个带随机后缀的「北岸书屋」项目。成功时还会输出 `projectId`、`conversationId` 与第二版的 `url`，并将 `kept` 设为 `true`。保留模式失败后可能留下部分成果，可按输出的 ID 核对。不要为了排错直接删除已有项目。
+脚本校验数据目录和内置 Agent 路径，每次新建一个带随机后缀的「北岸书屋」项目。成功时会输出 `projectId`、`conversationId` 与第二版的 `url`，并将 `kept` 设为 `true`。保留模式失败后可能留下部分成果，可按输出的 ID 核对。不要为了排错直接删除已有项目。
+
+记录这两个 ID，在同一终端重启已确认归属的示例实例。将下方的 `PROJECT_ID` 和 `CONVERSATION_ID` 替换为上一步的值。
+
+```sh
+npm stop
+npm run web
+node docs/examples/first-project.mjs --reopen PROJECT_ID CONVERSATION_ID
+```
+
+`--reopen` 仅通过 GET 请求检查原来的示例，成功时输出 `reopened: true`。它要求示例保留原来的四条消息。若继续改稿过，请在页面中按实际历史核对。打开输出的链接，或在首页展开左上角侧栏，从「全部项目」选择同一个书屋项目。在「设计文件」中点击缩略图，切换 `index.html` 与 `index-2.html` 比较蓝色的「北岸书屋」和绿色的「海风书局」。要验证跨端恢复，可在停止 Web 后运行 `npm start`，从桌面端再打开同一项目。
 
 ## 编写本机客户端
 

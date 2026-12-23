@@ -26,6 +26,8 @@
 
 ### 1. 获取源码并构建
 
+如果本机访问 GitHub Releases 需要代理，并已在终端配置 `HTTP_PROXY` 或 `HTTPS_PROXY`，请先在该终端执行 `export ELECTRON_GET_USE_PROXY=1`，让 Electron 安装器使用已有代理。可以直接访问的环境跳过这一步。
+
 ```sh
 git clone https://github.com/zhuayu/open-house.git
 cd open-house
@@ -48,6 +50,8 @@ npm run build
 
 两种入口共享项目和端口。下次使用直接启动即可。macOS 构建完成后也可以双击 [Open House.command](Open%20House.command)。
 
+**已经有另一份 Open House 正在运行？** 多个工作副本默认使用同一个进程命名空间。请在新终端先按[第二份副本的启动方法](docs/agents.md#在第二份副本中验收)设置独立测试 ID，再执行启动、状态和停止命令。这样可以在 17574 端口验收，无需关闭日常窗口。
+
 ### 3. 用两句话验证改稿和恢复
 
 在首页使用默认原型，确认模型是 **DeepSeek Harness → 本地模板 · 离线**。首次发送时可以复制这句话。
@@ -58,7 +62,7 @@ npm run build
 
 > 标题改为海风书局，主色改为绿色。
 
-打开 `index-2.html` 查看新版本。停止并重启后，从「全部项目」重新打开项目，确认两轮消息与两份文件都在。换用真实模型后，文件名和改稿方式由任务要求与 Agent 决定。
+打开 `index-2.html` 查看新版本。停止并重启后，点击左上角「展开侧栏」（若侧栏已显示可跳过），从「全部项目」重新打开项目。点击「设计文件」中的缩略图切换版本，确认两轮消息与两份文件都在。换用真实模型后，文件名和改稿方式由任务要求与 Agent 决定。
 
 <details>
 <summary>查看首页、输入框和工作目录入口</summary>
@@ -83,7 +87,7 @@ npm run build
 node docs/examples/first-project.mjs
 ```
 
-需要在日常工作区保留这个示例，或希望编写自己的 API 客户端，请先读 [Agent 使用手册](docs/agents.md)。修改代码的 Agent 从 [AGENTS.md](AGENTS.md) 开始。
+想在重启后核对原项目，可以用 [Agent 使用手册](docs/agents.md#保留并重新打开示例)中的 `--keep` 和 `--reopen`。手册还给出了本地 API 请求顺序。修改代码的 Agent 从 [AGENTS.md](AGENTS.md) 开始。
 
 ## 项目结构与验证
 

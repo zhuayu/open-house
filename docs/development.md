@@ -60,6 +60,8 @@ macOS 的 [命令文件](../Open%20House.command) 和 [Finder 启动器](../src/
 | 日常应用 | `17573` / `17456` | `.local/runtime/` 和 `design/.tmp/tools-dev/open-house/logs/` |
 | [临时测试实例](../tests/sandbox.mjs) | `17574` / `17457` | `.local/qa-<id>/` 和 `design/.tmp/tools-dev/house-qa-<id>/` |
 
+两个检出目录的默认实例会共用进程命名空间。日常应用运行期间，请先按[第二份副本的操作步骤](agents.md#在第二份副本中验收)设置测试 ID，让启动、检查、停止与重开均指向独立实例。
+
 - `data/app-config.json` 记录应用设置。宿主只在文件不存在时写入首次默认值。项目索引、会话和项目文件归属详见[数据目录约定](../design/AGENTS.md#daemon-data-directory-contract)。
 - `home/` 是应用独立的主目录，`electron/` 保存桌面浏览器状态，`data/dsh/` 存放内置 profile 和会话相关数据。导入外部目录的文件可能在仓库之外。
 - `npm run status` 查看状态。定位问题也可读当前实例的日志。分享前去掉令牌、用户路径、私有项目名、对话和请求体。日常项目与构建结果共处 `.local/`，清理构建时请保留 `.local/runtime/`。
@@ -117,6 +119,7 @@ npm run test:media-offline
 | --- | --- |
 | 找不到 `.local/host.mjs` | 确认位于根目录。首次启动先完成两处依赖安装并运行全量构建 |
 | Corepack 报离线或 pnpm 版本不符 | 在 `design/` 先确认 pnpm 10.33.2 可执行，再从根目录构建 |
+| npm 包已下载，但 Electron 的 `node install.js` 报 `ETIMEDOUT` | Electron 会从 GitHub Releases 另取平台二进制。如果终端已有可用的 `HTTP_PROXY` 或 `HTTPS_PROXY`，在根目录执行 `(cd design && ELECTRON_GET_USE_PROXY=1 pnpm install --frozen-lockfile)`。保留 TLS 和下载校验 |
 | `Desktop dependencies are missing` | 检查 Electron 下载和安装脚本是否完成，确认 `path.txt` 指向可执行文件。不要手工伪造标记 |
 | SQLite 原生模块无法加载 | 对齐 Node 版本和 CPU 架构，再在 `design/` 执行 `pnpm --filter @open-design/daemon rebuild better-sqlite3`。没有匹配的预编译件时需要本机编译工具链 |
 | TypeScript 或 esbuild 导入失败 | 检查是否使用了扁平化依赖或跳过开发依赖。[类型检查脚本](../scripts/check-profile.mjs) 依赖锁定的 TypeScript 6.0.3 与 Node 类型 24.12.2 路径。更新锁文件时同步检查路径 |
