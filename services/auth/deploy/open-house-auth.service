@@ -1,0 +1,26 @@
+[Unit]
+Description=openhouse account service
+After=network.target
+
+[Service]
+Type=simple
+User=openhouseauth
+Group=openhouseauth
+WorkingDirectory=/opt/open-house-auth
+EnvironmentFile=-/etc/open-house-auth/service.env
+ExecStart=/usr/local/bin/node --max-old-space-size=128 /opt/open-house-auth/server.mjs
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+CapabilityBoundingSet=
+ReadOnlyDirectories=/
+ReadWriteDirectories=/var/lib/open-house-auth
+MemoryLimit=512M
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

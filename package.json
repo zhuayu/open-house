@@ -12,6 +12,11 @@
     "build": "node scripts/rebuild.mjs",
     "test": "node scripts/build.mjs && node --test .local/feasibility.mjs tests/local.mjs tests/tools.mjs tests/cli-home.mjs tests/mcp-routing.mjs src/profile/tests/local-openai.test.mjs src/profile/tests/local-mcp.test.mjs src/web/kernel.test.mjs src/agents/runtime.test.mjs",
     "test:app": "node tests/features.mjs http://127.0.0.1:17573 && node tests/extras.mjs http://127.0.0.1:17573 && node tests/run.mjs",
+    "build:auth": "node services/auth/build.mjs",
+    "test:auth": "node --test services/auth/*.test.mjs",
+    "test:auth:browser": "node services/auth/browser.mjs",
+    "test:auth:google": "node --use-env-proxy --env-file-if-exists=.local/open-house-auth/service.env services/auth/check-google.mjs",
+    "prepare:auth": "npm run build:auth && node --use-env-proxy --env-file-if-exists=.local/open-house-auth/service.env services/auth/deploy/prepare.mjs",
     "build:host": "node scripts/build.mjs",
     "test:visual": "node scripts/compare.mjs && node tests/report.mjs",
     "build:launcher": "sh scripts/launcher.sh",
@@ -43,6 +48,7 @@
   "devDependencies": {
     "@types/node": "24.12.2",
     "esbuild": "0.28.0",
+    "jose": "6.2.3",
     "playwright": "1.60.0",
     "tsx": "4.22.3",
     "typescript": "6.0.3"
