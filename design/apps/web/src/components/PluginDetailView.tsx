@@ -145,7 +145,7 @@ function isOfficialPlugin(plugin: InstalledPluginRecord): boolean {
 
 function pluginInitials(title: string): string {
   const words = title.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 'OD';
+  if (words.length === 0) return 'OH';
   if (words.length === 1) return words[0]!.slice(0, 2).toUpperCase();
   return `${words[0]![0] ?? ''}${words[1]![0] ?? ''}`.toUpperCase();
 }
@@ -282,8 +282,8 @@ export function PluginDetailView(props: Props) {
   const examples = od.useCase?.exampleOutputs ?? [];
   const sourceLinks = derivePluginSourceLinks(plugin);
   const official = isOfficialPlugin(plugin);
-  const author = official
-    ? '@OpenDesign'
+  const author = plugin.sourceKind === 'bundled'
+    ? 'GitHub'
     : (sourceLinks.authorName || sourceLinks.sourceLabel);
   const badge = official
     ? t('pluginDetail.officialBadge')
@@ -338,7 +338,11 @@ export function PluginDetailView(props: Props) {
             <h1 id="plugin-suite-title">{localizedTitle}</h1>
             <span>{badge}</span>
           </div>
-          <p className="plugin-suite-detail__author">{author}</p>
+          <p className="plugin-suite-detail__author">
+            {official && sourceLinks.sourceUrl ? (
+              <a href={sourceLinks.sourceUrl} target="_blank" rel="noopener noreferrer">{author}</a>
+            ) : author}
+          </p>
         </div>
       </div>
 

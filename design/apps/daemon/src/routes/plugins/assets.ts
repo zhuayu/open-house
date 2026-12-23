@@ -417,7 +417,14 @@ export function registerPluginAssetRoutes(app: Express, deps: RegisterPluginAsse
       // Media seeking requires byte ranges and the media MIME type. Path and
       // workspace checks above apply before Express serves any partial bytes.
       if (['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.mp4', '.webm'].includes(ext)) {
-        return res.sendFile(resolved);
+        // Express checks every segment of an absolute filename for dotfiles,
+        // including an otherwise valid installation under a hidden directory.
+        // Only the checked plugin root is trusted. Keep hidden descendants
+        // private and serve the validated relative segments without re-decoding.
+        if (relpath.includes('\\') || relpath.split('/').some(part => part.startsWith('.') || !part)) {
+          return res.status(404).json({ error: 'asset not found' });
+        }
+        return res.sendFile(relativeSegments.join('/'), { root, dotfiles: 'deny' });
       }
       let buf;
       try { buf = await fsp.readFile(resolved); } catch { return res.status(404).json({ error: 'asset not found' }); }

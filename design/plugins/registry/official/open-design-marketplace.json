@@ -9,7 +9,7 @@
   },
   "trust": "official",
   "metadata": {
-    "description": "Official OpenDesign plugin registry seed. The generated public catalog is served from open-design.ai/marketplace.",
+    "description": "Bundled plugin catalog for openhouse. The upstream catalog is served from open-design.ai/marketplace.",
     "version": "0.1.0",
     "generatedFrom": "plugins/_official",
     "bundledPreinstallCount": 419
@@ -6828,7 +6828,7 @@
         "prompt:inject",
         "fs:write"
       ],
-      "description": "Create refreshable, auditable OpenDesign artifacts backed by connector or local data.\nTrigger when the user asks for live dashboards, refreshable reports, synced views, or reusable data-backed artifacts.",
+      "description": "Create refreshable, auditable openhouse artifacts backed by connector or local data.\nTrigger when the user asks for live dashboards, refreshable reports, synced views, or reusable data-backed artifacts.",
       "tags": [
         "example",
         "first-party",
@@ -7096,7 +7096,7 @@
     },
     {
       "name": "open-design/example-open-design-landing",
-      "title": "OpenDesign Landing",
+      "title": "openhouse Landing",
       "version": "0.1.1",
       "source": "github:nexu-io/open-design@main/plugins/_official/examples/open-design-landing",
       "publisher": {
@@ -7107,7 +7107,7 @@
         "prompt:inject",
         "fs:write"
       ],
-      "description": "Produce a world-class single-page editorial landing site in the Atelier Zero visual language (Monocle / Apartamento / Études editorial collage) — the same aesthetic OpenDesign uses for its own marketing surface. The agent fills a typed `inputs.json` from a brand brief, optionally generates 16 collage assets via gpt-image-2, then runs a pure-function composer that emits a self-contained HTML file. Drop-in scroll-reveal motion and a Headroom-style sticky nav are wired automatically.",
+      "description": "Produce a world-class single-page editorial landing site in the Atelier Zero visual language (Monocle / Apartamento / Études editorial collage) — the same aesthetic openhouse uses for its own marketing surface. The agent fills a typed `inputs.json` from a brand brief, optionally generates 16 collage assets via gpt-image-2, then runs a pure-function composer that emits a self-contained HTML file. Drop-in scroll-reveal motion and a Headroom-style sticky nav are wired automatically.",
       "tags": [
         "example",
         "first-party",
@@ -7129,7 +7129,7 @@
     },
     {
       "name": "open-design/example-open-design-landing-deck",
-      "title": "OpenDesign Landing Deck",
+      "title": "openhouse Landing Deck",
       "version": "0.1.0",
       "source": "github:nexu-io/open-design@main/plugins/_official/examples/open-design-landing-deck",
       "publisher": {
@@ -7140,7 +7140,7 @@
         "prompt:inject",
         "fs:write"
       ],
-      "description": "Produce a single-file slide deck in the Atelier Zero visual language (warm-paper background, italic-serif emphasis spans, coral terminating dots, surreal collage plates) — OpenDesign's brand deck recipe. The deck uses **horizontal magazine-style swipe pagination** (←/→, wheel, swipe), a per-slide chrome strip with brand mark and slide counter, an ESC overview grid, a coral progress bar, and inherits the canonical stylesheet + 16-slot image library from the sister `open-design-landing` skill.",
+      "description": "Produce a single-file slide deck in the Atelier Zero visual language (warm-paper background, italic-serif emphasis spans, coral terminating dots, surreal collage plates) — openhouse's brand deck recipe. The deck uses **horizontal magazine-style swipe pagination** (←/→, wheel, swipe), a per-slide chrome strip with brand mark and slide counter, an ESC overview grid, a coral progress bar, and inherits the canonical stylesheet + 16-slot image library from the sister `open-design-landing` skill.",
       "tags": [
         "example",
         "first-party",
@@ -8388,8 +8388,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Transforms a flat evolutionary timeline into a realistic 3D stone staircase infographic with detailed organism renders and structured side panels.",
       "tags": [
@@ -8414,8 +8413,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Generates a dynamic, high-impact anime illustration of two female characters fighting in a traditional dojo with elemental energy effects.",
       "tags": [
@@ -8441,8 +8439,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Generates a realistic social media live stream interface overlaying a portrait, featuring customizable chat messages, gift popups, and a product purchase card.",
       "tags": [
@@ -8469,8 +8466,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "An in-game fighting game key visual / combat screenshot in the style of Street Fighter 6 or Tekken 8 intro art. Two anime-style male warriors square off in the center of a dramatic nighttime Chinese temple courtyard — a shirtless straw-hat pirate with a warm orange-red fire aura on the left, and a spiky-haired martial artist in an orange gi charging a massive crackling blue lightning energy sphere on the right. Ships with a complete fighting-game HUD (dual health bars, round timer, P1/P2 portrait panels with named fighters and emblems, per-side combo counters and max gauges). Warm-orange vs cool-blue split color grading matches the rival-fighter convention of the genre. Tuned for gpt-image-2 at 16:9.",
       "tags": [
@@ -8502,8 +8498,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "An in-game action-RPG screenshot of the iconic Three Kingdoms scene where Guan Yu rides his Red Hare warhorse through a torrential-rain battlefield and charges toward the enemy general Yan Liang. Rendered in the cinematic photoreal style of Black Myth: Wukong, Unreal Engine 5, third-person tracking camera from behind-and-left of the mounted hero. Full boss-fight HUD (portrait, minimap with dense enemy dots, skill hotbar with a finisher prompt, floating boss HP bar on the enemy general) turns the scene into a AAA ARPG combat moment. Tuned for gpt-image-2 at 16:9.",
       "tags": [
@@ -8535,8 +8530,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "An in-game action-RPG screenshot of the famous Three Kingdoms scene where Lü Bu shoots down a distant halberd at the camp gate to stop a battle. Rendered in the cinematic photoreal style of Black Myth: Wukong, Unreal Engine 5 Nanite/Lumen, third-person over-the-shoulder gameplay camera. Full in-game HUD overlay (HP + qi bars, minimap, skill hotbar, lock-on target marker with distance readout to the far halberd) makes it read as a real next-gen ARPG capture rather than a cutscene. Tuned for gpt-image-2 at 16:9.",
       "tags": [
@@ -8567,8 +8561,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "An in-game action-RPG screenshot of the legendary Three Kingdoms scene where Zhao Yun cradles the infant Liu Chan in one arm and fights his way through enemy lines with a spear in the other at Changbanpo. Rendered in the cinematic photoreal style of Black Myth: Wukong combined with Elden Ring, Unreal Engine 5 with full Nanite, Lumen ray-tracing, and volumetric god-rays. The emotional core — one arm protecting the swaddled baby, one arm fighting for life — is reinforced by a full HUD overlay including a dedicated ESCORT protection bar for the baby, a combo counter, and mid-air damage-number popups on flung enemies. Tuned for gpt-image-2 at 16:9.",
       "tags": [
@@ -8601,8 +8594,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Generates an in-game HUD screenshot mockup for a AAA ancient-China open-world MMO, in the cinematic photoreal style of Black Myth: Wukong. A beautiful female swordswoman protagonist anchors the center of the frame in a misty mountain ancient-shrine scene, surrounded by a complete MMO HUD: top-left character portrait with HP/MP/stamina bars and buff icons, bottom-center skill hotbar with Chinese-calligraphy skill icons, top-right minimap with quest markers, right-side quest tracker panel, bottom-left scrolling chat window, floating world-space NPC nameplates and quest exclamation mark. Rendered as a realistic monitor screenshot, 16:9, suitable for pitch decks, gamescom-style key art, and Xiaohongshu/bilibili game teasers.",
       "tags": [
@@ -8632,8 +8624,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Generates a hand-drawn, watercolor-style tourist map featuring numbered local food specialties, landmarks, and a legend.",
       "tags": [
@@ -8659,8 +8650,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A style-transfer prompt that reworks any reference image (product shot, screenshot, portrait, UI mockup) into a hand-drawn crayon illustration that feels like it was made by a 10-year-old. Replaces the original palette with bright playful crayon colors on clean white paper, and sprinkles childlike whimsy — castles, candy, stars, clouds, rainbows — to amplify the innocent storybook vibe. Works as an image-to-image edit in GPT-image-2 (requires uploading a reference image alongside the prompt); well-suited to website screenshots, brand key art, product photos, and portraits.",
       "tags": [
@@ -8691,8 +8681,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A single vertical 2:3 poster composed as a 4×4 grid of 16 connected square panels, forming a full choreography breakdown chart for the famous Japanese otaku dance song 極楽浄土 (Gokuraku Jodo). Each panel shows the same cute half-realistic anime idol girl (pink twin-tails, sailor-collar school-idol uniform) performing one signature pose from the dance, full-body, on a pastel-pink background with a small Japanese caption strip at the bottom and a numbered circle at the top-left. Explicitly engineered as a POSE REFERENCE sheet for AI video generation — every silhouette is crisp and unambiguous, no motion lines or background clutter. Tuned for gpt-image-2, aspect 2:3. Category: Infographic.",
       "tags": [
@@ -8725,8 +8714,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A prompt that combines the simple, warm aesthetic of Irasutoya illustrations with the high-information density characteristic of Japanese government slides.",
       "tags": [
@@ -8750,8 +8738,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Single-screen Notion-native team dashboard mockup — KPI grid, 7-day sparkline, activity feed, and linked-database task table. Visual companion to the live-artifact skill; pair with it for refreshable / connector-backed runs, or use standalone as a still mockup.",
       "tags": [
@@ -8777,8 +8764,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt turns a character reference illustration into a realistic, warm-toned vintage interior portrait while preserving the original outfit, pose, and cat.",
       "tags": [
@@ -8805,8 +8791,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A structured JSON prompt for a 4-photo collage of a casual fashion photoshoot with detailed subject and lighting parameters.",
       "tags": [
@@ -8833,8 +8818,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A detailed cinematic portrait of a young South Asian man in a moody, dark fantasy setting surrounded by vultures and ravens.",
       "tags": [
@@ -8861,8 +8845,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A stylish neon-soaked anime portrait for posters, social media art, or futuristic branding visuals.",
       "tags": [
@@ -8890,8 +8873,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a polished anime-style fantasy portrait of an elegant woman with glossy styled hair, ornate violet-black clothing, and a flower-filled magical garden setting, ideal for character",
       "tags": [
@@ -8919,8 +8901,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a soft, luminous anime-style fantasy character portrait, ideal for creating elegant vertical key art or character illustrations with flowing hair and a dreamy spring atmosphere.",
       "tags": [
@@ -8948,8 +8929,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a photorealistic luxury-style portrait of an elegant woman in a plunging black outfit, ideal for fashion editorial or beauty imagery.",
       "tags": [
@@ -8975,8 +8955,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Detailed prompt snippets for generating realistic skin textures and authentic phone selfie framing, focusing on visible pores and natural lighting.",
       "tags": [
@@ -9002,8 +8981,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a polished anime-style fantasy portrait of an elegant mage princess with glossy blonde hair, purple flowers, and ornate crystal attire, ideal for character art or magical illustr",
       "tags": [
@@ -9031,8 +9009,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A high-end commercial photography prompt for a monochrome portrait with a distinctive split-background and dramatic studio lighting.",
       "tags": [
@@ -9058,8 +9035,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt restores a damaged vintage 4-person family photo into a clean, colorized, high-resolution realistic portrait for photo repair and enhancement.",
       "tags": [
@@ -9085,8 +9061,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a realistic editorial-style portrait of a bookish young woman in a sunlit garden, ideal for lifestyle photography, literary branding, or elegant character imagery.",
       "tags": [
@@ -9112,8 +9087,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Generates a high-resolution, premium wallpaper featuring a subject in professional attire with career-related activities and typography.",
       "tags": [
@@ -9141,8 +9115,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A creative prompt used with GPT Image 2 to generate a 'failed' selfie that looks like an accidental, low-quality smartphone snapshot.",
       "tags": [
@@ -9168,8 +9141,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This generates a lively signed marker-style portrait on a square shikishi board, useful for fan-art autographs, commemorative illustration posts, and personalized thank-you visuals.",
       "tags": [
@@ -9196,8 +9168,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A realistic fantasy portrait prompt for generating a regal rabbit-themed woman in ornate winter hanfu standing in a snowy mountain temple setting.",
       "tags": [
@@ -9225,8 +9196,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a cinematic winter fantasy portrait of a masked woman in a rabbit-themed white Hanfu, ideal for elegant character art and atmospheric AI showcase imagery.",
       "tags": [
@@ -9254,8 +9224,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates an ultra-detailed fantasy beauty portrait of a rabbit-eared woman in embroidered hanfu, ideal for elegant character art, costume design, or cinematic AI portrait showcases.",
       "tags": [
@@ -9282,8 +9251,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a serene fantasy portrait of an anonymous rabbit-eared woman in winter, ideal for atmospheric character art and stylized profile illustrations.",
       "tags": [
@@ -9310,8 +9278,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "An optimized prompt for generating a detailed and realistic portrait of a beauty in Song Dynasty traditional Hanfu within an ancient courtyard.",
       "tags": [
@@ -9336,8 +9303,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a soft pastel anime fashion announcement poster featuring a blurred-face girl in a blue dress inside a Pokémon store, ideal for outfit reveal teasers and character promo visuals.",
       "tags": [
@@ -9365,8 +9331,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A prompt for generating a moody, cinematic scene of a woman inside a metallic elevator with realistic lighting and reflections.",
       "tags": [
@@ -9391,8 +9356,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "This prompt generates a soft pastel anime illustration of an elf girl typing at her computer in a cozy kawaii workspace, ideal for social posts, wallpapers, or streamer-themed art.",
       "tags": [
@@ -9418,8 +9382,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A moody, fashion-focused prompt for a minimalist studio scene with soft lighting and warm tones.",
       "tags": [
@@ -9443,8 +9406,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A highly detailed 2x2 photo collage prompt for fashion editorial shots, focusing on consistent styling, specific lighting, and facial features from a reference photo.",
       "tags": [
@@ -9471,8 +9433,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A bold, professional football signing poster for announcing a player's move to Paris Saint-Germain on social media or sports promo graphics.",
       "tags": [
@@ -9498,8 +9459,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A full 8-shot storyboard prompt set for generating a coherent frame-by-frame dance sequence of a stylish character. Includes shared global style tokens, a reusable negative prompt, and eight per-shot prompts (opening pose, hip groove, body wave, beat-drop waist twist, side hip sway, hair flick, power stance, finishing pose). Tuned for GPT-Image-2 tier models: concise vocabulary, no sensitive phrasing, consistent framing and lighting language across shots so the frames feel like one continuous choreography.",
       "tags": [
@@ -9529,8 +9489,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A warm editorial-style Japanese holiday feature page combining anime character art, nostalgic Showa-era street imagery, and magazine-style informational layout for seasonal cultural promotions.",
       "tags": [
@@ -9557,8 +9516,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A prompt to generate a week's worth of fashion blogger-style outfit recommendations based on a character profile, complete with item labels and prices.",
       "tags": [
@@ -9583,8 +9541,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "A detailed prompt for creating a nostalgic, 12-frame collage of smartphone-style travel photos depicting a solo journey.",
       "tags": [
@@ -9610,8 +9567,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Generates a hand-drawn marker sketch on paper with realistic details like graphite lines and ink bleed, perfect for vintage lettering styles.",
       "tags": [
@@ -9636,8 +9592,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:image-generate"
+        "prompt:inject"
       ],
       "description": "Generates a high-tech exploded view diagram of a VR headset with detailed component callouts and promotional text.",
       "tags": [
@@ -9725,7 +9680,7 @@
         "fs:read",
         "fs:write"
       ],
-      "description": "Baseline Refine plugin for improving an existing OpenDesign artifact with a focused critique, small patch, and handoff summary.",
+      "description": "Baseline Refine plugin for improving an existing openhouse artifact with a focused critique, small patch, and handoff summary.",
       "tags": [
         "scenario",
         "first-party",
@@ -9833,7 +9788,7 @@
         "fs:read",
         "fs:write"
       ],
-      "description": "Starter downstream export plugin for turning an accepted OpenDesign artifact into a Next.js App Router handoff.",
+      "description": "Starter downstream export plugin for turning an accepted openhouse artifact into a Next.js App Router handoff.",
       "tags": [
         "scenario",
         "first-party",
@@ -9861,7 +9816,7 @@
       "capabilitiesSummary": [
         "prompt:inject"
       ],
-      "description": "Guided scenario for creating a local OpenDesign plugin folder that can be added to My plugins.",
+      "description": "Guided scenario for creating a local openhouse plugin folder that can be added to My plugins.",
       "tags": [
         "scenario",
         "first-party",
@@ -9875,7 +9830,7 @@
     },
     {
       "name": "open-design/od-plugin-contribute-open-design",
-      "title": "Contribute Plugin to OpenDesign",
+      "title": "Contribute Plugin to nexu-io/open-design",
       "version": "0.1.0",
       "source": "github:nexu-io/open-design@main/plugins/_official/examples/od-plugin-contribute-open-design",
       "publisher": {
@@ -9889,7 +9844,7 @@
         "subprocess",
         "network"
       ],
-      "description": "Opens a pull request that adds a local OpenDesign plugin to the OpenDesign community catalog using the GitHub CLI.",
+      "description": "Opens a pull request that adds a local nexu-io/open-design plugin to the nexu-io/open-design community catalog using the GitHub CLI.",
       "tags": [
         "share",
         "github",
@@ -9921,7 +9876,7 @@
         "subprocess",
         "network"
       ],
-      "description": "Creates a public GitHub repository for a local OpenDesign plugin using the GitHub CLI.",
+      "description": "Creates a public GitHub repository for a local openhouse plugin using the GitHub CLI.",
       "tags": [
         "share",
         "publish",
@@ -9951,7 +9906,7 @@
         "fs:read",
         "fs:write"
       ],
-      "description": "Starter downstream export plugin for turning an accepted OpenDesign artifact into a React component handoff.",
+      "description": "Starter downstream export plugin for turning an accepted openhouse artifact into a React component handoff.",
       "tags": [
         "scenario",
         "first-party",
@@ -10005,7 +9960,7 @@
         "fs:read",
         "fs:write"
       ],
-      "description": "Starter downstream export plugin for turning an accepted OpenDesign artifact into a Vue 3 single-file component handoff.",
+      "description": "Starter downstream export plugin for turning an accepted openhouse artifact into a Vue 3 single-file component handoff.",
       "tags": [
         "scenario",
         "first-party",
@@ -10036,7 +9991,7 @@
         "fs:write",
         "subprocess"
       ],
-      "description": "Extract visual effects, Canvas/WebGL/Shader behavior, and interaction details from a reference website, then rebuild them as an editable OpenDesign artifact.",
+      "description": "Extract visual effects, Canvas/WebGL/Shader behavior, and interaction details from a reference website, then rebuild them as an editable openhouse artifact.",
       "tags": [
         "scenario",
         "first-party",
@@ -10158,8 +10113,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A multi-shot video prompt in 3D animation style describing a boy carefully assembling Lego pieces in a room, featuring time-lapse effects.",
       "tags": [
@@ -10183,8 +10137,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A transformation prompt for Seedance 2.0 showing a man's transition from a casual 2016 setting to a luxurious 2026 Dubai lifestyle while maintaining character consistency.",
       "tags": [
@@ -10211,8 +10164,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed multi-shot cinematic prompt for a story about a girl in a rainy village saved by an emerging dragon, focusing on VFX and atmospheric sound.",
       "tags": [
@@ -10238,8 +10190,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A fast-paced FPV drone-style cinematic prompt depicting a mystical Indian kingdom with temples and jungles.",
       "tags": [
@@ -10265,8 +10216,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A technical prompt for Seedance 2.0 that applies a specific motion reference to a character while maintaining fixed camera tracking.",
       "tags": [
@@ -10290,8 +10240,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A prompt for Seedance 2.0 that coordinates a character dance following breakdown frames while performing a beat-synced outfit change.",
       "tags": [
@@ -10316,8 +10265,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A complex, multi-stage motion graphics prompt for introducing a team of characters with specific UI overlays and transitions, designed for the Seedance 2.0 model.",
       "tags": [
@@ -10344,8 +10292,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A highly detailed multi-shot video prompt for a birthday sequence, focusing on character consistency and emotional storytelling.",
       "tags": [
@@ -10371,8 +10318,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed storyboard-style prompt for a video featuring a woman's emotional interaction with a dragon followed by a cinematic flight sequence.",
       "tags": [
@@ -10398,8 +10344,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A highly detailed multi-shot cinematic video prompt for a stylized hand dance, featuring time-coded instructions for camera movement and character actions.",
       "tags": [
@@ -10424,8 +10369,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A highly detailed technical prompt for Seedance 2.0 focusing on realistic skin textures and a series of complex emotional facial transitions.",
       "tags": [
@@ -10451,8 +10395,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed cinematic video prompt for an underwater scene featuring a marine biologist discovering an ancient shipwreck in a coral reef.",
       "tags": [
@@ -10476,8 +10419,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "An advanced cinematic prompt for generating a 4K music podcast video, with specific focus on guitar technique, pinch harmonics, and studio aesthetics.",
       "tags": [
@@ -10503,8 +10445,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A structured multi-scene prompt designed for Seedance to create a consistent walking navigation video featuring a recurring tour guide character and smooth transitions between real-world locations.",
       "tags": [
@@ -10530,8 +10471,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed, multi-shot prompt designed for Seedance 2 to generate a cinematic street racing sequence at night, focusing on intense driver focus, dynamic camera work, and explosive acceleration, struct",
       "tags": [
@@ -10557,8 +10497,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A comprehensive action prompt for a short film scene involving dynamic camera movements and high-speed combat in a neon-lit alley.",
       "tags": [
@@ -10583,8 +10522,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A comprehensive 9-shot cinematic video sequence for a sci-fi film titled 'Crimson Horizon', detailing everything from a rocket launch to an eerie alien encounter on Mars.",
       "tags": [
@@ -10608,8 +10546,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "An extensive video generation prompt for a cyberpunk game trailer, detailing character design, UI animations, and environmental transitions from a white void to a favela.",
       "tags": [
@@ -10636,8 +10573,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A complex dark comedy prompt for Seedance 2.0 featuring an orange cat official and a hyena emperor in a satirical Qing dynasty setting.",
       "tags": [
@@ -10662,8 +10598,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed, multi-scene video generation prompt for Seedance 2.0, designed to create a Hollywood Haute Couture Fantasy film. The prompt specifies style, resolution (8K), rendering engine (Unreal Engin",
       "tags": [
@@ -10690,8 +10625,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "Instruction for Seedance 2 to create an in-place walking animation for a specific character reference.",
       "tags": [
@@ -10715,8 +10649,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A highly detailed, 15-second prompt for generating a live-action adaptation of an anime-style duel, featuring 'Water Breathing' (blue water dragon) versus 'Thunder Breathing' (golden lightning). The p",
       "tags": [
@@ -10742,8 +10675,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A highly detailed multi-shot cinematic prompt for Seedance 2.0 involving a stylish man, Dobermans, and a vintage supercar in a misty mountain setting.",
       "tags": [
@@ -10769,8 +10701,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed storyboard-style prompt for a cinematic sequence depicting a magical girl at an academy, covering arrival, discovery of power, and a magical duel.",
       "tags": [
@@ -10795,8 +10726,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed, three-shot prompt for Seedance 2.0 to generate a healing, cinematic short film in the Modern Rural Aesthetics style. It specifies the style (Cinematic Commercial, 4K/8K, Extreme Macro, nat",
       "tags": [
@@ -10822,8 +10752,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A subtle animation prompt for Seedance 2.0 to bring background and lighting elements to life while keeping the subject locked",
       "tags": [
@@ -10849,8 +10778,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A complex multi-part video prompt recreating 80s-90s Hong Kong Wuxia film aesthetics, featuring a character transformation from a cat to a human with stylized shots.",
       "tags": [
@@ -10875,8 +10803,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A highly detailed, 15-second multi-scene prompt for Seedance 2.0, designed to generate a cinematic, ultra-realistic Japanese high school pure love short film. The prompt specifies scene setting (empty",
       "tags": [
@@ -10901,8 +10828,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed, 15-second prompt for Seedance 2.0 to generate a 16:9 horizontal street rap music video (MV) featuring an 80-year-old woman. The prompt specifies the style (neon purple/blue cool tones, exp",
       "tags": [
@@ -10928,8 +10854,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A video prompt for Seedance 2.0 that instructs the model to animate a sequence based on a character sheet, focusing on specific movements and steps.",
       "tags": [
@@ -10955,8 +10880,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A narrative video prompt describing a magical soul-switching event at a mirror, with specific camera instructions and emotional cues for each segment.",
       "tags": [
@@ -10981,8 +10905,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A prompt for a realistic home-video style shot of an old man being jumpscared by a toaster launching bread like a rocket.",
       "tags": [
@@ -11007,8 +10930,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A comprehensive video prompt for Seedance 2.0 to generate a graceful traditional dance based on choreography and identity reference images.",
       "tags": [
@@ -11035,10 +10957,9 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
-      "description": "A two-phase Seedance 2.0 workflow for the viral desk-hologram format: first lock a photoreal keyframe on a real developer desk (OpenDesign UI on the monitor, a cobalt-blue extraterrestrial hunter standing on the keyboard), then animate that still into a ~15s 9:16 image-to-video clip. Tuned for believable AR passthrough — medium-strength VFX, real desk clutter, monitor glow spill on the character, and light physical interactions (open mug, keyboard step, bow draw). Inspired by the desk-hologram Seedance 2.0 trend; no copyrighted character names in the prompt.",
+      "description": "A two-phase Seedance 2.0 workflow for the viral desk-hologram format: first lock a photoreal keyframe on a real developer desk (openhouse UI on the monitor, a cobalt-blue extraterrestrial hunter standing on the keyboard), then animate that still into a ~15s 9:16 image-to-video clip. Tuned for believable AR passthrough — medium-strength VFX, real desk clutter, monitor glow spill on the character, and light physical interactions (open mug, keyboard step, bow draw). Inspired by the desk-hologram Seedance 2.0 trend; no copyrighted character names in the prompt.",
       "tags": [
         "video-template",
         "first-party",
@@ -11070,8 +10991,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A ~10s in-engine cinematic action sequence bringing the companion image template game-screenshot-three-kingdoms-guanyu-slaying-yanliang to life. Guan Yu (关羽) rides his Red Hare horse straight into an enemy battle line, raises the Green Dragon Crescent Blade, and executes a single clean cleave of the opposing general Yan Liang. Tuned for Seedance 2.0 — tight camera discipline, one decisive strike, clean horse-and-blade physics, photoreal lighting, absolutely no gore on-screen (the strike is implied by a gold qi flash, not by any blood). Designed as the direct video companion to the matching image template so the still and the clip can be served as a pair. Reference image: the Guan Yu slaying-Yan-Liang screenshot template.",
       "tags": [
@@ -11105,8 +11025,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A ~10s in-engine cinematic action sequence bringing the companion image template game-screenshot-three-kingdoms-lyubu-yuanmen-archery to life. Lyu Bu (吕布) stands at the center of a dusty military encampment between two facing armies, draws a red-lacquered longbow, holds a bead-on-draw, then looses a single gold-glowing qi-imbued arrow down the range toward a distant halberd planted in the ground. Tuned for Seedance 2.0 — tight camera discipline, a single decisive beat, crisp HUD-safe framing, clean bow/arrow physics, wind + dust + banner motion, and in-game-screenshot color grading. Designed as the direct video companion to the matching image template so the still and the clip can be served as a pair. Reference image: the Lyu Bu yuanmen-archery screenshot template.",
       "tags": [
@@ -11140,8 +11059,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A ~12s in-engine cinematic action sequence bringing the companion image template game-screenshot-three-kingdoms-zhaoyun-cradle-escape to life. Zhao Yun (赵云) rides his warhorse through a broken Changban battlefield, cradling the infant heir A Dou in the crook of his left arm and wielding his spear in the right, parrying an incoming strike with a single PERFECT DODGE and vaulting past a fallen war-chariot to clear a path. Tuned for Seedance 2.0 — tight camera discipline, single continuous beat, believable one-arm spearwork, clean horse physics, and absolutely no visible harm to the infant. Designed as the direct video companion to the matching image template so the still and the clip can be served as a pair. Reference image: the Zhao Yun cradle-escape screenshot template.",
       "tags": [
@@ -11176,8 +11094,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A multi-scene narrative prompt for a classic vintage Disney-style animation featuring a crocodile pirate and bird pirates on a ship.",
       "tags": [
@@ -11201,8 +11118,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A detailed prompt for Seedance 2.0 to animate a character performing a dance based on a 16-panel storyboard reference.",
       "tags": [
@@ -11228,8 +11144,7 @@
         "url": "https://open-design.ai"
       },
       "capabilitiesSummary": [
-        "prompt:inject",
-        "media:video-generate"
+        "prompt:inject"
       ],
       "description": "A cinematic prompt for a high-speed desert wasteland scene featuring a moving industrial factory on legs and a rebel bike chase.",
       "tags": [
@@ -11255,8 +11170,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "A 1970s European editorial poster in motion — a red rule draws across, a giant tilted figure drops in, a three-line headline rises line-by-line, an italic serif standfirst fades.",
       "tags": [
@@ -11293,8 +11207,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Bold colored card on a dark gradient — big section number, nav breadcrumb, orange card sliding in, title rising.",
       "tags": [
@@ -11329,8 +11242,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Luxury-minimal whitespace hero — single word reveals letter by letter, warm-gold hairline, breathing indicators.",
       "tags": [
@@ -11365,8 +11277,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Electric split with hand-drawn script — offset panels slide in, display title rises with an outlined word, script strokes itself in.",
       "tags": [
@@ -11400,8 +11311,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "NYT-newsroom typography, staggered reveal animation, and editorial-grade charts (line, bar, or range band).",
       "tags": [
@@ -11435,8 +11345,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "A native Remotion data frame — bars grow from zero by real data via spring physics while the figures roll 0→target in sync.",
       "tags": [
@@ -11472,8 +11381,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Animated flowchart with branching paths",
       "tags": [
@@ -11505,8 +11413,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Two-panel split with quote as hero — white/blue panels open from center, accent bar grows, quote reveals line by line.",
       "tags": [
@@ -11540,8 +11447,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Digital glitch, chromatic offset, and data-corruption title frame for video transitions or cyberpunk heroes.",
       "tags": [
@@ -11575,8 +11481,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Bold kinetic typography promo",
       "tags": [
@@ -11609,8 +11514,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Film light leaks, grain, 16:9 letterbox, and large serif type for cinematic openings or chapter cards.",
       "tags": [
@@ -11644,8 +11548,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "WebGL-style fluid displacement background with a quote overlay, suited to video intros, landing heroes, or posters.",
       "tags": [
@@ -11679,8 +11582,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Segmented logo assembly, glow bloom, and tagline reveal for video outros or brand closing frames.",
       "tags": [
@@ -11714,8 +11616,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Animated data chart in print editorial style",
       "tags": [
@@ -11748,8 +11649,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Swiss-grid statistic anchor — giant number, red accent, growing bars, black data bar. Rational and editorial.",
       "tags": [
@@ -11784,8 +11684,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Playful elastic animations",
       "tags": [
@@ -11818,8 +11717,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Multi-scene product showcase with SVG assets",
       "tags": [
@@ -11852,8 +11750,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Multi-scene 30-second product promo: problem-type intro, brand reveal, benefits flowchart, product surfaces, value pillars, foundation, CTA outro. Forked from Nate Herk's hyperframes-student-kit (linear-promo-30s); brand-specific copy + assets replaced with generic placeholders.",
       "tags": [
@@ -11888,8 +11785,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Structured grid layout",
       "tags": [
@@ -11922,8 +11818,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Soft-tech radial node graph as art — frosted rounded card, curved links drawing in, nodes popping outward, gentle float.",
       "tags": [
@@ -11958,8 +11853,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Bold typography with red accents",
       "tags": [
@@ -11992,8 +11886,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Cream aesthetic with grain texture",
       "tags": [
@@ -12026,8 +11919,7 @@
       },
       "capabilitiesSummary": [
         "prompt:inject",
-        "fs:write",
-        "media:video-generate"
+        "fs:write"
       ],
       "description": "Cursor light trail, chromatic rays, and directional flares for word-by-word quote reveals in video intros.",
       "tags": [
@@ -12090,7 +11982,7 @@
       "capabilitiesSummary": [
         "prompt:inject"
       ],
-      "description": "A 15-second motion designer showreel at 128 BPM, rebuilt from the viral original: an Open Design mark opener, a stretching wordmark, six easing curves, a morphing shape, a truchet field, a 3D point cloud, kinetic type and an end card.",
+      "description": "A 15-second motion designer showreel at 128 BPM, rebuilt from the viral original: an openhouse mark opener, a stretching wordmark, six easing curves, a morphing shape, a truchet field, a 3D point cloud, kinetic type and an end card.",
       "tags": [
         "example",
         "first-party",
@@ -12174,7 +12066,7 @@
       "capabilitiesSummary": [
         "prompt:inject"
       ],
-      "description": "A 20-second paper-cutout story: a girl asks OpenDesign what it can design. Interactive prototypes, websites, PPT, posters and motion films unfold into a book of possibilities. It starts with your idea.",
+      "description": "A 20-second paper-cutout story: a girl asks openhouse what it can design. Interactive prototypes, websites, PPT, posters and motion films unfold into a book of possibilities. It starts with your idea.",
       "tags": [
         "example",
         "first-party",

@@ -18,8 +18,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { InputFieldSpec } from '@open-design/contracts';
 import { useI18n } from '../i18n';
 import {
-  localizePluginDisplayValue,
   localizePluginInputLabel,
+  localizePluginInputValue,
   localizePluginPlaceholder,
 } from '../i18n/plugin-content';
 
@@ -115,7 +115,6 @@ function renderField(
 ) {
   const type = fieldType(field);
   if (type === 'select' && Array.isArray(field.options)) {
-    const optionLabels = optionLabelMap(field);
     return (
       <select
         className="plugin-inputs-form__input"
@@ -126,7 +125,7 @@ function renderField(
         <option value="">{localizePluginPlaceholder(locale, field.placeholder, 'Select…')}</option>
         {field.options.map((opt) => (
           <option key={opt} value={opt}>
-            {localizePluginDisplayValue(locale, optionLabels[opt] ?? opt)}
+            {localizePluginInputValue(locale, field, opt)}
           </option>
         ))}
       </select>
@@ -208,13 +207,6 @@ function fieldType(field: InputFieldSpec): string {
   const rawType = (field as { type?: unknown }).type;
   const raw = typeof rawType === 'string' ? rawType : 'string';
   return raw === 'upload' ? 'file' : raw;
-}
-
-function optionLabelMap(field: InputFieldSpec): Record<string, string> {
-  const labels = (field as { optionLabels?: unknown }).optionLabels;
-  return labels && typeof labels === 'object' && !Array.isArray(labels)
-    ? labels as Record<string, string>
-    : {};
 }
 
 function hasFieldValue(value: unknown): boolean {

@@ -21,6 +21,24 @@ import type {
   WorkspaceCollabContext,
 } from '@open-design/contracts';
 import { workspaceResourceUrl } from '../../collab/workspace-identity';
+import bundledPosterHashes from './bundledPosterHashes.json';
+import localGallery from './localGallery.json';
+
+// The upstream recordings predate these bundled examples. Match only the
+// original gallery host, leaving workspace plugins and custom bakes alone.
+// Each value is the idle loop duration in ms. A null entry is a still.
+const localClips = new Map<string, number | null>(Object.entries(localGallery));
+const upstreamGallery = 'https://repo-assets.open-design.ai/plugin-previews/';
+// These files live in their own plugin roots. Keep card-only artwork out
+// of od.preview so it cannot change visual ranking or the detail surface.
+const posterHashes = new Map(Object.entries(bundledPosterHashes));
+const bundledCardMedia = new Map<string, 'poster' | 'video'>([
+  ['example-digital-eguide', 'poster'],
+  ['example-email-marketing', 'poster'],
+  ['example-social-carousel', 'poster'],
+  ['example-frame-glitch-title', 'video'],
+  ['example-frame-light-leak-cinema', 'video'],
+]);
 
 export type PluginPreviewKind = 'media' | 'html' | 'design' | 'text';
 
@@ -194,12 +212,56 @@ export function inferPluginPreview(
   },
 ): PluginPreviewSpec {
   const preview = readPreview(record);
+  // Resolve the plugin's own assets in the current workspace, including when
+  // they replace a gallery bake. Do not allow paths to a sibling plugin.
+  const mediaUrl = (value: unknown): string | null => {
+    if (typeof value !== 'string' || !value) return null;
+    if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(value)) return value;
+    const parts = value.replace(/^\.\//, '').split('/');
+    if (parts.some(part => !part || part === '..' || part === '.' || part.includes('\\'))) return null;
+    return workspaceResourceUrl(
+      `/api/plugins/${encodeURIComponent(record.id)}/asset/${parts.map(encodeURIComponent).join('/')}`,
+      opts?.workspaceContext,
+    );
+  };
   // Gallery tiles opt in to a pre-baked hover-pan clip (cheap thumbnail) when
   // the daemon has attached one. Everything else — crucially the detail modal —
   // falls through to the real `od.preview`, so opening a plugin still shows the
   // live, interactive page rather than the baked video.
   if (opts?.preferBaked && preview?.galleryPosterOnly !== true) {
     const baked = readBakedPreview(record);
+    const upstreamBase = `${upstreamGallery}${record.id}/`;
+    const bundled = bundledCardMedia.get(record.id);
+    // A local copy of a baked poster belongs to exactly one revision. Keep
+    // custom bakes, later revisions and the original hover video untouched.
+    const hash = posterHashes.get(record.id);
+    const exactPoster = hash && baked?.poster === `${upstreamBase}${hash}/poster.jpg`
+      && baked.video === `${upstreamBase}${hash}/preview.mp4`;
+    const localExample = bundled && (!baked
+      || (baked.poster.startsWith(upstreamBase) && baked.video.startsWith(upstreamBase)));
+    if ((exactPoster || localExample) && record.sourceKind === 'bundled' && preview?.type === 'html'
+      && preview.entry === './example.html' && !preview.poster && !preview.video) {
+      const videoUrl = bundled === 'video' ? mediaUrl('./preview.mp4') : baked?.video ?? null;
+      return {
+        kind: 'media', mediaType: videoUrl ? 'video' : 'image',
+        poster: mediaUrl(exactPoster ? './preview.jpg' : './preview.png'), videoUrl, audioUrl: null,
+        imageOnly: !videoUrl, loopHoldMs: baked?.holdMs ?? null,
+      };
+    }
+    const localHold = localClips.get(record.id);
+    if (record.sourceKind === 'bundled' && preview?.type === 'html' && localHold !== undefined
+      && (baked ? baked.video.startsWith(upstreamGallery) : !preview.poster)) {
+      const base = `/community-templates/gallery/${record.id}`;
+      return {
+        kind: 'media',
+        mediaType: localHold === null ? 'image' : 'video',
+        poster: `${base}.webp`,
+        videoUrl: localHold === null ? null : `${base}.mp4`,
+        audioUrl: null,
+        imageOnly: localHold === null,
+        loopHoldMs: localHold,
+      };
+    }
     if (baked) {
       return {
         kind: 'media',
@@ -216,8 +278,8 @@ export function inferPluginPreview(
 
   if (preview) {
     const t = typeof preview.type === 'string' ? preview.type.toLowerCase() : '';
-    const poster = typeof preview.poster === 'string' ? preview.poster : null;
-    const video = typeof preview.video === 'string' ? preview.video : null;
+    const poster = mediaUrl(preview.poster);
+    const video = mediaUrl(preview.video);
     const gif = typeof preview.gif === 'string' ? preview.gif : null;
     const audio = typeof preview.audio === 'string' ? preview.audio : null;
     const entry = typeof preview.entry === 'string' ? preview.entry : null;
@@ -226,15 +288,8 @@ export function inferPluginPreview(
       // Bundled stills make new templates usable before the post-merge CDN
       // bake. They belong to cards only; details keep the real HTML preview.
       if (opts?.preferBaked && poster) {
-        const relative = !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(poster);
-        const posterUrl = relative
-          ? workspaceResourceUrl(
-            `/api/plugins/${encodeURIComponent(record.id)}/asset/${poster.replace(/^\.\//, '').split('/').map(encodeURIComponent).join('/')}`,
-            opts.workspaceContext,
-          )
-          : poster;
         return {
-          kind: 'media', mediaType: 'image', poster: posterUrl,
+          kind: 'media', mediaType: 'image', poster,
           videoUrl: null, audioUrl: null, imageOnly: true,
         };
       }

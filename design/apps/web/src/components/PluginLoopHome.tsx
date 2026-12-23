@@ -24,7 +24,7 @@ import type { PluginUseAction } from './plugins-home/useActions';
 import { Icon } from './Icon';
 import { PluginDetailsModal } from './PluginDetailsModal';
 import { TrustBadge } from './TrustBadge';
-import { authorInitials, derivePluginSourceLinks } from '../runtime/plugin-source';
+import { authorInitials, derivePluginSourceLinks, pluginAuthorName } from '../runtime/plugin-source';
 import { useAnalytics } from '../analytics/provider';
 import { trackPluginLoopClick } from '../analytics/events';
 import { navigate } from '../router';
@@ -312,6 +312,7 @@ export function PluginLoopHome({ onSubmit }: Props) {
             const isActive = active?.record.id === p.id;
             const isPending = pendingApplyId === p.id;
             const links = derivePluginSourceLinks(p);
+            const author = pluginAuthorName(p, t('settings.libraryBuiltIn'));
             const cardTitle = localizePluginTitle(locale, p);
             const cardDescription = localizePluginDescription(locale, p);
             return (
@@ -336,18 +337,18 @@ export function PluginLoopHome({ onSubmit }: Props) {
                   ) : null}
                   {p.manifest?.od?.kind ? <span>· {p.manifest.od.kind}</span> : null}
                 </div>
-                {links.authorName || links.sourceUrl ? (
+                {author || links.sourceUrl ? (
                   <div
                     className="plugin-loop-home__card-byline"
                     data-testid={`plugin-card-byline-${p.id}`}
                   >
-                    {links.authorName ? (
+                    {author ? (
                       <span className="plugin-loop-home__card-byline-author">
                         <CardAvatar
-                          name={links.authorName}
+                          name={author}
                           avatarUrl={links.authorAvatarUrl}
                         />
-                        <span>by {links.authorName}</span>
+                        <span>by {author}</span>
                       </span>
                     ) : null}
                     {links.sourceUrl ? (

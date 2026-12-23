@@ -184,8 +184,8 @@ describe('PluginDetailView curated installed-extension layout', () => {
 
     const skills = screen.getByRole('region', { name: /knowledge skills/i });
     expect(within(skills).getByText('skills/source-review/SKILL.md')).toBeTruthy();
-    expect(screen.getByText('@OpenDesign')).toBeTruthy();
-    expect(screen.getByText('OpenDesign official')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/nexu-io/open-design');
+    expect(screen.getByText('Built-in')).toBeTruthy();
 
     const advanced = screen.getByTestId('plugin-meta-advanced');
     expect(advanced).not.toHaveAttribute('open');
@@ -248,8 +248,8 @@ describe('PluginDetailView curated installed-extension layout', () => {
     expect(screen.getByRole('region', { name: /快捷命令/ })).toBeTruthy();
     expect(screen.getByRole('region', { name: /数据连接/ })).toBeTruthy();
     expect(screen.getByRole('region', { name: /知识技能/ })).toBeTruthy();
-    expect(screen.getByText('OpenDesign 官方')).toBeTruthy();
-    expect(screen.getByText('@OpenDesign')).toBeTruthy();
+    expect(screen.getByText('内置')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/nexu-io/open-design');
   });
 
   it('renders a safe paragraph from the repository humanize-ppt knowledge skill', async () => {

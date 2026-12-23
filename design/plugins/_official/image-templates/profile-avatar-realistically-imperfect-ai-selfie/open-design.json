@@ -110,14 +110,13 @@
         {
           "id": "generate",
           "atoms": [
-            "image-generate"
+            "media-image"
           ]
         }
       ]
     },
     "capabilities": [
-      "prompt:inject",
-      "media:image-generate"
+      "prompt:inject"
     ]
   }
 }

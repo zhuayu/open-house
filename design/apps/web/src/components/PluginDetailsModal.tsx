@@ -62,6 +62,7 @@ export function PluginDetailsModal({
   if (preview.kind === 'media') {
     detail = (
       <PluginMediaDetail
+        media={preview}
         record={record}
         onClose={onClose}
         onUse={onUse}

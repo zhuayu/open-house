@@ -500,6 +500,17 @@ export function localizePluginDisplayValue(locale: Locale, value: unknown): stri
   return text;
 }
 
+// The catalog inspector and the composer must show the same option labels.
+// A provider's display label can differ from the value submitted to the tool.
+export function localizePluginInputValue(locale: Locale, field: InputFieldSpec, value: unknown): string {
+  const labels = field.optionLabels;
+  if (field.type === 'select' && typeof value === 'string' && labels && typeof labels === 'object' && !Array.isArray(labels)) {
+    const label = (labels as Record<string, unknown>)[value];
+    if (typeof label === 'string') return localizePluginDisplayValue(locale, label);
+  }
+  return localizePluginDisplayValue(locale, value);
+}
+
 export function localizePluginChrome(
   locale: Locale,
   key: PluginChromeKey,

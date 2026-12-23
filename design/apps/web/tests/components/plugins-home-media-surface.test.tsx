@@ -16,7 +16,7 @@
 // poster-less entries, so the discovery surface degrades cleanly
 // instead of leaving a broken-image state.
 
-import { describe, expect, it, afterEach } from 'vitest';
+import { describe, expect, it, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { MediaSurface } from '../../src/components/plugins-home/cards/MediaSurface';
 import type { MediaPreviewSpec } from '../../src/components/plugins-home/preview';
@@ -49,7 +49,42 @@ afterEach(() => {
   cleanup();
 });
 
+it('does not seek repeatedly when a hover target falls between decoded frames', () => {
+  const { container } = render(
+    <MediaSurface preview={{ ...BAKED_CLIP, loopHoldMs: 1100 }} pluginTitle="Example" inView visible={false} />,
+  );
+  const video = container.querySelector('video')!;
+  let frame!: VideoFrameRequestCallback;
+  video.requestVideoFrameCallback = (cb) => { frame = cb; return 1; };
+  video.play = async () => {};
+  const seek = vi.spyOn(video, 'currentTime', 'set');
+  fireEvent.mouseEnter(container.querySelector('.plugins-home__media')!);
+  expect(video.currentTime).toBe(1.1);
+  frame(0, { mediaTime: 1.08 } as VideoFrameCallbackMetadata);
+  expect(seek).toHaveBeenCalledTimes(1);
+  video.currentTime = 0;
+  frame(1, { mediaTime: 0 } as VideoFrameCallbackMetadata);
+  expect(video.currentTime).toBe(1.1);
+  seek.mockRestore();
+});
+
 describe('MediaSurface broken-poster fallback (#2955)', () => {
+  it('only reveals the currently loaded element when switching poster URLs', () => {
+    const { container, rerender } = render(
+      <MediaSurface preview={POSTER} pluginTitle="Example" inView />,
+    );
+    const img = container.querySelector('img')!;
+    expect(img.dataset.ready).toBeUndefined();
+    Object.defineProperties(img, { naturalWidth: { value: 64 }, naturalHeight: { value: 48 } });
+    fireEvent.load(img);
+    expect(img.dataset.ready).toBe('true');
+    rerender(<MediaSurface preview={{ ...POSTER, poster: './other.png' }} pluginTitle="Other" inView />);
+    const other = container.querySelector('img')!;
+    expect(other.dataset.ready).toBeUndefined();
+    fireEvent.error(other);
+    expect(container.querySelector('.plugins-home__media-fallback')).not.toBeNull();
+  });
+
   it('renders the poster <img> by default when a poster URL is provided and the card is in view', () => {
     const { container } = render(
       <MediaSurface preview={POSTER} pluginTitle="Example" inView={true} />,

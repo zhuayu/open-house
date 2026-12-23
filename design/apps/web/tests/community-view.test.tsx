@@ -774,7 +774,7 @@ describe('CommunityView card byline', () => {
     expect(pitch!.querySelector('.community-template-card__avatar')?.textContent).toBe('Z');
     // No manifest author: every fixture here is `sourceKind: 'bundled'`, i.e.
     // shipped by the daemon, so the source answers it. Never a made-up handle.
-    expect(sales!.querySelector('.community-template-card__author')?.textContent).toBe('Open Design');
+    expect(sales!.querySelector('.community-template-card__author')?.textContent).toBe('Built-in');
 
     // The `type · sub-facet` line the caption gave up when it became the title
     // rides the byline instead of disappearing.

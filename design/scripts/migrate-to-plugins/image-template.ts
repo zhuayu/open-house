@@ -46,8 +46,6 @@ export async function runImageTemplateGenerator(opts: ImageTemplateOptions): Pro
     namePrefix: 'image-template',
     mode: 'image',
     surface: 'image',
-    atom: 'image-generate',
-    capability: 'media:image-generate',
     aspectOptions: ['1:1', '16:9', '9:16', '4:5', '3:2'],
     defaultAspect: '1:1',
     previewType: 'image',
@@ -64,8 +62,6 @@ export async function runVideoTemplateGenerator(opts: VideoTemplateOptions): Pro
     namePrefix: 'video-template',
     mode: 'video',
     surface: 'video',
-    atom: 'video-generate',
-    capability: 'media:video-generate',
     aspectOptions: ['16:9', '9:16', '1:1', '4:5'],
     defaultAspect: '16:9',
     previewType: 'video',
@@ -79,8 +75,6 @@ interface SharedConfig {
   namePrefix: string;
   mode: 'image' | 'video';
   surface: 'image' | 'video';
-  atom: string;
-  capability: string;
   aspectOptions: string[];
   defaultAspect: string;
   previewType: 'image' | 'video';
@@ -126,6 +120,12 @@ async function runJsonTemplateGenerator(cfg: SharedConfig): Promise<RunStats> {
     const name = pluginName(cfg.namePrefix, parsed.id);
     const folder = path.join(PLUGINS_ROOT, cfg.targetTier, parsed.id);
 
+    const aspect = parsed.aspect ?? cfg.defaultAspect;
+    // The source templates use the Seedance display label. The video tool
+    // accepts the Volcengine catalog id and the form can retain the label.
+    const model = cfg.surface === 'video' && parsed.model === 'seedance-2.0'
+      ? 'doubao-seedance-2-0-260128'
+      : parsed.model;
     const manifest = buildManifest({
       name,
       title: parsed.title,
@@ -154,28 +154,30 @@ async function runJsonTemplateGenerator(cfg: SharedConfig): Promise<RunStats> {
         preview: previewBlock(parsed, cfg.previewType),
         useCase: { query: parsed.prompt },
         inputs: [
-          ...(parsed.model
+          ...(model
             ? [{
                 name: 'model',
                 label: 'Model',
                 type: 'select' as const,
-                options: [parsed.model],
-                default: parsed.model,
+                options: [model],
+                ...(model !== parsed.model ? { optionLabels: { [model]: parsed.model } } : {}),
+                default: model,
               }]
             : []),
           {
             name: 'aspect',
             label: 'Aspect ratio',
             type: 'select' as const,
-            options: cfg.aspectOptions,
-            default: parsed.aspect ?? cfg.defaultAspect,
+            options: cfg.aspectOptions.includes(aspect) ? cfg.aspectOptions : [...cfg.aspectOptions, aspect],
+            default: aspect,
           },
         ],
         context: { assets: ['./template.json'] },
         pipeline: {
-          stages: [{ id: 'generate', atoms: [cfg.atom] }],
+          stages: [{ id: 'generate', atoms: [`media-${cfg.surface}`] }],
         },
-        capabilities: ['prompt:inject', cfg.capability],
+        // Media generation is authorized separately by the run's tool grant.
+        capabilities: ['prompt:inject'],
       },
     });
 

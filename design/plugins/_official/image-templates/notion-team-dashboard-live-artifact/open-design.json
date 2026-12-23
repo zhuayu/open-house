@@ -68,7 +68,7 @@
     "surface": "image",
     "preview": {
       "type": "image",
-      "poster": "https://raw.githubusercontent.com/nexu-io/open-design/main/prompt-templates/image/notion-team-dashboard-live-artifact.preview.png"
+      "poster": "./preview.png"
     },
     "useCase": {
       "query": {
@@ -95,7 +95,8 @@
           "16:9",
           "9:16",
           "4:5",
-          "3:2"
+          "3:2",
+          "4:3"
         ],
         "default": "4:3"
       }
@@ -110,14 +111,13 @@
         {
           "id": "generate",
           "atoms": [
-            "image-generate"
+            "media-image"
           ]
         }
       ]
     },
     "capabilities": [
-      "prompt:inject",
-      "media:image-generate"
+      "prompt:inject"
     ]
   }
 }

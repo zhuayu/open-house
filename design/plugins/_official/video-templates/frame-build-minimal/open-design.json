@@ -52,9 +52,10 @@
     "surface": "hyperframes",
     "engine": "hyperframes",
     "preview": {
+      "galleryPosterOnly": true,
       "type": "video",
-      "poster": "https://cdn.jsdelivr.net/gh/nexu-io/open-design@main/plugins/_official/video-templates/frame-build-minimal/preview.png",
-      "video": "https://cdn.jsdelivr.net/gh/nexu-io/open-design@main/plugins/_official/video-templates/frame-build-minimal/preview.mp4"
+      "poster": "./preview.png",
+      "video": "./preview.mp4"
     },
     "useCase": {
       "query": {
@@ -96,6 +97,8 @@
         }
       ],
       "assets": [
+        "./preview.png",
+        "./preview.mp4",
         "./template.json",
         "./source"
       ]
@@ -118,8 +121,7 @@
     },
     "capabilities": [
       "prompt:inject",
-      "fs:write",
-      "media:video-generate"
+      "fs:write"
     ],
     "provenance": {
       "origin": {

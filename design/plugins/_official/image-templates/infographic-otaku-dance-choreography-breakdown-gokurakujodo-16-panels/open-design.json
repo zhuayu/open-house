@@ -75,7 +75,7 @@
     "surface": "image",
     "preview": {
       "type": "image",
-      "poster": "https://raw.githubusercontent.com/nexu-io/open-design/main/assets/prompt-templates/image/infographic-otaku-dance-choreography-breakdown-gokurakujodo-16-panels.jpg"
+      "poster": "./preview.jpg"
     },
     "useCase": {
       "query": {
@@ -102,7 +102,8 @@
           "16:9",
           "9:16",
           "4:5",
-          "3:2"
+          "3:2",
+          "2:3"
         ],
         "default": "2:3"
       }
@@ -117,14 +118,13 @@
         {
           "id": "generate",
           "atoms": [
-            "image-generate"
+            "media-image"
           ]
         }
       ]
     },
     "capabilities": [
-      "prompt:inject",
-      "media:image-generate"
+      "prompt:inject"
     ]
   }
 }

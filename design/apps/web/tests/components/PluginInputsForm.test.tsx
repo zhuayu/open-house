@@ -8,6 +8,8 @@
 //   - Inputs flow back through onChange.
 //   - Select renders options + emits the chosen value.
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
@@ -95,6 +97,23 @@ describe('PluginInputsForm', () => {
     );
     expect(screen.getByText('VC')).toBeTruthy();
     expect(screen.getByText('Customer')).toBeTruthy();
+  });
+
+  it.each([
+    ['image-templates/illustration-crayon-kid-drawing-rework', '4:3', 'gpt-image-2', 'gpt-image-2'],
+    ['video-templates/3d-animated-boy-building-lego', '16:9', 'seedance-2.0', 'doubao-seedance-2-0-260128'],
+  ])('prefills and edits the published fields of %s', (folder, ratio, label, id) => {
+    const file = resolve(import.meta.dirname, '../../../../plugins/_official', folder, 'open-design.json');
+    const fields = JSON.parse(readFileSync(file, 'utf8')).od.inputs;
+    const { container } = render(<PluginInputsForm fields={fields} values={{}} onChange={onChange} />);
+    const model = container.querySelector<HTMLSelectElement>('select[data-field-name="model"]')!;
+    const aspect = container.querySelector<HTMLSelectElement>('select[data-field-name="aspect"]')!;
+    expect(model.selectedOptions[0]?.textContent).toBe(label);
+    expect(model.value).toBe(id);
+    expect(aspect.value).toBe(ratio);
+    expect(onChange).toHaveBeenCalledWith({ model: id, aspect: ratio });
+    fireEvent.change(aspect, { target: { value: '9:16' } });
+    expect(onChange).toHaveBeenLastCalledWith({ model: id, aspect: '9:16' });
   });
 
   it('renders select option labels while preserving submitted values', () => {

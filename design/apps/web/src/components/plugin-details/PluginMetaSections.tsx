@@ -33,13 +33,13 @@ import type {
 } from '@open-design/contracts';
 import { Icon } from '../Icon';
 import { TrustBadge } from '../TrustBadge';
-import { authorInitials, derivePluginSourceLinks } from '../../runtime/plugin-source';
+import { authorInitials, derivePluginSourceLinks, pluginAuthorName } from '../../runtime/plugin-source';
 import { resolvePluginQueryFallback } from '../../state/projects';
 import { useI18n } from '../../i18n';
 import {
   localizePluginChrome,
-  localizePluginDisplayValue,
   localizePluginInputLabel,
+  localizePluginInputValue,
   localizePluginPlaceholder,
 } from '../../i18n/plugin-content';
 import { localizePluginDescription } from '../plugins-home/localization';
@@ -87,7 +87,7 @@ interface Props {
 }
 
 export function PluginMetaSections({ record, omit, compact, heading, variant = 'full' }: Props) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const manifest: PluginManifest = record.manifest ?? ({} as PluginManifest);
@@ -142,8 +142,9 @@ export function PluginMetaSections({ record, omit, compact, heading, variant = '
 
   const installedLabel = formattedInstalledAt();
   const links = useMemo(() => derivePluginSourceLinks(record), [record]);
+  const author = pluginAuthorName(record, t('settings.libraryBuiltIn'));
   const hasAuthorBlock = Boolean(
-    links.authorName || links.authorProfileUrl || links.homepageUrl,
+    author || links.authorProfileUrl || links.homepageUrl,
   );
 
   const showDescription = !omit?.description && Boolean(description);
@@ -177,17 +178,17 @@ export function PluginMetaSections({ record, omit, compact, heading, variant = '
             data-testid="plugin-details-author"
           >
             <AuthorAvatar
-              name={links.authorName}
+              name={author}
               avatarUrl={links.authorAvatarUrl}
             />
             <div className="plugin-details-modal__byline-meta">
-              {links.authorName ? (
+              {author ? (
                 <div className="plugin-details-modal__byline-name">
                   <span className="plugin-details-modal__byline-prefix">
                     {label('by')}
                   </span>
                   <span className="plugin-details-modal__author-name">
-                    {links.authorName}
+                    {author}
                   </span>
                 </div>
               ) : null}
@@ -293,7 +294,7 @@ export function PluginMetaSections({ record, omit, compact, heading, variant = '
                   <div className="plugin-details-modal__chips plugin-details-modal__chips--inline">
                     {field.options.map((opt) => (
                       <span key={opt} className="plugin-details-modal__chip">
-                        {localizePluginDisplayValue(locale, opt)}
+                        {localizePluginInputValue(locale, field, opt)}
                       </span>
                     ))}
                   </div>
@@ -302,7 +303,7 @@ export function PluginMetaSections({ record, omit, compact, heading, variant = '
                 field.default !== null &&
                 String(field.default).length > 0 ? (
                   <div className="plugin-details-modal__muted plugin-details-modal__small">
-                    {label('defaultPrefix')} <code>{localizePluginDisplayValue(locale, field.default)}</code>
+                    {label('defaultPrefix')} <code>{localizePluginInputValue(locale, field, field.default)}</code>
                   </div>
                 ) : null}
               </li>

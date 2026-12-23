@@ -618,6 +618,11 @@
   display: block;
   transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
 }
+/* Keep layout and lazy loading active while the poster is pending. A failed
+   request can otherwise flash a native broken-image icon before onError. */
+.plugins-home__media-img:not([data-ready='true']) {
+  opacity: 0;
+}
 .plugins-home__media-video {
   position: absolute;
   inset: 0;

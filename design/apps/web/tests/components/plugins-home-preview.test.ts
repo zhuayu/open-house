@@ -8,8 +8,11 @@
 // surface.
 
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import type { InstalledPluginRecord } from '@open-design/contracts';
+import bundledPosterHashes from '../../src/components/plugins-home/bundledPosterHashes.json';
+import localGallery from '../../src/components/plugins-home/localGallery.json';
+import { workspaceContextFixture } from '../helpers/workspace-context';
 import { inferPluginPreview } from '../../src/components/plugins-home/preview';
 
 interface MakeArgs {
@@ -57,6 +60,180 @@ function make(args: MakeArgs): InstalledPluginRecord {
 }
 
 describe('inferPluginPreview', () => {
+  it.each(Object.entries(bundledPosterHashes))(
+    'uses the bundled JPEG only for the matching %s bake and gallery',
+    (id, hash) => {
+      const dir = new URL(`../../../../plugins/_official/examples/${id.slice('example-'.length)}/`, import.meta.url);
+      const manifest = JSON.parse(readFileSync(new URL('open-design.json', dir), 'utf8'));
+      const bakes = new URL('../../../../data/plugin-previews/manifest.json', import.meta.url);
+      const bake = JSON.parse(readFileSync(bakes, 'utf8')).previews[id];
+      expect(manifest.name).toBe(id);
+      expect(bake.hash).toBe(hash);
+      const bytes = readFileSync(new URL('preview.jpg', dir));
+      expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+      const origin = 'https://repo-assets.open-design.ai/plugin-previews/';
+      const bakedPreview = { poster: origin + bake.poster, video: origin + bake.video, holdMs: 1000 };
+      expect(readFileSync(new URL('PREVIEW-NOTICE.md', dir), 'utf8')).toContain(bakedPreview.poster);
+      const preview = manifest.od.preview;
+      const record = make({ id, preview, bakedPreview });
+      const workspaceContext = workspaceContextFixture({ workspaceId: 'w', workspaceMemberId: 'm' });
+      const gallery = { preferBaked: true, workspaceContext };
+      expect(inferPluginPreview(record, gallery)).toMatchObject({
+        mediaType: 'video', videoUrl: bakedPreview.video, loopHoldMs: 1000,
+        poster: `/api/plugins/${id}/asset/preview.jpg?workspaceId=w&workspaceMemberId=m`,
+      });
+      expect(inferPluginPreview(record)).toMatchObject({ kind: 'html', src: `/api/plugins/${id}/preview` });
+      expect(inferPluginPreview({ ...record, sourceKind: 'local' }, gallery))
+        .toMatchObject({ poster: bakedPreview.poster });
+      expect(inferPluginPreview(make({ id, preview }), gallery)).toMatchObject({ kind: 'html' });
+      for (const custom of [
+        { ...bakedPreview, poster: bakedPreview.poster.replace(hash, 'updated') },
+        { ...bakedPreview, video: '/own.mp4' },
+        { ...bakedPreview, poster: '/own.jpg' },
+      ]) {
+        expect(inferPluginPreview(make({ id, preview, bakedPreview: custom }), gallery))
+          .toMatchObject({ poster: custom.poster, videoUrl: custom.video });
+      }
+    },
+  );
+
+  it.each(['digital-eguide', 'email-marketing', 'social-carousel'])(
+    'uses the %s screenshot without dropping the original gallery video or a custom bake',
+    slug => {
+      const dir = new URL(`../../../../plugins/_official/examples/${slug}/`, import.meta.url);
+      const { name: id, od: { preview } } = JSON.parse(readFileSync(new URL('open-design.json', dir), 'utf8'));
+      expect(preview).toEqual({ type: 'html', entry: './example.html' });
+      expect(statSync(new URL('preview.png', dir)).size).toBeGreaterThan(0);
+      const base = `https://repo-assets.open-design.ai/plugin-previews/${id}/original/`;
+      const bakedPreview = { poster: base + 'poster.jpg', video: base + 'preview.mp4', holdMs: 1250 };
+      const gallery = { preferBaked: true };
+      const poster = `/api/plugins/${id}/asset/preview.png`;
+      const record = make({ id, preview, bakedPreview });
+      expect(inferPluginPreview(record, gallery)).toMatchObject({
+        mediaType: 'video', poster, videoUrl: bakedPreview.video, loopHoldMs: 1250,
+      });
+      expect(inferPluginPreview(record)).toMatchObject({ kind: 'html', src: `/api/plugins/${id}/preview` });
+      expect(inferPluginPreview(make({ id, preview }), gallery)).toMatchObject({
+        mediaType: 'image', poster, videoUrl: null,
+      });
+      const custom = { poster: '/custom.jpg', video: '/custom.mp4' };
+      expect(inferPluginPreview(make({ id, preview, bakedPreview: custom }), gallery))
+        .toMatchObject({ poster: custom.poster, videoUrl: custom.video });
+    },
+  );
+
+  it.each(['frame-glitch-title', 'frame-light-leak-cinema'])(
+    'uses the bundled %s poster and clip within its workspace, while keeping HTML details',
+    slug => {
+      const dir = new URL(`../../../../plugins/_official/examples/${slug}/`, import.meta.url);
+      const { name: id, od: { preview } } = JSON.parse(readFileSync(new URL('open-design.json', dir), 'utf8'));
+      expect(preview).toEqual({ type: 'html', entry: './example.html' });
+      for (const file of ['preview.png', 'preview.mp4']) {
+        expect(statSync(new URL(file, dir)).size).toBeGreaterThan(0);
+      }
+      const base = `https://repo-assets.open-design.ai/plugin-previews/${id}/original/`;
+      const bakedPreview = { poster: base + 'poster.jpg', video: base + 'preview.mp4', holdMs: 1250 };
+      const record = make({ id, preview, bakedPreview });
+      const workspaceContext = workspaceContextFixture({ workspaceId: 'w', workspaceMemberId: 'm' });
+      const scope = '?workspaceId=w&workspaceMemberId=m';
+      const local = `/api/plugins/${id}/asset/`;
+      const gallery = { preferBaked: true, workspaceContext };
+      expect(inferPluginPreview(record, gallery)).toMatchObject({
+        kind: 'media', mediaType: 'video', imageOnly: false, loopHoldMs: 1250,
+        poster: local + 'preview.png' + scope, videoUrl: local + 'preview.mp4' + scope,
+      });
+      expect(inferPluginPreview(make({ id, preview }), { preferBaked: true })).toMatchObject({
+        poster: local + 'preview.png', videoUrl: local + 'preview.mp4', loopHoldMs: null,
+      });
+      expect(inferPluginPreview(record, { workspaceContext })).toMatchObject({
+        kind: 'html', src: `/api/plugins/${id}/preview` + scope,
+      });
+      expect(inferPluginPreview({ ...record, sourceKind: 'local' }, gallery))
+        .toMatchObject({ videoUrl: bakedPreview.video });
+      for (const video of ['/custom.mp4', base.replace(id, 'another-record') + 'preview.mp4']) {
+        expect(inferPluginPreview(make({ id, preview, bakedPreview: { ...bakedPreview, video } }), gallery))
+          .toMatchObject({ videoUrl: video, poster: bakedPreview.poster });
+      }
+      expect(inferPluginPreview(make({ id, preview: { ...preview, galleryPosterOnly: true }, bakedPreview }), gallery))
+        .toMatchObject({ kind: 'html' });
+      expect(inferPluginPreview(make({ id, preview: { ...preview, video: './../other.mp4' }, bakedPreview }), gallery))
+        .toMatchObject({ videoUrl: bakedPreview.video });
+    },
+  );
+
+  it('uses matching local gallery files without replacing the live HTML details', () => {
+    for (const [id, holdMs] of Object.entries(localGallery)) {
+      const path = `../../../../plugins/_official/examples/${id.replace(/^example-/, '')}/open-design.json`;
+      const manifest = JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+      expect(manifest.name).toBe(id);
+      const base = `/community-templates/gallery/${id}`;
+      const record = make({
+        id, preview: manifest.od.preview,
+        bakedPreview: {
+          poster: 'https://repo-assets.open-design.ai/plugin-previews/old.jpg',
+          video: 'https://repo-assets.open-design.ai/plugin-previews/old.mp4',
+        },
+      });
+      const gallery = inferPluginPreview(record, { preferBaked: true });
+      expect(gallery).toMatchObject({
+        kind: 'media', poster: base + '.webp',
+        videoUrl: holdMs ? base + '.mp4' : null, loopHoldMs: holdMs,
+      });
+      for (const ext of holdMs ? ['webp', 'mp4'] : ['webp']) {
+        expect(statSync(new URL(`../../public${base}.${ext}`, import.meta.url)).size).toBeGreaterThan(0);
+      }
+      expect(inferPluginPreview(record)).toMatchObject({
+        kind: 'html', src: `/api/plugins/${id}/preview`,
+      });
+    }
+  });
+
+  it('preserves custom recordings and does not override installed copies of bundled examples', () => {
+    const record = make({
+      id: 'example-critique',
+      preview: { type: 'html', entry: './example.html' },
+      bakedPreview: { poster: '/api/custom/cover.jpg', video: '/api/custom/video.mp4' },
+    });
+    expect(inferPluginPreview(record, { preferBaked: true })).toMatchObject({
+      videoUrl: '/api/custom/video.mp4',
+    });
+    const local = make({ id: record.id, preview: { type: 'html', entry: './example.html' } });
+    expect(inferPluginPreview({ ...local, sourceKind: 'local' }, { preferBaked: true }).kind).toBe('html');
+  });
+
+  it.each([
+    ['image-templates/illustration-crayon-kid-drawing-rework', 'preview.jpg', null],
+    ['video-templates/frame-build-minimal', 'preview.png', 'preview.mp4'],
+    ['examples/motion-visual-lesson', 'assets/cover.jpg', null],
+    ['examples/motion-showreel', 'assets/cover.jpg', null],
+  ] as const)('keeps the local %s preview in both personal and team galleries', (path, poster, video) => {
+    const root = new URL(`../../../../plugins/_official/${path}/`, import.meta.url);
+    const manifest = JSON.parse(readFileSync(new URL('open-design.json', root), 'utf8'));
+    const record = make({
+      id: manifest.name, preview: manifest.od.preview,
+      bakedPreview: { poster: '/stale/cover.jpg', video: '/stale/clip.mp4' },
+    });
+    const base = `/api/plugins/${record.id}/asset/`;
+    const workspaceContext = workspaceContextFixture({ workspaceId: 'w', workspaceMemberId: 'm' });
+    const scope = '?workspaceId=w&workspaceMemberId=m';
+    for (const file of [poster, video]) {
+      if (file) expect(readFileSync(new URL(file, root)).length).toBeGreaterThan(0);
+    }
+    expect(inferPluginPreview(record, { preferBaked: true, workspaceContext })).toMatchObject({
+      kind: 'media', poster: base + poster + scope, videoUrl: video ? base + video + scope : null,
+    });
+    expect(inferPluginPreview(record)).toMatchObject(manifest.od.preview.type === 'html'
+      ? { kind: 'html', src: `/api/plugins/${record.id}/preview` }
+      : { kind: 'media', poster: base + poster, videoUrl: video ? base + video : null });
+  });
+
+  it('does not resolve relative preview paths outside a plugin', () => {
+    const record = make({
+      id: 'local', preview: { type: 'video', poster: './../cover.jpg', video: './a/../../clip.mp4' },
+    });
+    expect(inferPluginPreview(record)).toMatchObject({ poster: null, videoUrl: null });
+  });
+
   it('shows the bundled depth gallery cover before CDN previews exist, keeping details live', () => {
     const manifest = JSON.parse(readFileSync(new URL(
       '../../../../plugins/_official/examples/webgl-depth-gallery/open-design.json', import.meta.url,

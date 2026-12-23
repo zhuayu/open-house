@@ -81,9 +81,12 @@
         "label": "Model",
         "type": "select",
         "options": [
-          "seedance-2.0"
+          "doubao-seedance-2-0-260128"
         ],
-        "default": "seedance-2.0"
+        "optionLabels": {
+          "doubao-seedance-2-0-260128": "seedance-2.0"
+        },
+        "default": "doubao-seedance-2-0-260128"
       },
       {
         "name": "aspect",
@@ -108,14 +111,13 @@
         {
           "id": "generate",
           "atoms": [
-            "video-generate"
+            "media-video"
           ]
         }
       ]
     },
     "capabilities": [
-      "prompt:inject",
-      "media:video-generate"
+      "prompt:inject"
     ]
   }
 }

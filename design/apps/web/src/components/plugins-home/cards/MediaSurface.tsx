@@ -155,7 +155,10 @@ export function MediaSurface({ preview, pluginTitle, inView, visible = inView }:
     const hold = holdMs / 1000;
     const clamp = (t: number) => {
       if (hovering) {
-        if (t < hold) v.currentTime = hold;
+        // A seek between frames can present the preceding frame (e.g. 1.08s
+        // for a 1.10s target at 25fps). Seeking on every such callback stalls
+        // playback. Rewind to the pan start only when the clock also wrapped.
+        if (t < hold && v.currentTime < hold && !v.seeking) v.currentTime = hold;
       } else if (t >= hold) {
         v.currentTime = 0;
       }
@@ -219,6 +222,7 @@ export function MediaSurface({ preview, pluginTitle, inView, visible = inView }:
     >
       {inView && preview.poster && !posterLoadFailed ? (
         <img
+          key={preview.poster}
           className="plugins-home__media-img"
           src={preview.poster}
           alt={`${pluginTitle} preview`}
@@ -228,6 +232,9 @@ export function MediaSurface({ preview, pluginTitle, inView, visible = inView }:
           onLoad={(event) => {
             const { naturalWidth, naturalHeight } = event.currentTarget;
             if (naturalWidth > 0 && naturalHeight > 0) {
+              // This mark belongs to the current image element. A cached
+              // aspect ratio alone does not prove that a remount loaded.
+              event.currentTarget.dataset.ready = 'true';
               const ratio = naturalWidth / naturalHeight;
               // Key on the PROP, not `img.src`: the element reports a resolved
               // absolute URL, and a relative poster (the daemon's baked ones)

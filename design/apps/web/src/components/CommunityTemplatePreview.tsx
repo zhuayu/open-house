@@ -19,6 +19,7 @@ import type {
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../i18n';
+import { pluginAuthorName } from '../runtime/plugin-source';
 import type { Dict, Locale } from '../i18n/types';
 import { Icon } from './Icon';
 import { CREATION_TYPE_ORDER, type CreationTypeId } from './creation-type-order';
@@ -150,24 +151,12 @@ function hashString(value: string): number {
   return Math.abs(h);
 }
 
-/** The byline's identity, from the catalogue and nothing else.
- *
- *  A manifest that names its author wins outright. Failing that the SOURCE
- *  answers it — what the daemon ships and what the marketplace serves are both
- *  published by Open Design, and a plugin authored on this machine is the
- *  signed-in person's own (the same official / 你 split `PluginsView` hands
- *  `SkillDetailView`). Nothing here invents a handle: the removed version of
- *  this byline paired a made-up name with made-up view/remix counts, and the
- *  counts have no source to come back from. */
 function templateAuthor(
   record: InstalledPluginRecord,
   t: ReturnType<typeof useT>,
 ): string {
-  const named = record.manifest?.author?.name?.trim();
-  if (named) return named;
-  return record.sourceKind === 'bundled' || record.sourceKind === 'marketplace'
-    ? 'Open Design'
-    : t('chat.you');
+  return pluginAuthorName(record, t('settings.libraryBuiltIn'))
+    ?? (record.sourceKind === 'marketplace' ? t('pluginsView.marketplaceTitle') : t('chat.you'));
 }
 
 function templateAccent(id: string): string {
@@ -434,7 +423,7 @@ function templatePreviewHtml(template: TemplateDemo): string {
     <section class="sections">
       <div class="section"><b>Structure</b><span>Ready-made sections and hierarchy.</span></div>
       <div class="section"><b>Visual System</b><span>Color, type, rhythm, and reusable blocks.</span></div>
-      <div class="section"><b>Editable</b><span>Remix into a real OpenDesign project.</span></div>
+      <div class="section"><b>Editable</b><span>Remix into a real openhouse project.</span></div>
     </section>
   </main>
 </body>

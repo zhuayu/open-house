@@ -5,6 +5,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hyperframes - Play Mode</title>
+    <!-- Child compositions register as their scripts run, before the main timeline. -->
+    <script>window.__timelines = window.__timelines || {};</script>
     <script>/* GSAP 3.14.2 (vendored inline, Apache/GreenSock std license) */
 /*!
  * GSAP 3.14.2
@@ -231,7 +233,6 @@
       ></div>
 
       <script>
-        window.__timelines = window.__timelines || {};
         const tl = gsap.timeline({ paused: true });
         window.__timelines["main-video"] = tl;
       </script>

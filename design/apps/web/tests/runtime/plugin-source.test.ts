@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   authorInitials,
   derivePluginSourceLinks,
+  pluginAuthorName,
 } from '../../src/runtime/plugin-source';
 import type { InstalledPluginRecord } from '@open-design/contracts';
 
@@ -145,6 +146,25 @@ describe('derivePluginSourceLinks · url + local + bundled sources', () => {
 });
 
 describe('derivePluginSourceLinks · author + contribute', () => {
+  it('keeps the named contributor in a joint byline', () => {
+    const record = makeRecord({
+      sourceKind: 'bundled',
+      manifest: { name: 'p', version: '1.0.0', author: { name: 'Jane xiaoer / OpenDesign' } } as InstalledPluginRecord['manifest'],
+    });
+    expect(pluginAuthorName(record, '内置')).toBe('Jane xiaoer / 内置');
+    expect(pluginAuthorName({ ...record, sourceKind: 'local' }, '内置')).toBe('Jane xiaoer / OpenDesign');
+  });
+
+  it('labels bundled upstream contributors without modifying local author metadata', () => {
+    const record = makeRecord({
+      sourceKind: 'bundled',
+      manifest: { name: 'p', version: '1.0.0', author: { name: 'OpenDesign' } } as InstalledPluginRecord['manifest'],
+    });
+    expect(pluginAuthorName(record, '内置')).toBe('内置');
+    expect(pluginAuthorName({ ...record, sourceKind: 'local' }, '内置')).toBe('OpenDesign');
+    expect(record.manifest?.author?.name).toBe('OpenDesign');
+  });
+
   it('extracts github avatar from a profile URL', () => {
     const out = derivePluginSourceLinks(
       makeRecord({

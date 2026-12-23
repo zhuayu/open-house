@@ -10,7 +10,7 @@
 
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { InstalledPluginRecord } from '@open-design/contracts';
+import type { InputField, InstalledPluginRecord } from '@open-design/contracts';
 
 import { PluginDetailsModal } from '../../src/components/PluginDetailsModal';
 import { PluginMetaSections } from '../../src/components/plugin-details/PluginMetaSections';
@@ -28,10 +28,7 @@ interface MakeArgs {
   query?: string;
   pipelineStages?: Array<{ id: string; atoms: string[] }>;
   capabilities?: string[];
-  inputs?: Array<{
-    name: string;
-    type?: 'string' | 'text' | 'select' | 'number' | 'boolean';
-  }>;
+  inputs?: InputField[];
 }
 
 function make(args: MakeArgs): InstalledPluginRecord {
@@ -95,6 +92,17 @@ function render(
 }
 
 describe('PluginDetailsModal dispatch', () => {
+  it('loads packaged media relative to the plugin when opening a detail modal', () => {
+    const image = render(make({ id: 'crayon', preview: { type: 'image', poster: './cover.webp' } }));
+    expect(image).toContain('src="/api/plugins/crayon/asset/cover.webp"');
+    const clip = render(make({
+      id: 'play-mode',
+      preview: { type: 'video', poster: './preview.png', video: './clips/play mode.mp4' },
+    }));
+    expect(clip).toContain('poster="/api/plugins/play-mode/asset/preview.png"');
+    expect(clip).toContain('src="/api/plugins/play-mode/asset/clips/play%20mode.mp4"');
+  });
+
   it('routes image-template plugins to the unified PreviewModal chrome with image stage', () => {
     const html = render(
       make({
@@ -362,6 +370,23 @@ describe('PluginDetailsModal common metadata coverage', () => {
     // Workflow / Capabilities / Source live after the disclosure opens.
     expect(html.indexOf('plugin-meta-advanced')).toBeLessThan(html.indexOf('Workflow'));
     expect(html.indexOf('plugin-meta-advanced')).toBeLessThan(html.indexOf('Capabilities'));
+  });
+
+  it('shows the same model label for options and defaults while preserving unmapped values', () => {
+    const model = 'doubao-seedance-2-0-260128';
+    const record = make({
+      id: 'video-template',
+      inputs: [{
+        name: 'model', type: 'select', options: [model, 'other-model'], default: model,
+        optionLabels: { [model]: 'seedance-2.0' },
+      }],
+    });
+    const html = renderToStaticMarkup(
+      <I18nProvider><PluginMetaSections record={record} /></I18nProvider>,
+    );
+    expect(html.match(/seedance-2\.0/g)).toHaveLength(2);
+    expect(html).toContain('other-model');
+    expect(html).not.toContain(model);
   });
 
   it('localizes plugin metadata chrome in Chinese', () => {

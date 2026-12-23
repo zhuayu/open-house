@@ -111,6 +111,18 @@ const SOURCE_KIND_LABELS: Record<InstalledPluginRecord['sourceKind'], string> = 
   local:       'Local',
 };
 
+// Keep author metadata intact. The bundled catalogue uses a localized source
+// badge for upstream-maintained entries and shows other contributors by name.
+export function pluginAuthorName(
+  record: Pick<InstalledPluginRecord, 'sourceKind' | 'manifest'>,
+  builtInLabel: string,
+): string | null {
+  const name = record.manifest?.author?.name?.trim() || null;
+  if (record.sourceKind !== 'bundled') return name;
+  if (!name || /^open[ -]?design(?: contributors)?$/i.test(name)) return builtInLabel;
+  return name.replace(/\s+\/\s+open[ -]?design$/i, () => ' / ' + builtInLabel);
+}
+
 /** Derive everything the UI needs about a plugin's source + author
  *  in one call. Pure — safe to call from render. */
 export function derivePluginSourceLinks(

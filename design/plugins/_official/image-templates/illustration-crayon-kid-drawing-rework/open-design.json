@@ -72,8 +72,9 @@
     "scenario": "image",
     "surface": "image",
     "preview": {
+      "galleryPosterOnly": true,
       "type": "image",
-      "poster": "https://raw.githubusercontent.com/nexu-io/open-design/main/assets/prompt-templates/image/illustration-crayon-kid-drawing-rework.jpg"
+      "poster": "./preview.jpg"
     },
     "useCase": {
       "query": {
@@ -100,13 +101,15 @@
           "16:9",
           "9:16",
           "4:5",
-          "3:2"
+          "3:2",
+          "4:3"
         ],
         "default": "4:3"
       }
     ],
     "context": {
       "assets": [
+        "./preview.jpg",
         "./template.json"
       ]
     },
@@ -115,14 +118,13 @@
         {
           "id": "generate",
           "atoms": [
-            "image-generate"
+            "media-image"
           ]
         }
       ]
     },
     "capabilities": [
-      "prompt:inject",
-      "media:image-generate"
+      "prompt:inject"
     ]
   }
 }
