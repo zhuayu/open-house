@@ -1346,7 +1346,7 @@ async function waitForImmediateLoginFailure(
   }
   if (capture.activation.activationUrl) return;
   const detail = (capture.stderr || capture.stdout).trim();
-  if (detail.includes('unknown flag: --completion-receipt')) throw new Error('Update the Vela CLI to sign in with this Open Design version.');
+  if (detail.includes('unknown flag: --completion-receipt')) throw new Error('Update the Vela CLI to sign in with this openhouse version.');
   throw new Error(
     detail ||
       `vela login exited before authentication completed (code ${result.code ?? 'null'}, signal ${result.signal ?? 'null'})`,
@@ -1410,7 +1410,7 @@ async function waitForLoginActivationSteadyState(
     throw new Error(`vela login failed to start: ${result.error.message}`);
   }
   const detail = (capture.stderr || capture.stdout).trim();
-  if (detail.includes('unknown flag: --completion-receipt')) throw new Error('Update the Vela CLI to sign in with this Open Design version.');
+  if (detail.includes('unknown flag: --completion-receipt')) throw new Error('Update the Vela CLI to sign in with this openhouse version.');
   throw new Error(
     detail ||
       `vela login exited before device authorization started (code ${result.code ?? 'null'}, signal ${result.signal ?? 'null'})`,

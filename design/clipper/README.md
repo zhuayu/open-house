@@ -1,7 +1,7 @@
-# OpenDesign Web Clipper (MV3 — Chrome · Edge · Firefox)
+# openhouse Web Clipper (MV3 — Chrome · Edge · Firefox)
 
-The **OpenDesign Web Clipper**: a browser extension that captures images,
-screenshots, and page content from any site straight into your OpenDesign
+The **openhouse Web Clipper**: a browser extension that captures images,
+screenshots, and page content from any site straight into your openhouse
 **Library** (the global asset registry).
 
 This is a **standalone subproject** — it is intentionally *not* part of the pnpm
@@ -10,8 +10,8 @@ extension. The daemon/web TypeScript boundaries are unaffected.
 
 ## Load it
 
-1. Start OpenDesign locally (`pnpm tools-dev`) so the daemon is listening on
-   `http://127.0.0.1:7456` (the default; change it under **Advanced** in the
+1. Start openhouse locally (`pnpm tools-dev`) so the daemon is listening on
+   `http://127.0.0.1:17456` (the default; change it under **Advanced** in the
    popup if you used a different `--daemon-port`).
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**,
    and select this `clipper/` directory.
@@ -20,7 +20,7 @@ extension. The daemon/web TypeScript boundaries are unaffected.
      pick `manifest.json` (or run `npx web-ext run --source-dir clipper`).
 
 That's it — **no pairing, no codes, no tokens**. The popup shows
-**● Connected** as soon as it detects OpenDesign running, and you can capture
+**● Connected** as soon as it detects openhouse running, and you can capture
 right away.
 
 > The manifest carries a cross-browser background block
@@ -44,7 +44,7 @@ nothing to misconfigure.
   snapshot — readable stylesheets inlined, images inlined as data URIs, scripts
   stripped), *Extract design system* (a programmatic design-system HTML capture saved
   as a `design-system` Library asset), *Download Figma (.json)* (a structured
-  Figma import JSON for the OD Figma plugin — see `../figma-plugin/`), *Pick
+  Figma import JSON for the openhouse Figma plugin — see `../figma-plugin/`), *Pick
   element → capture*, *Pick images*, or *Capture screenshot* (visible tab).
 - **Pick element** → a DevTools-style picker: hover to highlight any element,
   click to save it as a **single self-contained HTML snapshot of that element**.
@@ -68,7 +68,7 @@ nothing to misconfigure.
   page — its position is remembered across reloads. The launcher is automatically
   pulled out of frame while a capture is taken, so it never ends up inside the
   snapshot.
-- **Right-click an image** → *Save image to OpenDesign Library*.
+- **Right-click an image** → *Save image to openhouse Library*.
 
 ### Page → design system
 
@@ -88,7 +88,7 @@ Library and *Select from library* picker.
 
 ### Page → Figma JSON
 
-*Capture page → Library* also computes an **OD Figma capture** (a JSON node-tree
+*Capture page → Library* also computes an **openhouse Figma capture** (a JSON node-tree
 of frames / text / images with live geometry, fills, strokes, corner radii and
 shadows) from the live page and stores it alongside the HTML asset. From the
 Library you can later **Download Figma JSON** for that asset, or use *Download Figma
@@ -100,17 +100,17 @@ Library you can later **Download Figma JSON** for that asset, or use *Download F
 > `.od-figma.json` into Figma (or **Drafts**) shows **“Unsupported file format”** —
 > that is expected. Open it in **two steps** instead:
 >
-> 1. **Install the OD Figma Import plugin once** — in the Figma *desktop* app:
+> 1. **Install the openhouse Figma Import plugin once** — in the Figma *desktop* app:
 >    **Plugins → Development → Import plugin from manifest…** → pick
 >    `figma-plugin/manifest.json`. (Same model as web-to-figma / html.to.design,
 >    which are also plugins.)
-> 2. **Run the plugin and open the file** — **Plugins → Development → OD Figma
+> 2. **Run the plugin and open the file** — **Plugins → Development → openhouse Figma
 >    Import**, then drop in the downloaded `.od-figma.json`.
 >
 > Full instructions: [`../figma-plugin/README.md`](../figma-plugin/README.md).
 
 > A native binary `.fig` can't be produced outside Figma, so this is an import
-> JSON node-tree rebuilt as editable layers by the OD Figma plugin.
+> JSON node-tree rebuilt as editable layers by the openhouse Figma plugin.
 > Fidelity is best-effort: cross-origin stylesheets that block reads, web-component
 > shadow DOM, and tainted canvases may degrade. Image fills in any web format
 > (SVG, WebP, GIF, …) are supported — the plugin re-encodes the ones Figma's image

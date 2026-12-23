@@ -205,7 +205,7 @@ host app's comment mode can target it.
 design-templates/kami-landing/
 ├── SKILL.md                 # this contract
 ├── README.md                # human quick-start
-└── example.html             # canonical OpenDesign rendering
+└── example.html             # canonical openhouse rendering
 ```
 
 ## Boundaries

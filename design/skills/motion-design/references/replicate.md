@@ -1,7 +1,7 @@
 # Replicating a reference film
 
-Shared rules for rebuilding a reference video as an editable Open Design
-Motion film. Open Design uses them when a user asks to replicate a video;
+Shared rules for rebuilding a reference video as an editable openhouse
+Motion film. openhouse uses them when a user asks to replicate a video;
 ODEval's template pipeline uses the same rules and adds its packaging on top.
 
 ## The one rule that matters

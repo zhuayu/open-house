@@ -161,6 +161,7 @@ body::before { z-index: 0; }
   color: var(--ink);
   background: rgba(239, 231, 210, 0.85);
 }
+.slide-chrome .left b, .slide-chrome .right > span:last-child { text-transform: none; }
 .slide-chrome .coral { color: var(--coral); }
 .slide-foot {
   position: absolute;
@@ -845,7 +846,7 @@ const RUNTIME_SCRIPT = `
   function applySlide(n) {
     idx = Math.max(0, Math.min(total - 1, n));
     deck.style.transform = 'translateX(' + (-idx * 100) + 'vw)';
-    /* load-bearing: .slide.active is read by OpenDesign's host bridge
+    /* load-bearing: .slide.active is read by openhouse's host bridge
        (src/runtime/srcdoc.ts findActiveByClass) to drive the slide
        counter. No CSS targets it — do not remove. */
     slides.forEach(function (s, i) { s.classList.toggle('active', i === idx); });
@@ -946,7 +947,7 @@ const RUNTIME_SCRIPT = `
     }
   }, { passive: true });
 
-  /* Host-driven navigation: OpenDesign's host bridge classifies this deck
+  /* Host-driven navigation: openhouse's host bridge classifies this deck
      as class-driven (because go() toggles .slide.active) but the visible
      slide is moved by deck.style.transform, which the bridge can't drive.
      Two cooperating handlers keep the deck in sync with the host:

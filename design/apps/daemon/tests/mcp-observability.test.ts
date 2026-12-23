@@ -372,10 +372,12 @@ describe('local MCP plugin observability contract', () => {
   });
 
   it('keeps MCP transport failures and delivery completeness as separate facts', () => {
-    expect(mcpFailureFacts('start_run', {
+    const unreachable = (name: string) => mcpFailureFacts('start_run', {
       isError: true,
-      content: [{ type: 'text', text: 'cannot reach the OpenDesign daemon' }],
-    })).toEqual({
+      content: [{ type: 'text', text: `cannot reach the ${name} daemon` }],
+    });
+    expect(unreachable('OpenDesign')).toEqual(unreachable('openhouse'));
+    expect(unreachable('openhouse')).toEqual({
       error_code: 'DAEMON_UNREACHABLE',
       failure_stage: 'run_accept',
       failure_source: 'open_design_daemon',

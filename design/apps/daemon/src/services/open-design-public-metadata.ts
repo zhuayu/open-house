@@ -1,3 +1,5 @@
+import { OPEN_DESIGN_GITHUB_REPO } from '@open-design/contracts';
+
 export interface OpenDesignGithubRepoStats {
   stargazersCount: number;
   fetchedAt: number;
@@ -66,8 +68,8 @@ export interface OpenDesignPublicMetadataServiceOptions {
   now?: () => number;
 }
 
-const OPEN_DESIGN_GITHUB_REPO_API = 'https://api.github.com/repos/nexu-io/open-design';
-const OPEN_DESIGN_GITHUB_RELEASE_LATEST_API = 'https://api.github.com/repos/nexu-io/open-design/releases/latest';
+const OPEN_DESIGN_GITHUB_REPO_API = `https://api.github.com/repos/${OPEN_DESIGN_GITHUB_REPO}`;
+const OPEN_DESIGN_GITHUB_RELEASE_LATEST_API = `${OPEN_DESIGN_GITHUB_REPO_API}/releases/latest`;
 const OPEN_DESIGN_GITHUB_CACHE_TTL_MS = 60 * 60 * 1000;
 const OPEN_DESIGN_GITHUB_TIMEOUT_MS = 4_000;
 const OPEN_DESIGN_DISCORD_INVITE_CODE = 'mHAjSMV6gz';
@@ -122,7 +124,7 @@ export function createOpenDesignPublicMetadataService({
         const response = await fetchImpl(OPEN_DESIGN_GITHUB_REPO_API, {
           headers: {
             accept: 'application/vnd.github+json',
-            'user-agent': 'open-design-daemon',
+            'user-agent': 'openhouse-daemon',
           },
           signal: ctrl.signal,
         });
@@ -166,7 +168,7 @@ export function createOpenDesignPublicMetadataService({
         const response = await fetchImpl(OPEN_DESIGN_GITHUB_RELEASE_LATEST_API, {
           headers: {
             accept: 'application/vnd.github+json',
-            'user-agent': 'open-design-daemon',
+            'user-agent': 'openhouse-daemon',
           },
           signal: ctrl.signal,
         });
@@ -211,7 +213,7 @@ export function createOpenDesignPublicMetadataService({
         const response = await fetchImpl(OPEN_DESIGN_DISCORD_INVITE_API, {
           headers: {
             accept: 'application/json',
-            'user-agent': 'open-design-daemon',
+            'user-agent': 'openhouse-daemon',
           },
           signal: ctrl.signal,
         });

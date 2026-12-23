@@ -65,6 +65,7 @@ import type { AgentCliEnvPrefs } from './app-config.js';
 import type { RuntimeAgentDef } from './runtimes/types.js';
 import { preparePromptFileForAgent, type PreparedPromptFile } from './runtimes/prompt-file.js';
 import { configuredAllowedInternalHosts } from './origin-validation.js';
+import { OPEN_DESIGN_GITHUB_REPO_URL } from '@open-design/contracts';
 import {
   isAllowlistedInternalHost,
   isBlockedExternalApiHostname,
@@ -813,7 +814,7 @@ function codexExecutableGuidance(
   ) {
     return '';
   }
-  return ` Configured Codex path failed: ${configuredOverridePath}. OpenDesign also detected a PATH Codex CLI at ${pathResolvedPath}. Update CODEX_BIN or clear the custom path to use the detected binary.`;
+  return ` Configured Codex path failed: ${configuredOverridePath}. openhouse also detected a PATH Codex CLI at ${pathResolvedPath}. Update CODEX_BIN or clear the custom path to use the detected binary.`;
 }
 
 function codexExecutableFallbackSuccessDetail(
@@ -1352,8 +1353,8 @@ function openAIChatCompletionsProviderCall(
       'content-type': 'application/json',
       authorization: `Bearer ${apiKey}`,
       ...(new URL(baseUrl).hostname === 'openrouter.ai' ? {
-        'HTTP-Referer': 'https://opendesign.dev',
-        'X-Title': 'OpenDesign',
+        'HTTP-Referer': OPEN_DESIGN_GITHUB_REPO_URL,
+        'X-Title': 'openhouse',
       } : {}),
     },
     body: {
@@ -2281,7 +2282,7 @@ function runQuietCommand(command: string, args: string[], cwd: string): Promise<
 async function prepareOpenCodeConnectionTestCwd(tempDir: string): Promise<void> {
   await fsp.writeFile(
     path.join(tempDir, 'README.md'),
-    'OpenDesign OpenCode connection test.\n',
+    'openhouse OpenCode connection test.\n',
     'utf8',
   );
   try {

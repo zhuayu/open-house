@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "OpenDesign Web Clipper"
+    "message": "openhouse Web Clipper"
   },
   "extensionDescription": {
-    "message": "Clip pages, design systems, screenshots, images, and Figma import JSON into your OpenDesign Library."
+    "message": "Clip pages, design systems, screenshots, images, and Figma import JSON into your openhouse Library."
   }
 }

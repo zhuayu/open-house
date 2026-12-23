@@ -1,21 +1,21 @@
 {
   "$schema": "./schema.ts",
-  "_doc": "Worked example — OpenDesign pitch deck. 11 slides covering cover, two sections, four content slides, one stats, one quote, one CTA, one end. Reuses brand identity and assets from the sister open-design-landing skill. Run `npx tsx scripts/compose.ts inputs.example.json example.html` to build.",
+  "_doc": "Worked example — openhouse pitch deck. 11 slides covering cover, two sections, four content slides, one stats, one quote, one CTA, one end. Reuses brand identity and assets from the sister open-design-landing skill. Run `npx tsx scripts/compose.ts inputs.example.json example.html` to build.",
 
   "brand": {
-    "name": "OpenDesign",
+    "name": "openhouse",
     "mark": "Ø",
     "meta": { "title": "Studio Nº 01", "subtitle": "Berlin / Open / Earth" },
     "filed_under": "Design · Intelligence",
     "tagline": "Designing intelligence with skills, taste, and your own agent.",
-    "description": "OpenDesign pitch deck — Vol. 01.",
+    "description": "openhouse pitch deck — Vol. 01.",
     "locale": "en",
     "edition": "Vol. 01 / Issue Nº 26",
     "version": "v0.3.0",
     "license": "Apache-2.0",
-    "primary_url": "https://github.com/nexu-io/open-design",
+    "primary_url": "https://github.com/zhuayu/open-house",
     "primary_url_label": "Star · 0K",
-    "contact_email": "https://github.com/nexu-io/open-design/issues",
+    "contact_email": "https://github.com/zhuayu/open-house/issues",
     "location": "Berlin / Open / Earth",
     "coordinates": "52.5200° N · 13.4050° E",
     "year": "2026",
@@ -26,7 +26,7 @@
     "status": "Live · v0.3.0"
   },
 
-  "deck_title": "OpenDesign · Vol. 01 / Issue Nº 26",
+  "deck_title": "openhouse · Vol. 01 / Issue Nº 26",
 
   "slides": [
     {
@@ -70,7 +70,7 @@
         { "text": "collaborator", "em": true },
         { "text": ".", "dot": true }
       ],
-      "body": "We don't ship one — we wire whichever you trust into a skill-driven design workflow that runs locally with <code>pnpm tools-dev</code>, deploys to Vercel, and stays BYOK at every layer.",
+      "body": "openhouse runs locally with DeepSeek Harness and can use your existing CLI agents.",
       "bullets": [
         "Files, not opaque prompts — every skill is a folder of Markdown.",
         "Deterministic visual directions, not random generation.",
@@ -114,7 +114,7 @@
         { "value": "12", "label": "Agents",  "sub": "auto-detected on your $PATH" },
         { "value": "3",  "label": "Commands","sub": "from clone to first artifact" }
       ],
-      "caption": "OpenDesign v0.3.0 · Apache-2.0 · MMXXVI"
+      "caption": "openhouse v0.3.0 · Apache-2.0 · MMXXVI"
     },
 
     {
@@ -165,7 +165,7 @@
     {
       "kind": "quote",
       "quote": [
-        { "text": "OpenDesign helped us turn vague " },
+        { "text": "openhouse helped us turn vague " },
         { "text": "AI ideas", "em": true },
         { "text": " into a visual system that felt " },
         { "text": "sharp, believable,", "em": true },
@@ -186,16 +186,16 @@
         { "text": " unforgettable" },
         { "text": ".", "dot": true }
       ],
-      "body": "Star us on GitHub, drop into the issues, or run pnpm tools-dev tonight. Three commands and the loop is yours.",
-      "primary":   { "label": "Star on GitHub",  "href": "https://github.com/nexu-io/open-design" },
-      "secondary": { "label": "Open an issue",   "href": "https://github.com/nexu-io/open-design/issues" }
+      "body": "Star us on GitHub, drop into the issues, or run npm start tonight. See the README for setup instructions.",
+      "primary":   { "label": "Star on GitHub",  "href": "https://github.com/zhuayu/open-house" },
+      "secondary": { "label": "Open an issue",   "href": "https://github.com/zhuayu/open-house/issues" }
     },
 
     {
       "kind": "end",
       "mega": [
-        { "text": "Open " },
-        { "text": "Design", "em": true },
+        { "text": "open" },
+        { "text": "house", "em": true },
         { "text": "." }
       ],
       "footer": "Apache-2.0 · MMXXVI · Berlin · 52.5200° N · 13.4050° E"

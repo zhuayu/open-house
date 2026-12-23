@@ -207,7 +207,7 @@ describe('connector memory extraction', () => {
     expect(executeCalls.length).toBeGreaterThan(1);
     expect(executeCalls[0]).toEqual(expect.objectContaining({
       input: expect.objectContaining({
-        query: '设计思路 设计偏好 UI UX 视觉风格 品牌 logo 设计系统 OpenDesign',
+        query: '设计思路 设计偏好 UI UX 视觉风格 品牌 logo 设计系统 openhouse',
       }),
     }));
     expect(executeCalls[1]).toEqual(expect.objectContaining({

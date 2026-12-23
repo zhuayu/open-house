@@ -1,8 +1,8 @@
-# OD Figma capture IR
+# openhouse Figma capture IR
 
-The intermediate representation produced by the **OD Clipper** (`clipper/capture.js`)
-and exported by the **OD Library** (`/api/library/assets/:id/figma`), consumed by the
-**OD Figma Import** plugin (`code.js`). This file is the canonical contract; the clipper
+The intermediate representation produced by the **openhouse Clipper** (`clipper/capture.js`)
+and exported by the **openhouse Library** (`/api/library/assets/:id/figma`), consumed by the
+**openhouse Figma Import** plugin (`code.js`). This file is the canonical contract; the clipper
 producer and the plugin consumer must stay in sync with it.
 
 A native binary `.fig` cannot be produced outside Figma, so the capture is a structured

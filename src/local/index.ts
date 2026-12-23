@@ -1,4 +1,4 @@
-/** One-process, one-turn OpenDesign JSONL profile for offline template editing. */
+/** One-process, one-turn openhouse JSONL profile for offline template editing. */
 import { randomUUID } from 'node:crypto'
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

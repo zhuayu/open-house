@@ -138,7 +138,7 @@
         "code-agent",
         "design-to-code"
       ],
-      "description": "Hand an Open Design project off to OpenCode as an offline-complete bundle: a verbatim project mirror, the design system materialized with real font binaries, and a machine-enforced adherence config."
+      "description": "Hand an openhouse project off to OpenCode as an offline-complete bundle: a verbatim project mirror, the design system materialized with real font binaries, and a machine-enforced adherence config."
     }
   ]
 }

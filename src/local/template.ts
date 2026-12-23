@@ -73,7 +73,7 @@ export function revise(message: string, previous?: Draft): Draft {
 const escapeText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
 
-/** Reuse OpenDesign examples with all external dependencies omitted. */
+/** Reuse openhouse examples with all external dependencies omitted. */
 export async function render(draft: Draft): Promise<string> {
   const {template, color} = draft
   if (!Object.hasOwn(templates, template) || !/^#[0-9a-f]{6}$/i.test(color)) throw Error('模板或配色无效。')
@@ -97,7 +97,7 @@ export async function render(draft: Draft): Promise<string> {
       break
     case 'image-poster':
       page = skeleton.replace('gpt-image-2', 'Edition 01')
-        .replace('OpenDesign · Image', 'Studio · Collection')
+        .replace(/(?:OpenDesign|openhouse) · Image/, 'Studio · Collection')
         .replace('.title {', '.title {line-height:1.16!important;padding-bottom:20px;')
         .replace(/<h1 class="title">.*<\/h1>/, () => `<h1 class="title">${title}</h1>`)
         .replace('Saved as PNG into the project folder.', () => subtitle)

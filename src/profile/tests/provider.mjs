@@ -9,7 +9,7 @@ globalThis.fetch = async (url, options) => {
   if (process.env.SCENARIO === 'resume') assert.match(text, /First question/)
   const writing = calls++ === 0 && ['write', 'escape', 'large'].includes(process.env.SCENARIO)
   const path = process.env.SCENARIO === 'escape' ? '../outside.html' : 'site/index.html'
-  const content = process.env.SCENARIO === 'large' ? 'a'.repeat(1100000) : '<h1>Open House</h1>'
+  const content = process.env.SCENARIO === 'large' ? 'a'.repeat(1100000) : '<h1>openhouse</h1>'
   const block = writing
     ? { type: 'tool_use', id: 'write_1', name: 'write', input: { file_path: path, content } }
     : { type: 'text', text: 'Fixture response' }

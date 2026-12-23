@@ -1,4 +1,4 @@
-// Run after building Open House. Uses the supplied local server plus two
+// Run after building openhouse. Uses the supplied local server plus two
 // isolated stores to avoid writing to the real memory index or running an agent.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -252,7 +252,7 @@ function verify(project) {
 
 const status = await json('/api/daemon/status')
 assert.ok(status.ok && !status.shuttingDown && status.bindHost === '127.0.0.1')
-assert.ok((await realpath(status.dataDir)).startsWith(local + sep), 'Expected isolated Open House data')
+assert.ok((await realpath(status.dataDir)).startsWith(local + sep), 'Expected isolated openhouse data')
 const temp = await mkdtemp(join(local, 'flows-'))
 try {
   await checkMemory(join(temp, 'private'))

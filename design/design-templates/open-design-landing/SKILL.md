@@ -3,7 +3,7 @@ name: open-design-landing
 description: >
   Produce a world-class single-page editorial landing site in the
   Atelier Zero visual language (Monocle / Apartamento / Études editorial
-  collage) — the same aesthetic OpenDesign uses for its own marketing
+  collage) — the same aesthetic openhouse uses for its own marketing
   surface. The agent fills a typed `inputs.json` from a brand brief,
   optionally generates 16 collage assets via gpt-image-2, then runs a
   pure-function composer that emits a self-contained HTML file.
@@ -16,6 +16,7 @@ triggers:
   - magazine layout
   - hero collage
   - atelier zero
+  - openhouse landing
   - open design landing
 od:
   category: brand-page
@@ -114,8 +115,8 @@ Tight + Playfair Display, italic serif emphasis spans, dotted hairline
 rules, coral terminating dots, scroll-reveal motion, and 16 surreal
 collage plates.
 
-This is the canonical OpenDesign marketing-page recipe — the example
-output is the very page you see at [open-design](https://github.com/nexu-io/open-design).
+This example uses [openhouse](https://github.com/zhuayu/open-house) as
+the sample brand. Replace the example copy and figures before publishing.
 
 The skill is fully **parameterized**. The agent fills one typed
 `inputs.json` from the user's brief; the composer turns that JSON +
@@ -177,7 +178,7 @@ The eight question groups, in order:
 | 8     | `cta` + `footer.{columns[4],mega}`                      | All         | Mega kicker is a `MixedText` like the headlines |
 
 Open [`inputs.example.json`](./inputs.example.json) for a complete
-worked example (OpenDesign itself).
+worked example (openhouse itself).
 
 ### 2. Decide the image strategy
 
@@ -264,14 +265,14 @@ design-templates/open-design-landing/
 ├── README.md                # quick-start
 ├── schema.ts                # typed inputs (single source of truth)
 ├── styles.css               # Atelier Zero stylesheet (single source of truth)
-├── inputs.example.json      # OpenDesign as the worked example
+├── inputs.example.json      # openhouse as the worked example
 ├── example.html             # canonical rendering (regenerated from inputs.example.json)
 ├── scripts/
 │   ├── compose.ts           # inputs.json + styles.css → index.html
 │   ├── imagegen.ts          # gpt-image-2 wrapper (fal.ai)
 │   └── placeholder.ts       # SVG paper-textured frames
 └── assets/
-    ├── *.png                # 16 collage plates (OpenDesign instance)
+    ├── *.png                # 16 collage plates (openhouse instance)
     ├── image-manifest.json  # slot → file/dimensions/prompt mapping
     └── imagegen-prompts.md  # human-readable prompt pack
 ```

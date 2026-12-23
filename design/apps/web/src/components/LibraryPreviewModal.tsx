@@ -402,7 +402,7 @@ export function LibraryPreviewModal({
                 className={styles.linkAction}
                 href={libraryAssetFigmaUrl(asset.id)}
                 download
-                title="Download Figma import JSON — rebuild it with the OD Figma Import plugin"
+                title="Download Figma import JSON — rebuild it with the openhouse Figma Import plugin"
               >
                 Download Figma JSON
               </a>

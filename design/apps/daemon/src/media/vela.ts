@@ -954,7 +954,7 @@ function parseVelaMediaCatalogueResponse(stdout: string): VelaMediaCatalogueSnap
       image.push({
         id: known?.id ?? `vela/${wire}`,
         label: known?.label ?? `${displayName ?? wire} (Cloud)`,
-        hint: known?.hint ?? description ?? 'OpenDesign Cloud · managed image generation and editing',
+        hint: known?.hint ?? description ?? 'Vela Cloud · managed image generation and editing',
         provider: 'vela',
         caps,
         ...(known?.default ? { default: true } : {}),
@@ -992,7 +992,7 @@ function parseVelaMediaCatalogueResponse(stdout: string): VelaMediaCatalogueSnap
       video.push({
         id: known?.id ?? `vela/${wire}`,
         label: known?.label ?? `${displayName ?? wire} (Cloud)`,
-        hint: known?.hint ?? description ?? 'OpenDesign Cloud · managed text/image-to-video',
+        hint: known?.hint ?? description ?? 'Vela Cloud · managed text/image-to-video',
         provider: 'vela',
         caps,
         ...(known?.default ? { default: true } : {}),

@@ -22,7 +22,7 @@ export function communityPresentation(locale: Locale, t: (key: keyof Dict) => st
     return {
       ...community,
       label: `加入 ${group}`,
-      aria: `加入 OpenDesign ${group}`,
+      aria: `加入 ${group}`,
       tip: locale === 'zh-CN' ? '遇到问题或有建议？加入 飞书群 和我们聊聊。' : '遇到問題或有建議？加入 飛書群 和我們聊聊。',
     };
   }

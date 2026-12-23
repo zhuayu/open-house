@@ -1,4 +1,4 @@
-# Open House 产品层开发
+# openhouse 产品层开发
 
 先读[根目录约定](../AGENTS.md)、[产品目录](README.md)和适用的模块说明。遵循根目录工作区定义，从根目录执行 `pnpm install --frozen-lockfile` 和 `npm run build`。升级前停止当前应用并备份用户数据。日常使用 `npm start` 或 `npm run web`。开发与验收命令见[开发指南](../docs/development.md)。
 

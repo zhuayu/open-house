@@ -1,4 +1,4 @@
-// Run explicitly with the local Open House daemon or web origin as argv[2].
+// Run explicitly with the local openhouse daemon or web origin as argv[2].
 // Message persistence uses the editor API. No agent, model or renderer is invoked.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'

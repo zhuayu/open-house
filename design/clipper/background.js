@@ -1,4 +1,4 @@
-// OpenDesign web clipper service worker.
+// openhouse web clipper service worker.
 //
 // Zero-config: there is no pairing and no token. The daemon is loopback-bound,
 // and a web page cannot forge this extension's chrome-extension:// origin, so
@@ -15,7 +15,7 @@ try {
   // The extension still works with English fallback if the helper cannot load.
 }
 
-const DEFAULT_DAEMON_URL = 'http://127.0.0.1:7456';
+const DEFAULT_DAEMON_URL = 'http://127.0.0.1:17456';
 const I18N = globalThis.OD_CLIPPER_I18N;
 const currentLocale = () => (I18N?.currentLocale ? I18N.currentLocale() : 'en');
 const t = (key, vars) => (I18N?.t ? I18N.t(key, vars, currentLocale()) : key);
@@ -25,7 +25,7 @@ async function getDaemonUrl() {
   return daemonUrl || DEFAULT_DAEMON_URL;
 }
 
-// Is OpenDesign running and reachable? We probe the narrow clipper route the
+// Is openhouse running and reachable? We probe the narrow clipper route the
 // daemon auto-trusts for extension origins and treat any 2xx as connected.
 async function probe() {
   const daemonUrl = await getDaemonUrl();

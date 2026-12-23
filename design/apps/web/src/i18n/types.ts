@@ -331,7 +331,6 @@ export interface Dict {
   // App / brand
   'app.brand': string;
   'app.brandPill': string;
-  'app.brandSubtitle': string;
   'app.welcomeLoading': string;
 
   // Settings dialog
@@ -1232,8 +1231,6 @@ export interface Dict {
   'entry.communityAria': string;
   'entry.discordAriaWithOnline': string;
   'entry.discordOnlineLabel': string;
-  'entry.xAria': string;
-  'entry.mailAria': string;
   /** Label beside the mail glyph in the rail's account dock social row. */
   'entry.accountSettings': string;
   'chat.collapsePane': string;
@@ -1263,12 +1260,6 @@ export interface Dict {
   'collabPresence.viewingFileOther': string;
   'collabPresence.viewingProjectSelf': string;
   'collabPresence.viewingProjectOther': string;
-  'entry.followXLabel': string;
-  'entry.followThreadsLabel': string;
-  'entry.youtubeLabel': string;
-  'entry.followInstagramLabel': string;
-  'entry.followLinkedinLabel': string;
-  'entry.followXiaohongshuLabel': string;
   'entry.resizeAria': string;
   'entry.loadingWorkspace': string;
   'entry.useEverywhereTitle': string;
@@ -4030,7 +4021,6 @@ export interface Dict {
   'designFiles.usefulInfoTip5': string;
   'designFiles.usefulInfoTip6': string;
   'designFiles.usefulInfoTip7': string;
-  'designFiles.usefulInfoTip8': string;
   'designFiles.usefulInfoTip9': string;
   'designFiles.usefulInfoTip10': string;
   'designFiles.usefulInfoTip11': string;
@@ -4038,11 +4028,6 @@ export interface Dict {
   'designFiles.usefulInfoTip13': string;
   'designFiles.usefulInfoTip14': string;
   'designFiles.usefulInfoTip15': string;
-  'designFiles.usefulInfoTip16': string;
-  'designFiles.usefulInfoTip17': string;
-  'designFiles.usefulInfoTip18': string;
-  'designFiles.usefulInfoTip19': string;
-  'designFiles.usefulInfoTip20': string;
   'quickSwitcher.placeholder': string;
   'quickSwitcher.empty': string;
   'quickSwitcher.noMatches': string;

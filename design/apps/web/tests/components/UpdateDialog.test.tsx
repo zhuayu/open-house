@@ -145,7 +145,7 @@ describe('UpdateDialog', () => {
 
     await screen.findByRole('dialog', { name: 'Check for updates' });
     expect(
-      screen.getByText('OpenDesign 1.2.4 requires a full reinstall. OpenDesign will close and open the installer.'),
+      screen.getByText('openhouse 1.2.4 requires a full reinstall. openhouse will close and open the installer.'),
     ).toBeTruthy();
     expect(screen.getByTestId('update-dialog-reinstall-learn-more')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Explore new features' })).toBeNull();
@@ -331,7 +331,7 @@ describe('UpdateDialog', () => {
     expect(screen.queryByRole('button', { name: 'Explore new features' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Download manually' }));
-    await waitFor(() => expect(openExternal).toHaveBeenCalledWith('https://github.com/nexu-io/open-design/releases'));
+    await waitFor(() => expect(openExternal).toHaveBeenCalledWith('https://github.com/zhuayu/open-house/releases'));
   });
 
   it('defaults to Later when tasks are active and requires an explicit Restart anyway override', async () => {
@@ -376,7 +376,7 @@ describe('UpdateDialog', () => {
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Install and restart' }));
 
-    expect(await screen.findByText('OpenDesign is still working')).toBeTruthy();
+    expect(await screen.findByText('openhouse is still working')).toBeTruthy();
     expect(screen.getByText('2 active tasks are still running. Restarting now will interrupt them.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Later' })).toHaveFocus();
 

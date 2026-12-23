@@ -770,13 +770,8 @@ function shouldRehomeAuthorizedProjectAfterSignIn({
 }
 
 
-/** Corner home glyph (per product: the brand tile gave way to a plain home
- *  icon). Renders the SAME glyph as the rail's 首页 item (`Icon name="home"`)
- *  rather than a hand-inlined path: the two sit on one vertical axis, so a
- *  different house drawing read as a bug. `currentColor` so it follows the
- *  button's muted/hover ink. */
 function ChromeHomeGlyph() {
-  return <Icon name="home" size={16} className="workspace-chrome-logo" />;
+  return <img src="/brand-icon.svg" alt="" className="workspace-chrome-logo" draggable={false} />;
 }
 
 /**

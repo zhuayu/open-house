@@ -7,7 +7,7 @@ const runtimeSource = readFileSync(new URL("../../src/main/runtime.ts", import.m
 /**
  * runtime.ts constructs three BrowserWindows — the brand splash
  * (`createSplashWindow`), the desktop pet, and the main app window — and the
- * splash, declared FIRST, shares the `title: "OpenDesign"` / `width: 1280`
+ * splash, declared FIRST, shares the `title: "openhouse"` / `width: 1280`
  * markers with the main window while intentionally omitting
  * `backgroundThrottling: false`. A loose `new BrowserWindow({` anchor therefore
  * locks onto the splash block. Anchor instead on the `const window =`
@@ -73,6 +73,7 @@ describe("desktop BrowserWindow chrome options", () => {
   });
 
   test("keeps channel-specific window titles from being overwritten by the renderer page title", () => {
+    expect(runtimeSource).toContain('const windowTitle = options.windowTitle ?? "openhouse";');
     expect(runtimeSource).toContain('window.on("page-title-updated", (event) => {');
     expect(runtimeSource).toContain("event.preventDefault();");
     expect(runtimeSource).toContain("window.setTitle(windowTitle);");

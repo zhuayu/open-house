@@ -1,3 +1,4 @@
+import { OPEN_DESIGN_GITHUB_REPO_URL } from '@open-design/contracts';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
@@ -30,7 +31,7 @@ import styles from './WhatsNewPopup.module.css';
 // (see ./UpdaterPopup.tsx) — this surface must never claim to install anything.
 
 // Fallback for the CTA when the highlight document omits an explicit link.
-const RELEASES_INDEX_URL = 'https://github.com/nexu-io/open-design/releases';
+const RELEASES_INDEX_URL = `${OPEN_DESIGN_GITHUB_REPO_URL}/releases`;
 
 /**
  * The version this dialog is allowed to state, or null when nothing real can

@@ -23,7 +23,7 @@ od:
 
 # Building Animations
 
-## Open Design execution context
+## openhouse execution context
 
 Use this as a functional helper on the user's current interface or accepted
 brief. Keep the host's task route, current stage, tool availability, and output

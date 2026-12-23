@@ -19,10 +19,12 @@ describe('GithubStarBadge', () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline')) as typeof fetch;
     const { GithubStarBadge } = await import('../../src/components/GithubStarBadge');
 
+    localStorage.setItem('open-design:gh-stars', JSON.stringify({ count: 40000, ts: Date.now() }));
     render(<GithubStarBadge />);
 
     expect(screen.getByText('Star')).toBeTruthy();
-    expect(screen.getByText('40K+')).toBeTruthy();
+    expect(screen.getByRole('link')).toHaveAttribute('href', 'https://github.com/zhuayu/open-house');
+    expect(document.querySelector('.entry-star-badge__count')).toBeNull();
     await waitFor(() =>
       expect(globalThis.fetch).toHaveBeenCalledWith(
         '/api/github/open-design',
@@ -42,7 +44,8 @@ describe('GithubStarBadge', () => {
 
     render(<GithubStarBadge />);
 
-    expect(screen.getByText('40K+')).toBeTruthy();
+    expect(screen.getByRole('link')).toHaveAttribute('href', 'https://github.com/zhuayu/open-house');
+    expect(document.querySelector('.entry-star-badge__count')).toBeNull();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
@@ -58,7 +61,8 @@ describe('GithubStarBadge', () => {
 
     render(<GithubStarBadge />);
 
-    expect(screen.getByText('40K+')).toBeTruthy();
+    expect(screen.getByRole('link')).toHaveAttribute('href', 'https://github.com/zhuayu/open-house');
+    expect(document.querySelector('.entry-star-badge__count')).toBeNull();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
@@ -100,7 +104,7 @@ describe('GithubStarBadge', () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
-        repo: 'nexu-io/open-design',
+        repo: 'zhuayu/open-house',
         stargazers_count: 42137,
         fetchedAt: Date.parse('2026-05-22T00:00:00.000Z'),
         stale: false,

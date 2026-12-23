@@ -28,8 +28,7 @@ od:
 
 # X Research Skill
 
-This skill adapts Dexter's original X/Twitter research workflow for Open
-Design. It is a workflow contract only; it does not add Dexter's `x_search`
+This skill adapts Dexter's original X/Twitter research workflow for openhouse. It is a workflow contract only; it does not add Dexter's `x_search`
 tool, X API credentials, provider settings, slash commands, daemon routes, or
 runtime modules.
 

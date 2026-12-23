@@ -49,7 +49,7 @@ describe("tools-dev diagnostics", () => {
     assert.equal(isSupportedNodeRuntime("v22.22.3"), false);
 
     const message = formatUnsupportedNodeRuntimeMessage({ nodeModuleVersion: "127", nodeVersion: "v22.22.3" });
-    assert.match(message, /tools-dev must run with Node ~24/);
+    assert.match(message, /tools-dev must run with Node ~24 before starting openhouse/);
     assert.match(message, /Current runtime: Node v22\.22\.3 \(NODE_MODULE_VERSION 127\)/);
     assert.match(message, /corepack pnpm install --frozen-lockfile/);
   });

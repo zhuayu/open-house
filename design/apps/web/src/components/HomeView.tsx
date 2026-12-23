@@ -263,9 +263,9 @@ interface PendingPluginUseHandoff {
 }
 
 const AUTHORING_DEFAULT_SCENARIO_INPUTS = {
-  artifactKind: 'OpenDesign plugin',
-  audience: 'OpenDesign plugin authors',
-  topic: 'packaging a reusable workflow as an OpenDesign plugin',
+  artifactKind: 'openhouse plugin',
+  audience: 'openhouse plugin authors',
+  topic: 'packaging a reusable workflow as an openhouse plugin',
 };
 
 

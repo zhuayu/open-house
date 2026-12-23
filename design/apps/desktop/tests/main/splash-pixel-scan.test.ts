@@ -31,6 +31,9 @@ function webShader(name: 'SHADER' | 'VERT'): string {
 
 describe('splash pixel-scan wordmark', () => {
   test('inlines every asset it needs (no origin exists yet at splash time)', () => {
+    const logo = readFileSync(new URL('../../../web/public/logo-scan.svg', import.meta.url));
+    expect(SPLASH_LOGO_DATA_URL).toBe(`data:image/svg+xml;base64,${logo.toString('base64')}`);
+    expect(SPLASH_PIXEL_SCAN_MARKUP).toContain('aria-label="openhouse"');
     expect(SPLASH_LOGO_DATA_URL.startsWith('data:image/svg+xml;base64,')).toBe(true);
     // Nothing may reach for a URL: no fetch, no <img src="/…">, no import.
     expect(script).not.toMatch(/fetch\(|import\(|src\s*=\s*["']\//);

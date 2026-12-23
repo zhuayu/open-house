@@ -27,7 +27,7 @@ export async function serveProfile(
       try {
         command = parseHostCommand(JSON.parse(line))
       } catch {
-        writeFrame({ v: 1, type: 'protocol_error', code: 'DSH_PROFILE_INVALID_COMMAND', message: 'Invalid OpenDesign request.' })
+        writeFrame({ v: 1, type: 'protocol_error', code: 'DSH_PROFILE_INVALID_COMMAND', message: 'Invalid openhouse request.' })
         break
       }
       if (command.type === 'cancel') {

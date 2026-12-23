@@ -573,7 +573,7 @@ export function describeEntryIndexConflict(conflict: EntryIndexConflict, action:
     `   - ${r.file}${r.line === undefined ? '' : ` line ${r.line}`}, ${r.attribute}: change "${r.reference}" to "${r.replacement}"`
   ));
   const agentPrompt = [
-    `Open Design cannot ${action} "${conflict.entryPath}" yet. ${noun} publishes the selected page as index.html at the top of the site, but the project also has its own root index.html that this page loads, so both would need the same address.`,
+    `openhouse cannot ${action} "${conflict.entryPath}" yet. ${noun} publishes the selected page as index.html at the top of the site, but the project also has its own root index.html that this page loads, so both would need the same address.`,
     '',
     'Please make these changes in the project:',
     `1. Rename the project's root file "index.html" to "${conflict.suggestedName}". Do not rename or move any other file.`,

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { buildSocialSharePayload } from '@open-design/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const execFileP = promisify(execFile);
@@ -54,6 +55,10 @@ async function startProjectStubServer(deleteResponse: unknown = { ok: true }, sh
       requests.push(captured);
 
       res.setHeader('content-type', 'application/json');
+      if (captured.method === 'POST' && captured.url === '/api/social-share') {
+        res.end(JSON.stringify(buildSocialSharePayload(JSON.parse(raw))));
+        return;
+      }
       if (captured.method === 'DELETE' && captured.url === '/api/projects/project-1/files/nested%2Findex.html') {
         res.end(JSON.stringify(deleteResponse));
         return;
@@ -264,6 +269,18 @@ async function runCli(args: string[]): Promise<{ stdout: string; stderr: string;
   }
 }
 
+it.each(['openhouse', 'open-design'])('od share %s uses the same repository share contract', async (target) => {
+  stub = await startProjectStubServer();
+  const result = await runCli(['share', target, '--daemon-url', stub.baseUrl, '--json']);
+  expect(result.code).toBe(0);
+  expect(stub.requests).toHaveLength(1);
+  expect(JSON.parse(stub.requests[0]!.body)).toEqual({ kind: 'open-design-repo' });
+  expect(JSON.parse(result.stdout)).toMatchObject({
+    title: 'openhouse',
+    url: 'https://github.com/zhuayu/open-house',
+  });
+});
+
 describe('od project CLI', () => {
   describe.each([false, true])('share error classification, json=%s', json => {
     const args = ['project', 'share', 'publish', 'project-1', '--path', 'nested/index.html', ...(json ? ['--json'] : [])];
@@ -439,7 +456,7 @@ describe('od project CLI', () => {
   const conflictBlocker = {
     code: 'entry-index-conflict', path: 'index.html', entryPath: 'nested/index.html', referencedFrom: 'nested/index.html', suggestedName: 'home.html',
     referrers: [{ file: 'nested/index.html', reference: '../index.html', attribute: '<iframe src>', line: 4, replacement: '../home.html' }],
-    agentPrompt: 'Open Design cannot share "nested/index.html" yet.\n1. Rename the project\'s root file "index.html" to "home.html".',
+    agentPrompt: 'openhouse cannot share "nested/index.html" yet.\n1. Rename the project\'s root file "index.html" to "home.html".',
   };
   const blockedPlan = { fileCount: 1, totalBytes: 12, exceedsSizeLimit: false, exclusions: [], blockers: [conflictBlocker] };
   it('share preflight prints blockers with the agent prompt and exits non-zero', async () => {

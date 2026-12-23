@@ -124,6 +124,7 @@ describe('splash boot-stage replay guard', () => {
     ) as { step: number; total: number; label: string };
 
     expect(firstPayload.step).toBe(1);
+    expect(firstPayload.label).toBe('Starting openhouse');
     expect(lastPayload.step).toBe(lastPayload.total);
     expect(firstPayload.total).toBe(lastPayload.total);
     expect(lastPayload.total).toBeGreaterThan(4);

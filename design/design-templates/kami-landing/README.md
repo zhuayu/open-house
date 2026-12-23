@@ -32,7 +32,7 @@ agent reads `SKILL.md`, gathers the brief, then writes
 `out/index.html` directly using the tokens and components catalogued
 in [`design-systems/kami/DESIGN.md`](../../design-systems/kami/DESIGN.md).
 
-To preview the canonical OpenDesign instance:
+To preview the canonical openhouse instance:
 
 ```bash
 open example.html
@@ -50,7 +50,7 @@ To start a fresh project:
 design-templates/kami-landing/
 ├── SKILL.md      # ← agent contract (read this first)
 ├── README.md     # ← you are here
-└── example.html  # canonical OpenDesign rendering
+└── example.html  # canonical openhouse rendering
 ```
 
 ## Boundaries

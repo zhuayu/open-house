@@ -242,7 +242,7 @@ export async function cleanupClosedCodexThread(opts: CodexThreadCleanupOptions):
       }
     });
     write({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {
-      clientInfo: { name: 'open-design', title: 'Open Design', version: '0.0.0' },
+      clientInfo: { name: 'open-design', title: 'openhouse', version: '0.0.0' },
       capabilities: { experimentalApi: true, requestAttestation: false },
     } });
   });

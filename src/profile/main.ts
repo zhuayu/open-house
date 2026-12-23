@@ -1,4 +1,4 @@
-/** OpenDesign profile entry point for an embedded DeepSeek Harness. */
+/** openhouse profile entry point for an embedded DeepSeek Harness. */
 import { serveProfile, writeFrame } from '../runtime/stdio.ts'
 import { identityFrame, modelsFrame } from '../../design/packages/dsh-runtime/src/protocol.ts'
 import { version } from '../../harness/package.json'
@@ -15,12 +15,12 @@ if (args.length === 1 && args[0] === '--version') {
       writeFrame(identityFrame('probe', version))
       break
     case '--models':
-      writeFrame(modelsFrame([...catalog, { provider: 'local', provider_name: 'Open House', id: 'template', name: '本地模板 · 离线' }]))
+      writeFrame(modelsFrame([...catalog, { provider: 'local', provider_name: 'openhouse', id: 'template', name: '本地模板 · 离线' }]))
       break
     case '--stdio':
       await serveProfile(execute)
       break
     default:
-      throw new Error('Unknown OpenDesign profile mode.')
+      throw new Error('Unknown openhouse profile mode.')
   }
 }

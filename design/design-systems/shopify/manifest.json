@@ -3,7 +3,7 @@
   "id": "shopify",
   "name": "Shopify",
   "category": "E-Commerce & Retail",
-  "description": "Bundled OpenDesign package for Shopify, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "description": "Bundled openhouse package for Shopify, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "source": {
     "type": "bundled",
     "origin": "OpenDesign curated bundled fixture"

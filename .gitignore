@@ -1,4 +1,4 @@
-# Dependencies and Open House runtime (includes private project data)
+# Dependencies and openhouse runtime (includes private project data)
 node_modules/
 .local/
 .env
@@ -12,6 +12,10 @@ node_modules/
 
 # Local launchers, test runs, screenshots and per-machine reports
 /Open House.app/
+/openhouse.app/
 /acceptance/
 /.tmp/
 /coverage/
+
+# Rebuilt from the Web workspace's locked Three.js dependency.
+/design/plugins/_official/examples/open-design-homepage/assets/geometry/models.js

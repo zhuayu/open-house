@@ -1,4 +1,4 @@
-/** Shared confinement for project files and read-only OpenDesign collections. */
+/** Shared confinement for project files and read-only openhouse collections. */
 import { constants } from 'node:fs'
 import { lstat, mkdir, open, readdir, realpath } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'

@@ -1,10 +1,10 @@
-// OpenDesign web clipper on-page UI.
+// openhouse web clipper on-page UI.
 //
 // Three on-page surfaces, all isolated in their own Shadow DOM so page CSS
 // can't bleed in (and the extension's own nodes are excluded from captures):
 //
 //   1. A floating launcher toolbar (page / design system / figma / shot / images / element),
-//      led by the OpenDesign brand mark. HIDDEN by default — turned on from
+//      led by the openhouse brand mark. HIDDEN by default — turned on from
 //      the popup; the preference is remembered. A grip handle on its leading
 //      edge drags it anywhere on the page, and the resting spot is remembered.
 //   2. A DevTools-style element picker: hover to highlight, click to capture
@@ -33,7 +33,7 @@
   // content script's isolated world, because we share the host page's DOM and
   // its CSP governs every DOM sink. That throw used to abort this whole script
   // right after the injection guard was set, leaving the page flagged but with
-  // no message listener: the popup then reported "OpenDesign hasn't attached to
+  // no message listener: the popup then reported "openhouse hasn't attached to
   // this page yet" and neither a reload nor the popup's "Refresh page" could
   // recover it. DOMParser is NOT a Trusted Types sink, so parse the markup in a
   // detached document and move the nodes in. `<style>` lands in <head> and the
@@ -240,11 +240,8 @@
           <circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/>
         </svg>
       </div>
-      <a class="brand" href="https://open-design.ai" target="_blank" rel="noopener noreferrer" data-tip="${esc(t('toolbarHomeTip'))}" aria-label="${esc(t('toolbarHomeLabel'))}">
-        <svg viewBox="0 0 93 93" fill="#fff" xmlns="http://www.w3.org/2000/svg">
-          <path fill-rule="evenodd" clip-rule="evenodd" d="M46.38 17.5c15.85 0 28.7 12.85 28.7 28.7 0 15.85-12.85 28.7-28.7 28.7H21.5a3.82 3.82 0 0 1-3.82-3.82V46.19c0-15.85 12.85-28.7 28.7-28.7Zm0 5.74c-12.68 0-22.96 10.28-22.96 22.96 0 12.68 10.28 22.96 22.96 22.96 12.68 0 22.96-10.28 22.96-22.96 0-12.68-10.28-22.96-22.96-22.96Z"/>
-          <path d="M44.59 59.66 35.84 36.64a.94.94 0 0 1 1.18-1.19l23.04 8.91c.95.37.69 1.78-.33 1.78H46.36v13.19c0 1.03-1.41 1.29-1.77.33Z"/>
-        </svg>
+      <a class="brand" href="https://github.com/zhuayu/open-house" target="_blank" rel="noopener noreferrer" data-tip="${esc(t('toolbarHomeTip'))}" aria-label="${esc(t('toolbarHomeLabel'))}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#fff" d="M6 29Q6 25 9.2 22.6L27.8 7.6Q32 4.2 36.2 7.6L54.8 22.6Q58 25 58 29V49Q58 58 49 58H42V39C42 32 37.5 28 32 28S22 32 22 39V58H15Q6 58 6 49Z"/></svg>
       </a>
       <span class="sep"></span>
       <div class="actions">
@@ -824,7 +821,7 @@
         sourceTitle: document.title,
       });
     } catch (err) {
-      console.warn('[OpenDesign] element capture failed', err);
+      console.warn('[openhouse] element capture failed', err);
       stopBusy();
       toast(t('extensionErrorReload'));
       return;
@@ -1174,11 +1171,7 @@
         <div class="panel" role="dialog" aria-label="${esc(t('selectImagesToSave'))}">
           <div class="head">
             <span class="mark" aria-hidden="true">
-              <svg viewBox="0 0 93 93" xmlns="http://www.w3.org/2000/svg">
-                <path d="M93 46.19c0 40.35-6.15 46.5-46.5 46.5C6.15 92.69 0 86.54 0 46.19 0 5.84 6.15-.31 46.5-.31 86.85-.31 93 5.84 93 46.19Z" fill="#202020"/>
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M46.38 17.5c15.85 0 28.7 12.85 28.7 28.7 0 15.85-12.85 28.7-28.7 28.7H21.5a3.82 3.82 0 0 1-3.82-3.82V46.19c0-15.85 12.85-28.7 28.7-28.7Zm0 5.74c-12.68 0-22.96 10.28-22.96 22.96 0 12.68 10.28 22.96 22.96 22.96 12.68 0 22.96-10.28 22.96-22.96 0-12.68-10.28-22.96-22.96-22.96Z" fill="#fff"/>
-                <path d="M44.59 59.66 35.84 36.64a.94.94 0 0 1 1.18-1.19l23.04 8.91c.95.37.69 1.78-.33 1.78H46.36v13.19c0 1.03-1.41 1.29-1.77.33Z" fill="#fff"/>
-              </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#202020" d="M6 29Q6 25 9.2 22.6L27.8 7.6Q32 4.2 36.2 7.6L54.8 22.6Q58 25 58 29V49Q58 58 49 58H42V39C42 32 37.5 28 32 28S22 32 22 39V58H15Q6 58 6 49Z"/></svg>
             </span>
             <span class="title">${esc(t('selectImagesToSave'))}</span>
             <span class="count" id="count">${esc(t('selectedCount', { selected: 0, total: images.length }))}</span>

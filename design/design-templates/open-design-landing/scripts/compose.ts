@@ -111,7 +111,7 @@ function renderTopbar(i: EditorialCollageInputs): string {
   return `
 <div class='topbar' data-od-id='topbar'>
   <div class='container topbar-inner'>
-    <span><b>OD / ${i.brand.year}</b> &nbsp;·&nbsp; ${i.brand.edition}</span>
+    <span><b style="text-transform:none">${i.brand.name} / ${i.brand.year}</b> &nbsp;·&nbsp; ${i.brand.edition}</span>
     <span class='mid'>
       <span>Filed under <b class='coral'>${i.brand.filed_under}</b></span>
       <span>${i.brand.license} · Made on Earth</span>
@@ -197,7 +197,7 @@ function renderHero(i: EditorialCollageInputs): string {
       <span class='meta-grp'>
         <span>Hero / Cover Plate</span>
         <span class='dot-mark'>•</span>
-        <span>${i.brand.name} / Volume 01</span>
+        <span><span style='text-transform:none'>${i.brand.name}</span> / Volume 01</span>
       </span>
       <span>001 / 008</span>
     </div>
@@ -606,7 +606,7 @@ function renderFooter(i: EditorialCollageInputs): string {
       ${cols}
     </div>
     <div class='foot-bottom'>
-      <span><span class='pulse'></span>● <b style='color:var(--ink);'>${i.brand.name}</b> · ${i.brand.license} · ${i.brand.year} / ${i.brand.edition}</span>
+      <span><span class='pulse'></span>● <b style='color:var(--ink);text-transform:none'>${i.brand.name}</b> · ${i.brand.license} · ${i.brand.year} / ${i.brand.edition}</span>
       <span class='right'>
         <span>${i.brand.location}</span>
         <span>${i.brand.coordinates}</span>

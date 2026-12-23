@@ -1,6 +1,6 @@
-# OD Figma Import (Figma plugin)
+# openhouse Figma Import (Figma plugin)
 
-Rebuilds an **OD Figma capture** — the JSON node-tree the OD Clipper produces from a live
+Rebuilds an **openhouse Figma capture** — the JSON node-tree the openhouse Clipper produces from a live
 web page — into editable Figma layers (frames, text, images, fills, strokes, corner radii,
 shadows).
 
@@ -22,9 +22,9 @@ with **no build step**. The files load directly as a Figma development plugin.
 
 Produce an `.od-figma.json` either way:
 
-- **OD Clipper** popup → *Download Figma (.json)* — captures the current page and downloads
+- **openhouse Clipper** popup → *Download Figma (.json)* — captures the current page and downloads
   the file directly.
-- **OD Library** → open an `html` asset captured with the clipper → *Download Figma JSON*
+- **openhouse Library** → open an `html` asset captured with the clipper → *Download Figma JSON*
   (or the CLI: `od library figma <assetId> --out page.od-figma.json`).
 
 ## 2. Install the plugin (one time)
@@ -37,11 +37,11 @@ plugins do not work in the browser.
 3. Select this folder's **`manifest.json`**
    (this repo: `figma-plugin/manifest.json`).
 
-The plugin now appears under **Plugins → Development → OD Figma Import** in every file.
+The plugin now appears under **Plugins → Development → openhouse Figma Import** in every file.
 
 ## 3. Import a capture
 
-1. Run **Plugins → Development → OD Figma Import**.
+1. Run **Plugins → Development → openhouse Figma Import**.
 2. In the plugin window, **drop or choose** the `.od-figma.json` file — or paste the JSON.
 3. Click **Import**.
 

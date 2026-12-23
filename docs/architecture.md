@@ -1,8 +1,8 @@
-# Open House 架构
+# openhouse 架构
 
-[返回 README](../README.md) · [构建与调试](development.md) · [OpenDesign 的 Agent 协议](../design/apps/daemon/src/agent-protocol/README.md)
+[返回 README](../README.md) · [构建与调试](development.md) · [openhouse 的 Agent 协议](../design/apps/daemon/src/agent-protocol/README.md)
 
-Open House 在一个 [pnpm 工作区](../pnpm-workspace.yaml) 中构建 Web、桌面和本地守护进程。DeepSeek Harness 提供客户端模块加载、桌面实例管理、后台任务和内置 Agent 的执行循环。OpenDesign 提供产品界面、设计资源、项目与对话存储、原生集成和各 Agent 的协议适配。
+openhouse 在一个 [pnpm 工作区](../pnpm-workspace.yaml) 中构建 Web、桌面和本地守护进程。DeepSeek Harness 提供客户端模块加载、桌面实例管理、后台任务和内置 Agent 的执行循环。openhouse 提供产品界面、设计资源、项目与对话存储、原生集成和各 Agent 的协议适配。
 
 **选择 Agent 决定谁执行工具。** 所有从工作台发起的 Agent 运行都交给 Harness 管理生命周期。内置 DeepSeek Harness 通过 `AgentLoop` 调用模型和工具，Codex 和 Claude Code 则由各自 CLI 处理推理、授权和工具执行。因此，所有 Agent 都找不到文件时先查工作区路径。只有内置模型无法读取时，再查其文件工具的路径限制。
 
@@ -10,7 +10,7 @@ Open House 在一个 [pnpm 工作区](../pnpm-workspace.yaml) 中构建 Web、�
 
 | 目录 | 维护范围 |
 | --- | --- |
-| [src/](../src/) | Open House 的宿主、浏览器启动、任务分发、共享 Agent 内核、模型和离线模板适配 |
+| [src/](../src/) | openhouse 的宿主、浏览器启动、任务分发、共享 Agent 内核、模型和离线模板适配 |
 | [harness/](../harness/) | 从集成入口能引用到的 Harness 模块及所需类型、路径映射、版本与许可信息。构建直接读取这些源码 |
 | [design/apps/](../design/apps/) | Web 工作台、Electron 主进程、守护进程及其产品功能。[design/packages/](../design/packages/) 提供共享契约和运行时支持，[tools-dev](../design/tools/dev/src/index.ts) 管理本地服务 |
 | [design/plugins/](../design/plugins/)、[skills/](../design/skills/)、[design-systems/](../design/design-systems/)、[design-templates/](../design/design-templates/) | 场景插件、独立技能、设计系统和模板，由工作台按任务选择 |
@@ -21,9 +21,9 @@ Open House 在一个 [pnpm 工作区](../pnpm-workspace.yaml) 中构建 Web、�
 
 ```mermaid
 flowchart TB
-    Host["Open House 启动器 · Cordis"] --> Dev["tools-dev"]
+    Host["openhouse 启动器 · Cordis"] --> Dev["tools-dev"]
     Dev -->|启动与管理| Daemon["本地 daemon · Express"]
-    Dev --> Web["Next.js · Harness 客户端 · OpenDesign UI"]
+    Dev --> Web["Next.js · Harness 客户端 · openhouse UI"]
     Dev -->|桌面模式| Shell["Electron · Harness 桌面控制器"]
     Shell -->|加载| Web
     Browser["浏览器"] --> Web
@@ -158,11 +158,11 @@ sequenceDiagram
 | 机制 | 负责方 | 示例与判断依据 |
 | --- | --- | --- |
 | Cordis 插件 | 宿主或 Harness | 向对应的 `Context` 注册服务，作用域随该上下文释放 |
-| OpenDesign 场景插件 | daemon | 对显式选择的 [Web 原型插件](../design/plugins/_official/examples/web-prototype/)，核对实际使用的插件快照、`audience` 参数、`assets/template.html` 和 `references/layouts.md` |
-| OpenDesign 独立技能 | daemon 的 OD Next 策略 | 例如 [card-twitter](../design/skills/card-twitter/)，任务开始时冻结 `SKILL.md` 和可用的附属文件，使同一任务各阶段使用相同内容 |
+| openhouse 场景插件 | daemon | 对显式选择的 [Web 原型插件](../design/plugins/_official/examples/web-prototype/)，核对实际使用的插件快照、`audience` 参数、`assets/template.html` 和 `references/layouts.md` |
+| openhouse 独立技能 | daemon 的 OD Next 策略 | 例如 [card-twitter](../design/skills/card-twitter/)，任务开始时冻结 `SKILL.md` 和可用的附属文件，使同一任务各阶段使用相同内容 |
 | Codex 自有插件或技能 | Codex CLI | 例如在已启用 Plan 的环境中，提示里的 `$plan:plan` 由 Codex 解析。需检查相应工具记录、技能说明读取和计划输出 |
 
-Open House 在两处处理容易丢失的资源。第一，[运行路由](../design/apps/daemon/src/routes/runs.ts) 区分用户主动选择的 `example-web-prototype` 和自动带入的默认快照。显式选择保留插件参数及其资源，符合 OD Next 条件的自动默认项目仍可走 `od-next-strategy`。第二，[技能快照](../design/apps/daemon/src/strategies/od-next/frozen-skill-package.ts) 优先收集明确引用的文件，剩余文件数和字节预算足够时，再收录目录技能同级的 `example.md`。这解释了为何部分技能即使在目录中可见，也可能没有附带示例。
+openhouse 在两处处理容易丢失的资源。第一，[运行路由](../design/apps/daemon/src/routes/runs.ts) 区分用户主动选择的 `example-web-prototype` 和自动带入的默认快照。显式选择保留插件参数及其资源，符合 OD Next 条件的自动默认项目仍可走 `od-next-strategy`。第二，[技能快照](../design/apps/daemon/src/strategies/od-next/frozen-skill-package.ts) 优先收集明确引用的文件，剩余文件数和字节预算足够时，再收录目录技能同级的 `example.md`。这解释了为何部分技能即使在目录中可见，也可能没有附带示例。
 
 **验收时按三个层次取证。** 先确认页面选中了目标插件或技能，再核对该次运行的快照和已准备的资源，最后查看 Agent 是否实际读取文件，并检查产物是否使用了仅存在于资源或插件参数中的内容。与 Plan 同轮时分别检查设计产物和计划文件。只看“运行成功”无法判定每个扩展都被调用。
 

@@ -36,7 +36,7 @@ for (const file of inputs) {
 if (diagnostics.length) {
   console.error(ts.formatDiagnostics(diagnostics,{getCurrentDirectory:process.cwd,getCanonicalFileName:f=>f,getNewLine:()=>'\n'}))
   process.exitCode = 1
-} else console.log('TypeScript OK · Open House adapters · '+inputs.map(f=>f.slice(process.cwd().length+sep.length)).join(', '))
+} else console.log('TypeScript OK · openhouse adapters · '+inputs.map(f=>f.slice(process.cwd().length+sep.length)).join(', '))
 
 if (audit) {
   const typescript = file => /\.[mc]?tsx?$/.test(file)

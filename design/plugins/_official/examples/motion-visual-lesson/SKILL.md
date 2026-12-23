@@ -1,6 +1,6 @@
 ---
 name: motion-visual-lesson
-description: "Bring Ideas to Life (让灵感成真) — a 20-second OpenDesign paper story, with interactive prototypes, websites, PPT, posters and motion films collected into a book of possibilities."
+description: "Bring Ideas to Life (让灵感成真) — a 20-second openhouse paper story, with interactive prototypes, websites, PPT, posters and motion films collected into a book of possibilities."
 od:
   mode: video
   scenario: video
@@ -11,14 +11,14 @@ od:
 
 # 让灵感成真 / Bring Ideas to Life
 
-A 20-second paper-cutout story for OpenDesign: a girl sends “OpenDesign, what can you design?” on a paper plane. The buddy demonstrates interactive prototypes, websites, PPT, posters and motion films. The works fold into a book and return to her: “It starts with your idea.” She hugs it, waves thanks, then pins “What will you design?” beside her window as an invitation to the viewer. `example.html` is the editable reference — start from it.
+A 20-second paper-cutout story for openhouse: a girl sends “openhouse, what can you design?” on a paper plane. The buddy demonstrates interactive prototypes, websites, PPT, posters and motion films. The works fold into a book and return to her: “It starts with your idea.” She hugs it, waves thanks, then pins “What will you design?” beside her window as an invitation to the viewer. `example.html` is the editable reference — start from it.
 
 The reference timing and beat map describe the demo. Adapt them to the user's
 requested duration and content; do not force the reference duration or music.
 
 ## Source
 A story adaptation of a viral post by @kevin_t_ngo: https://x.com/kevin_t_ngo/status/2102437977435893771 (665K views · 6.2K likes · 3.0K bookmarks on X (as of 2026-10-13)). The composition is
-inspired by the published piece’s paper craft and rebuilt in code; the soundtrack is original. The original is a 28-second square film; this is a 20-second cut framed in 16:9, and its character is the Open Design buddy built from the logo mark.
+inspired by the published piece’s paper craft and rebuilt in code; the soundtrack is original. The original is a 28-second square film; this is a 20-second cut framed in 16:9, and its character is the openhouse buddy built from the logo mark.
 
 ## Reference files
 Copy `example.html`, `assets/gsap.min.js`, `assets/short-stack-OFL.txt`, `assets/short-stack-regular.ttf` into the composition, preserving the `assets/` path.
@@ -30,7 +30,7 @@ script or font CDN is needed.
 - Match the reference’s handmade paper craft: uneven torn white fibres, broad directional gouache strokes with dry bristles, and coloured paper layered around the characters. Vary each sheet’s brush angle; avoid a uniform repeated dash pattern or glossy UI styling.
 - Night blues `#262D70` / `#30398A`, purple wall `#4A3A8A`, warm yellow window `#F4C443`, pink curtains `#EE8E96`, paper `#FFFCF3`, blue pen `#3B62B5`, red pencil `#D8443A`.
 - The girl has a brown bob, yellow clip, separate paper eyes, painted teal sweater and pointed white collar. Head, upper arm, forearm and hand articulate separately; paper texture stays attached to each piece.
-- The OpenDesign buddy retains its dark logo tile, white ring and green cursor. Give it short, plump paper mittens with rounded ends, each drawn as one soft piece. Keep shoulder-to-hand reach below one third of its body width; no thin segmented arms or tiny dot hands. Move or tilt the whole buddy toward a prop so the hand really touches it: lean in to tap, float beside the tape, and tuck behind the book to hold it close.
+- The openhouse buddy has a dark tile, a white house silhouette with an arched doorway and a green cursor. Give it short, plump paper mittens with rounded ends, each drawn as one soft piece. Keep shoulder-to-hand reach below one third of its body width; no thin segmented arms or tiny dot hands. Move or tilt the whole buddy toward a prop so the hand really touches it: lean in to tap, float beside the tape, and tuck behind the book to hold it close.
 - Use Short Stack (SIL OFL, bundled) for English hand lettering. Preserve the source’s intimate central composition while extending walls and sky into 16:9.
 - Give each capability a recognisable designed output and its own action. Use object-led cuts, hinges, creases, hand contact and overlap, with short anticipation and a readable hold.
 - Keep capability labels clear of the buddy throughout each entrance and action. Give the prototype tap and PPT page turn enough time for both the action and its result to read.
@@ -41,7 +41,7 @@ script or font CDN is needed.
 ## Beat map (20s)
 - 0–1s: establish the night town and the girl at her window.
 - 1–1.5s: she gets an idea and raises her pencil.
-- 1.5–3.5s: she writes “OpenDesign, what can you design?” and holds the complete question.
+- 1.5–3.5s: she writes “openhouse, what can you design?” and holds the complete question.
 - 3.5–4.25s: she folds the corners and wings of the paper plane.
 - 4.25–4.75s: she throws the plane from her window.
 - 4.75–5.5s: the plane crosses the night sky and reaches the buddy.
@@ -78,7 +78,7 @@ script or font CDN is needed.
 ## Preview and video export
 Keep the stage edge to edge in both gallery and MP4 capture. Playback controls
 are an overlay that stays transparent until hovered or focused; never reserve
-stage space for them or include them in the poster. Inside an Open Design
+stage space for them or include them in the poster. Inside an openhouse
 project the motion source player fits the stage and owns the controls, so the
 preview shell yields its own fit and controls there.
 

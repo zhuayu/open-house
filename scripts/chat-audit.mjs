@@ -279,7 +279,7 @@ if (onlyTwoCopyKeys.length) lines.push(`| ` + code('apps/web/src/i18n/types.ts')
 lines.push('', '### Harness 与消息事件', '',
   `[会话处理器](../design/apps/daemon/src/agent-protocol/dsh-profile/session.ts)从 ` + code('handleRunFrame') + ` 声明到文件末尾与上游${dispatchMatches ? '逐字节一致' : '存在差异'}。该段负责核对会话、转发思考与文本增量、按调用 ID 配对工具及结果、记录用量并结束运行。`,
   '',
-  'Open House 在 [运行适配器](../src/profile/runtime.ts) 和 [本地模板入口](../src/local/index.ts) 中提供模型侧事件。真实 Harness 的 AgentLoop 负责会话和工具执行，默认本地模板只生成指定类型的 HTML。官方模型与本机兼容模型在此处的证据来自模拟响应，未验证实际模型质量。不同模型的思考内容、工具调用、输出与耗时可能不同。',
+  'openhouse 在 [运行适配器](../src/profile/runtime.ts) 和 [本地模板入口](../src/local/index.ts) 中提供模型侧事件。真实 Harness 的 AgentLoop 负责会话和工具执行，默认本地模板只生成指定类型的 HTML。官方模型与本机兼容模型在此处的证据来自模拟响应，未验证实际模型质量。不同模型的思考内容、工具调用、输出与耗时可能不同。',
   '', '## 已运行的上游交互和样式测试', '',
   '使用现有测试套件、两个 worker、隔离环境变量和[本地网络限制](../tests/loopback-only.mjs)。每份测试文件只归到一个分组。表内为日志统计，包含按上游条件跳过的用例。', '',
   '| 分组 | 文件 | 通过 | 失败 | 跳过 | 待实现 |', '|---|---:|---:|---:|---:|---:|',

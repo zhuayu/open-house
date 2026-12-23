@@ -75,9 +75,9 @@ function pluginShareActionToCli(action: PluginShareAction) {
   }
   return {
     argv: ['plugin', 'open-design-pr'],
-    title: 'OpenDesign PR',
+    title: 'Upstream pull request',
     command: 'od plugin open-design-pr',
-    successMessage: 'Opened OpenDesign PR flow.',
+    successMessage: 'Opened the upstream pull request form.',
     failureCode: 'open-design-pr-failed',
   };
 }
@@ -92,7 +92,7 @@ function pluginShareProgressPlan(action: PluginShareAction) {
     ];
   }
   return [
-    'Ensure the OpenDesign fork exists',
+    'Ensure a fork of nexu-io/open-design exists',
     'Clone the fork and prepare a branch',
     'Copy the plugin into plugins/community',
     'Push the branch and open the PR form',
@@ -194,7 +194,7 @@ export function createPluginShareTaskStore(deps: CreatePluginShareTaskStoreDeps)
     task.status = 'done';
     task.result = {
       message: url
-        ? (action === 'publish-github' ? `Published plugin to ${url}.` : `Opened OpenDesign PR flow at ${url}.`)
+        ? (action === 'publish-github' ? `Published plugin to ${url}.` : `Opened the upstream pull request form at ${url}.`)
         : share.successMessage,
       ...(url ? { url } : {}),
       log: stepLog,

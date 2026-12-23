@@ -143,7 +143,7 @@ const SPEC_CELLS: readonly SpecCell[] = [
   {
     label: 'S22 · Open Design 自己的 bug',
     code: 'AGENT_RUNTIME_DEF_INVALID',
-    title: 'Open Design 运行异常',
+    title: 'openhouse 运行异常',
     body: '请尝试重新生成，或更换模型后重试。如果问题持续出现，请联系支持。',
   },
   {

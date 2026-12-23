@@ -32,6 +32,7 @@ import {
   classifyAIHubMixModel,
 } from '../integrations/aihubmix.js';
 import { isSafeId as isSafeProjectId } from '../projects.js';
+import { OPEN_DESIGN_GITHUB_REPO_URL } from '@open-design/contracts';
 import { projectKindToTracking } from '@open-design/contracts/analytics';
 import { proxyDispatcherRequestInit, validateUserProviderBaseUrl } from '../connectionTest.js';
 import { isKnownReasoningEffort, resolveModelForServiceTier } from '../runtimes/models.js';
@@ -1104,8 +1105,8 @@ export function registerChatRoutes(app: Express, ctx: RegisterChatRoutesDeps) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
           ...(validated.parsed!.hostname === 'openrouter.ai' ? {
-            'HTTP-Referer': 'https://opendesign.dev',
-            'X-Title': 'OpenDesign',
+            'HTTP-Referer': OPEN_DESIGN_GITHUB_REPO_URL,
+            'X-Title': 'openhouse',
           } : {}),
         },
         redirect: 'error' as const,

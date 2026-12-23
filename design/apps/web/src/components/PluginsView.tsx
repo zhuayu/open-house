@@ -196,22 +196,22 @@ const PLUGIN_SHARE_DETAILS: Record<PluginShareAction, {
     eyebrow: 'GitHub repository',
     fallbackTitle: 'Publish Plugin to GitHub',
     fallbackDescription:
-      'Creates a public GitHub repository for this local OpenDesign plugin.',
+      'Creates a public GitHub repository for this local openhouse plugin.',
     confirmLabel: 'Start publishing',
     steps: [
-      'Create a new OpenDesign project for the publish workflow.',
+      'Create a new openhouse project for the publish workflow.',
       'Copy this plugin into that project as isolated source context.',
       'Run the official publish action plugin against the local daemon.',
     ],
   },
   'contribute-open-design': {
-    eyebrow: 'OpenDesign pull request',
-    fallbackTitle: 'Contribute Plugin to OpenDesign',
+    eyebrow: 'Upstream pull request',
+    fallbackTitle: 'Contribute plugin to nexu-io/open-design',
     fallbackDescription:
-      'Opens a pull request that adds this plugin to the OpenDesign community catalog.',
+      'Opens a pull request that adds this plugin to the community catalog at nexu-io/open-design.',
     confirmLabel: 'Start contribution',
     steps: [
-      'Create a new OpenDesign project for the contribution workflow.',
+      'Create a new openhouse project for the contribution workflow.',
       'Copy this plugin into that project as isolated source context.',
       'Run the official contribution action plugin against the local daemon.',
     ],
@@ -2065,9 +2065,9 @@ export function ExtensionsMarketplace({
         skill={selectedSkill}
         author={
           scope === 'official'
-            ? 'OpenDesign'
+            ? t('settings.libraryBuiltIn')
             : scope === 'team'
-              ? 'Nexu Team'
+              ? t('pluginsView.scope.team')
               : t('chat.you')
         }
         onBack={closeSkillDetail}
@@ -2932,7 +2932,7 @@ function pluginShareSlug(name: string): string {
     name
       .toLowerCase()
       .replace(/[^a-z0-9._-]+/g, '-')
-      .replace(/(^[-._]+|[-._]+$)/g, '') || 'open-design-plugin'
+      .replace(/(^[-._]+|[-._]+$)/g, '') || 'openhouse-plugin'
   );
 }
 
@@ -3318,7 +3318,7 @@ function AvailablePluginDetailsModal({
                 </h3>
               </div>
               <p className="plugin-details-modal__section-hint">
-                This official catalog entry is bundled with OpenDesign and is ready to use.
+                This official catalog entry is bundled with openhouse and is ready to use.
               </p>
             </section>
           ) : (

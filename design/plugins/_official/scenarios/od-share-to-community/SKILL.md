@@ -1,6 +1,6 @@
 ---
 name: od-share-to-community
-description: Package the user's just-finished work as an OpenDesign plugin without asking for fields the project files already answer, then surface the existing Add-to-My-plugins / Open-Design-PR buttons.
+description: Package the user's just-finished work as an openhouse plugin without asking for fields the project files already answer, then surface the existing Add-to-My-plugins / upstream catalog PR buttons.
 od:
   scenario: plugin-sharing
   mode: scenario
@@ -8,7 +8,7 @@ od:
 
 # od-share-to-community (scenario)
 
-Triggered by the post-completion "Share to OpenDesign" submission action. The user just finished a piece of work in this project and wants to ship it as a plugin. They have not been asked any questions yet.
+Triggered by the post-completion "Share to openhouse" submission action. The user just finished a piece of work in this project and wants to ship it as a plugin. They have not been asked any questions yet.
 
 ## Required outcome
 
@@ -32,7 +32,7 @@ What to read, in this order, and what to take from each:
 
 Pick a stable plugin id from what you derived: lowercase letters, numbers, dashes, underscores, dots. Prefer something the brand-spec or artifact metadata suggests over inventing one.
 
-If a field truly cannot be derived (e.g. no artifact.json exists, no brand-spec, the project is too sparse), only then ask the user — and emit **one** consolidated `<question-form>` block, not field-by-field prose questions. Default the answers from whatever you did manage to derive so the user can accept the proposed values directly in the rendered form. `<question-form>` is assistant-text markup rendered by OpenDesign, not a native tool call.
+If a field truly cannot be derived (e.g. no artifact.json exists, no brand-spec, the project is too sparse), only then ask the user — and emit **one** consolidated `<question-form>` block, not field-by-field prose questions. Default the answers from whatever you did manage to derive so the user can accept the proposed values directly in the rendered form. `<question-form>` is assistant-text markup rendered by openhouse, not a native tool call.
 
 ## Validate the plugin locally before reporting
 
@@ -42,13 +42,13 @@ Run `od plugin validate` on the folder, then `od plugin pack` for a tarball, the
 
 Write a single summary turn covering: files created, `od plugin validate` status, local install / run status, and `od plugin pack` output. Then STOP.
 
-## Do NOT chain the publish-repo / Open-Design-PR flows yourself
+## Do NOT chain the publish-repo / upstream catalog PR flows yourself
 
 Do NOT suggest follow-up CLI commands such as `od plugin publish`, `od plugin publish --to open-design`, `gh repo create`, `git init` / `git remote add` / `git push`, or any other publish / repo wiring. The plugin-folder card under Design Files already exposes three buttons whose prompts drive those flows end-to-end with the right auth gates, fallbacks, and retry rules baked in:
 
 - **Add to My plugins** — already satisfied by this turn's `od plugin install --source` step.
 - **Publish repo** — creates / updates the author's `plugin.repo` GitHub repo through a gh + git sequence the agent is told exactly how to run.
-- **OpenDesign PR** — opens a draft PR against `nexu-io/open-design` for the community catalog.
+- **Upstream catalog PR** — opens a draft PR against `nexu-io/open-design` for the community catalog.
 
 Point the user at whichever button they want next; do NOT recreate those flows as freeform shell suggestions in this summary. Recreating them drifts from the button prompts' guarantees and is the source of the bug that closed #2332.
 

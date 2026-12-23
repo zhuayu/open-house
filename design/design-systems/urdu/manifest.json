@@ -3,7 +3,7 @@
   "id": "urdu",
   "name": "Urdu Modern (Indus Script System)",
   "category": "Editorial / Personal / Publication",
-  "description": "Bundled OpenDesign package for Urdu Modern (Indus Script System), derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "description": "Bundled openhouse package for Urdu Modern (Indus Script System), derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "source": {
     "type": "bundled",
     "origin": "OpenDesign curated bundled fixture"

@@ -1,5 +1,5 @@
 {
-  "name": "OD Figma Import",
+  "name": "openhouse Figma Import",
   "id": "open-design-figma-import",
   "api": "1.0.0",
   "main": "code.js",

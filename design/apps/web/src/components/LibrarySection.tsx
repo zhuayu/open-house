@@ -14,7 +14,7 @@
 // the action bar or with Delete / Backspace.
 
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { ChatAttachment, DesignSystemSummary, LibraryAsset } from '@open-design/contracts';
+import { OPEN_DESIGN_GITHUB_REPO_URL, type ChatAttachment, type DesignSystemSummary, type LibraryAsset } from '@open-design/contracts';
 import {
   applyLibraryAsset,
   deleteLibraryAsset,
@@ -1143,7 +1143,7 @@ export function LibrarySection({ active, onOpenProject }: Props) {
           <p className={styles.headerHint}>{t('library.headerHint')}</p>
           <a
             className={styles.clipperDownload}
-            href="https://open-design.ai/clipper"
+            href={`${OPEN_DESIGN_GITHUB_REPO_URL}/tree/main/design/clipper`}
             target="_blank"
             rel="noreferrer"
           >

@@ -65,7 +65,7 @@ afterEach(() => {
 
 describe('EntryNavRail sign-out (recvqbkcLqIFH7)', () => {
   it('clears a stale CloudSignInTip dismissal so the sign-in card can render again', async () => {
-    // Simulate a session that dismissed the "OpenDesign Cloud 版" card at
+    // Simulate a session that dismissed the "Vela Cloud" card at
     // some earlier point — the exact stale state that hides the sign-in
     // entry point after a later real sign-out.
     window.localStorage.setItem(DISMISSED_KEY, '1');
@@ -110,6 +110,6 @@ describe('EntryNavRail sign-out (recvqbkcLqIFH7)', () => {
     );
 
     expect(screen.getByTestId('entry-cloud-signin-tip')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'OpenDesign Cloud 版' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Vela Cloud' })).toBeTruthy();
   });
 });

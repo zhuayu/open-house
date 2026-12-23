@@ -1,10 +1,10 @@
 #import <Cocoa/Cocoa.h>
 
-// A Finder entry point for this workspace. OpenDesign supervises the actual windows.
+// A Finder entry point for this workspace. openhouse supervises the actual windows.
 int main(void) {
   @autoreleasepool {
     NSURL *root = NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
-    NSURL *entry = [root URLByAppendingPathComponent:@"Open House.command"];
+    NSURL *entry = [root URLByAppendingPathComponent:@"openhouse.command"];
     NSTask *task = [NSTask new];
     task.executableURL = entry;
     task.currentDirectoryURL = root;
@@ -24,7 +24,7 @@ int main(void) {
     }
     [NSApplication sharedApplication];
     NSAlert *alert = [NSAlert new];
-    alert.messageText = @"Open House 无法启动";
+    alert.messageText = @"openhouse 无法启动";
     alert.informativeText = [NSString stringWithFormat:@"请保留启动器与 open-house 工程的相对位置。\n\n%@", detail ?: @""];
     [alert runModal];
     return 1;

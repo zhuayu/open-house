@@ -62,7 +62,7 @@ describe("registerInviteDeeplink protocol-client registration", () => {
   });
 
   it("does not claim the scheme from a Windows source/dev run", async () => {
-    await registerOn("win32", false, "C:\\Users\\qa\\AppData\\Local\\OpenDesign\\OpenDesign.exe");
+    await registerOn("win32", false, "C:\\Users\\qa\\AppData\\Local\\openhouse\\openhouse.exe");
     expect(electron.setAsDefaultProtocolClient).not.toHaveBeenCalled();
   });
 
@@ -77,7 +77,7 @@ describe("registerInviteDeeplink protocol-client registration", () => {
   });
 
   it("claims the scheme for a packaged Windows app via the stable launcher path", async () => {
-    const launcher = "C:\\Users\\qa\\AppData\\Local\\OpenDesign\\OpenDesign.exe";
+    const launcher = "C:\\Users\\qa\\AppData\\Local\\openhouse\\openhouse.exe";
     await registerOn("win32", true, launcher);
     expect(electron.setAsDefaultProtocolClient).toHaveBeenCalledWith("opendesign", launcher);
   });
@@ -92,7 +92,7 @@ describe("registerInviteDeeplink protocol-client registration", () => {
     electron.isPackaged = false;
     const { registerInviteDeeplink } = await import("../../src/main/invite-deeplink.js");
     const handler = electron.on.mock.calls.find(([name]) => name === "second-instance")?.[1];
-    handler({}, ["Open House", "opendesign://workspace/open"]);
+    handler({}, ["openhouse", "opendesign://workspace/open"]);
     const focus = vi.fn();
     registerInviteDeeplink({ resolveDaemonBaseUrl: async () => { throw new Error("focus only"); }, focus });
     expect(focus).toHaveBeenCalledOnce();

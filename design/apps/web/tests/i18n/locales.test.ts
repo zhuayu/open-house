@@ -41,6 +41,16 @@ function explicitLocaleKeys(locale: Locale): string[] {
 }
 
 describe('i18n locales', () => {
+  it('keeps the product name consistent across translated UI copy', async () => {
+    for (const locale of LOCALES) {
+      const dict = await loadDict(locale);
+      const oldLabels = Object.keys(dict).filter(
+        (key) => /Open[ -]?Design|Open House|OPENDESIGN/.test(dict[key as keyof Dict]),
+      );
+      expect(oldLabels, locale).toEqual([]);
+    }
+  });
+
   it('localizes the home invitation entry and member tooltip in every language', async () => {
     const keys = ['homeInvite.banner', 'homeInvite.invite', 'homeInvite.dismiss', 'homeInvite.sent', 'workspaceInvite.teamPlanBody'] as const;
     for (const locale of LOCALES) {
@@ -109,7 +119,7 @@ describe('i18n locales', () => {
     const zh = await loadDict('zh-CN');
     expect(zh['chat.runError.title.cliSessionRefused']).toBe('智能体版本不兼容');
     expect(zh['chat.runError.cliSessionRefusedMessage']).toBe(
-      'Open Design 暂不支持当前智能体版本，请更换为支持的版本后再试。',
+      'openhouse 暂不支持当前智能体版本，请更换为支持的版本后再试。',
     );
 
     // Product supplementary copy revision 96 has no interpolation slots. A locale with a
@@ -460,6 +470,8 @@ describe('i18n locales', () => {
   // re-localize it.)
   it('keeps brand/proper-noun labels verbatim English across every locale', async () => {
     const verbatim: Array<{ key: keyof Dict; value: string }> = [
+      { key: 'app.brand', value: 'openhouse' },
+      { key: 'settings.amrCloud', value: 'Vela Cloud' },
       { key: 'plugins.availableDetails.integrity', value: 'Integrity' },
     ];
     for (const locale of LOCALES) {

@@ -3,7 +3,7 @@
   "id": "pacman",
   "name": "Pacman",
   "category": "Themed & Unique",
-  "description": "Bundled OpenDesign package for Pacman, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "description": "Bundled openhouse package for Pacman, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "source": {
     "type": "bundled",
     "origin": "OpenDesign curated bundled fixture"

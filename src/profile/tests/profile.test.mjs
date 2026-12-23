@@ -95,7 +95,7 @@ test('DeepSeek Messages transport drives tool dispatch, streams usage and restor
   assert.ok(frames.some(f => f.type === 'tool_result' && !f.is_error), JSON.stringify(frames))
   assert.ok(frames.some(f => f.type === 'text' && f.content === 'Fixture response'))
   assert.ok(frames.some(f => f.type === 'usage' && f.output_tokens === 8))
-  assert.equal(await readFile(join(cwd, 'site/index.html'), 'utf8'), '<h1>Open House</h1>')
+  assert.equal(await readFile(join(cwd, 'site/index.html'), 'utf8'), '<h1>openhouse</h1>')
   const next = await run('resume', 'Second question', result.session_id)
   assert.equal(next.result.status, 'completed', JSON.stringify(next.frames))
   assert.equal(next.frames[1].resumed, true)

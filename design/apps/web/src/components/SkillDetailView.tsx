@@ -54,9 +54,9 @@ function skillInitials(title: string): string {
   return first.slice(0, 2).toUpperCase() || '··';
 }
 
-function skillAuthor(skill: SkillSummary, personalAuthor: string): string {
+function skillAuthor(skill: SkillSummary, personalAuthor: string, bundledAuthor: string): string {
   return String(skill.source) === 'built-in' || String(skill.source) === 'builtin'
-    ? 'OpenDesign'
+    ? bundledAuthor
     : personalAuthor;
 }
 
@@ -165,7 +165,7 @@ export function SkillDetailView({
           </div>
           <p>
             {t('skillDetail.providedBy', {
-              author: author ?? skillAuthor(skill, t('chat.you')),
+              author: author ?? skillAuthor(skill, t('chat.you'), t('settings.libraryBuiltIn')),
             })}
           </p>
         </div>

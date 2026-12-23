@@ -26,7 +26,7 @@ od:
 
 # UI Animation
 
-## Open Design execution context
+## openhouse execution context
 
 Use this as a functional helper on the user's current interface or accepted
 brief. Keep the host's task route, current stage, tool availability, and output
@@ -222,7 +222,7 @@ Resolve every `scripts/` command below relative to the installed skill directory
 
 **Dependencies:** Check for `ffmpeg` / `ffprobe` and a Python environment with
 `opencv-python`, `numpy`, and `scipy` before running the measurement scripts.
-Do not assume these are installed by Open Design. Reuse an available isolated
+Do not assume these are installed by openhouse. Reuse an available isolated
 Python environment; any dependency setup must respect the host's authorization.
 If only ffmpeg is available, extract frames and label the analysis as a visual
 estimate. If media inspection is unavailable, state the missing capability;

@@ -1,4 +1,4 @@
-/** Exercise the real launcher, Harness agent loop and OpenDesign frame parser
+/** Exercise the real launcher, Harness agent loop and openhouse frame parser
  * against a private, credential-free HTTP server bound only to loopback. */
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'

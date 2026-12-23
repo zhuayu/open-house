@@ -138,7 +138,7 @@ describe('project design system route gates', () => {
     projectsToClean.push(projectId);
 
     const prompt =
-      'Create this project as a complete OpenDesign design system workspace.';
+      'Create this project as a complete openhouse design system workspace.';
     const patchResp = await fetch(`${baseUrl}/api/projects/${encodeURIComponent(projectId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -305,7 +305,7 @@ describe('project design system route gates', () => {
     expect(names).toContain('SKILLS.md');
 
     const skills = await zip.file('SKILLS.md')!.async('string');
-    expect(skills).toContain('https://github.com/nexu-io/open-design');
+    expect(skills).toContain('[openhouse](https://github.com/zhuayu/open-house)');
   });
 
   it('returns 404 when downloading a non-user design system archive', async () => {

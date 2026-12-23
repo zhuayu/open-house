@@ -1,4 +1,4 @@
-// OpenDesign web clipper page-capture runtime.
+// openhouse web clipper page-capture runtime.
 //
 // Injected on demand by the service worker via
 // `chrome.scripting.executeScript({ files: ['capture.js'] })`. It runs in the
@@ -21,7 +21,7 @@
 //                rewrites them to data URIs afterwards (only the worker can
 //                fetch cross-origin without CORS).
 //
-//   2. `figmaIr` — the OD Figma capture IR (a JSON node-tree of FRAME / TEXT /
+//   2. `figmaIr` — the openhouse Figma capture IR (a JSON node-tree of FRAME / TEXT /
 //                RECTANGLE nodes with absolute geometry, fills, strokes,
 //                corner radii, shadows and fonts). See `figma-plugin/IR.md`.
 //                Image fills carry a `url` placeholder the worker swaps for a

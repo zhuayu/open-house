@@ -7,7 +7,7 @@ net.Socket.prototype.connect = function(...args) {
   const option = raw[0]
   const host = typeof option==='object' && option ? option.host || option.hostname : raw[1]
   if (typeof host==='string' && !['localhost','127.0.0.1','::1','[::1]'].includes(host)) {
-    const err = Object.assign(new Error('Non-local connection disabled for Open House tests'),{code:'ENETUNREACH'})
+    const err = Object.assign(new Error('Non-local connection disabled for openhouse tests'),{code:'ENETUNREACH'})
     queueMicrotask(()=>this.destroy(err))
     return this
   }

@@ -3,7 +3,7 @@
   "id": "uber",
   "name": "Uber",
   "category": "Media & Consumer",
-  "description": "Bundled OpenDesign package for Uber, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "description": "Bundled openhouse package for Uber, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "source": {
     "type": "bundled",
     "origin": "OpenDesign curated bundled fixture"

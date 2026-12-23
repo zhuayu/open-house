@@ -49,7 +49,7 @@ export async function resolveDaemonUrl(
   const toolsDevUrl = await discoverDaemonUrlFromToolsDev(env, options.timeoutMs ?? 800);
   if (toolsDevUrl != null) return toolsDevUrl;
   if (options.allowLegacyDefault === false) {
-    throw new Error("Open Design daemon could not be discovered. Open the app and refresh the MCP registration, or supply --daemon-url explicitly.");
+    throw new Error("openhouse daemon could not be discovered. Open the app and refresh the MCP registration, or supply --daemon-url explicitly.");
   }
   return DEFAULT_DAEMON_URL;
 }

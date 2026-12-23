@@ -18,6 +18,11 @@ describe('isDesignSystemWorkspacePrompt', () => {
     expect(isDesignSystemWorkspacePrompt(`Hello! ${DESIGN_SYSTEM_WORKSPACE_PROMPT_PREFIX}`)).toBe(false);
   });
 
+  it('recognizes the original prefix in a saved project while using openhouse for new turns', () => {
+    expect(DESIGN_SYSTEM_WORKSPACE_PROMPT_PREFIX).toContain('openhouse');
+    expect(isDesignSystemWorkspacePrompt('Create this project as a complete OpenDesign design system workspace.')).toBe(true);
+  });
+
   it('rejects empty and unrelated prompts', () => {
     expect(isDesignSystemWorkspacePrompt('')).toBe(false);
     expect(isDesignSystemWorkspacePrompt('Design me a logo.')).toBe(false);

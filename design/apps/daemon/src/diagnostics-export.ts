@@ -397,7 +397,7 @@ export function createDiagnosticsExportHandler(options: DiagnosticsHandlerOption
       const result = await buildDiagnosticsZip({
         context: {
           app: {
-            name: 'open-design',
+            name: 'openhouse',
             version: versionInfo?.version,
             channel: versionInfo?.channel,
             packaged: versionInfo?.packaged,
@@ -476,7 +476,7 @@ export function createDiagnosticsExportHandler(options: DiagnosticsHandlerOption
           // substring would sweep up crash reports from any other Electron
           // app on the host (VS Code, Slack, …) and leak unrelated user data
           // into the support bundle.
-          matchSubstrings: ['Open Design', 'open-design'],
+          matchSubstrings: ['openhouse', 'Open House', 'open-house', 'Open Design', 'open-design'],
           withinDays: 7,
           maxReports: 10,
           homeDir: home,

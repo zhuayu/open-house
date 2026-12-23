@@ -18,6 +18,7 @@ import type Database from 'better-sqlite3';
 import {
   type Brand,
   type ComponentsManifest,
+  OPEN_DESIGN_GITHUB_REPO_URL,
   extractComponentsManifest,
   summarizeComponentsManifestForPrompt,
 } from '@open-design/contracts';
@@ -2044,13 +2045,7 @@ export function buildDesignSystemSkillsMarkdown(input: {
 
   lines.push('---');
   lines.push('');
-  lines.push(
-    'Generated with **OpenDesign** — the open-source, local-first Claude Design alternative. ' +
-      'Generate decks, landing pages, dashboards, and brand systems with your favourite AI ' +
-      'coding agent.',
-  );
-  lines.push('');
-  lines.push('https://github.com/nexu-io/open-design');
+  lines.push(`Generated with [openhouse](${OPEN_DESIGN_GITHUB_REPO_URL}).`);
   lines.push('');
 
   return lines.join('\n');
@@ -2098,7 +2093,7 @@ async function migrateLegacyDesignSystemPackage(
     return;
   }
   const title = normalizeTitle(metadata.title ?? firstHeading(body) ?? id);
-  const summary = summarize(body) || 'A reusable OpenDesign design system.';
+  const summary = summarize(body) || 'A reusable openhouse design system.';
   const palette = normalizeSwatches(body);
   // Agent-managed packages own their files: legacy renames still apply, but no
   // placeholder catalogs or UI-kit components are written into them.
@@ -2168,7 +2163,7 @@ async function migrateLegacyDesignSystemPackage(
     appKitExists
       ? writeIfMissing(
           'ui_kits/app/README.md',
-          `# ${title} UI Kit\n\nThis package was migrated from an earlier OpenDesign design-system workspace. Use \`index.html\` as the applied interface example and replace it with source-backed modular components when new repository evidence is available.\n`,
+          `# ${title} UI Kit\n\nThis package was migrated from an earlier design-system workspace. Use \`index.html\` as the applied interface example and replace it with source-backed modular components when new repository evidence is available.\n`,
         )
       : Promise.resolve(false),
     appKitExists
@@ -2552,7 +2547,7 @@ function generatedDesignSystemFileWrites(
   },
 ): AtomicTextFileWrite[] {
   const palette = normalizeSwatches(input.body);
-  const summary = input.summary || 'A user-created OpenDesign design system.';
+  const summary = input.summary || 'A user-created openhouse design system.';
   const sections = extractMarkdownSections(input.body);
   const provenance = input.provenance ?? normalizeProvenance(undefined, {
     ...(input.sourceNotes ? { sourceNotes: input.sourceNotes } : {}),
@@ -3554,7 +3549,7 @@ function upsertBlockquoteMeta(body: string, key: string, value: string): string 
 function buildDraftDesignSystemBody(input: UserDesignSystemInput & { title: string }): string {
   const category = cleanText(input.category) || 'Custom';
   const surface = input.surface ?? 'web';
-  const summary = cleanText(input.summary) || 'A user-authored design system for future OpenDesign projects.';
+  const summary = cleanText(input.summary) || 'A user-authored design system for future openhouse projects.';
   const sourceNotes = cleanText(input.sourceNotes);
   return `# ${input.title}
 
@@ -3657,7 +3652,7 @@ function renderReadme(input: {
     .join('\n');
   return `# ${input.title}
 
-A reusable OpenDesign package for ${input.title}.
+A reusable openhouse package for ${input.title}.
 
 ## Product Overview
 
@@ -3726,7 +3721,7 @@ function renderSkill(input: {
   const skillName = slugify(input.title);
   return `---
 name: ${skillName}
-description: Use this skill when generating OpenDesign artifacts that should follow ${input.title}.
+description: Use this skill when generating openhouse artifacts that should follow ${input.title}.
 user-invocable: true
 ---
 
@@ -3848,7 +3843,7 @@ function renderLogoSvg(title: string, palette: GeneratedPalette): string {
     .filter(Boolean)
     .slice(0, 2)
     .map((word) => word[0]?.toUpperCase() ?? '')
-    .join('') || 'OD';
+    .join('') || 'oh';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160" role="img" aria-label="${escapeHtml(title)}">
   <rect width="320" height="160" rx="28" fill="${palette.background}"/>
   <circle cx="84" cy="80" r="38" fill="${palette.accent}"/>
@@ -3883,7 +3878,7 @@ function renderOverviewHtml(
   return renderHtmlDocument(
     title,
     `<main class="overview">
-      <p class="eyebrow">OpenDesign system</p>
+      <p class="eyebrow">openhouse system</p>
       <h1>${escapeHtml(title)}</h1>
       <p class="lead">${escapeHtml(summary)}</p>
       <div class="palette">

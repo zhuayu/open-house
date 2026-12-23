@@ -1,6 +1,6 @@
-// OpenDesign web clipper popup. Thin UI over the service worker message API.
+// openhouse web clipper popup. Thin UI over the service worker message API.
 //
-// Zero-config: no pairing. The popup just probes whether OpenDesign is running
+// Zero-config: no pairing. The popup just probes whether openhouse is running
 // and lets you capture. The daemon URL lives under "Advanced" for the rare case
 // you ran the daemon on a non-default port.
 
@@ -136,7 +136,7 @@ function render(connected) {
   status.dataset.paired = connected ? 'true' : 'false';
   $('hint').hidden = connected;
   // Capture stays available even when disconnected; the buttons surface a clear
-  // "OpenDesign not running" message instead of being hidden, so it never feels broken.
+  // "openhouse not running" message instead of being hidden, so it never feels broken.
 }
 
 function renderToolbar(visible) {

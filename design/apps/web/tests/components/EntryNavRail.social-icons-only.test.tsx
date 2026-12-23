@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// OPEND-3180: the Discord / X / mail links at the foot of the entry rail show
+// OPEND-3180: the community / GitHub / help links at the foot of the entry rail show
 // only their icons. The visible names are gone on both the signed-in account
 // dock and its signed-out (local shell) twin; each link keeps an accessible
 // name and surfaces the same copy through the shared `.od-tooltip` layer, and
@@ -17,9 +17,9 @@ import { resetProjectRunStatusStore } from '../../src/hooks/useProjectRunStatuse
 import { I18nProvider, type Locale } from '../../src/i18n';
 
 const SOCIAL_LINKS = [
-  { href: 'https://discord.gg/mHAjSMV6gz', label: 'Join our Discord for free credits' },
-  { href: 'https://x.com/OpenDesignHQ', label: 'Follow @OpenDesignHQ for updates' },
-  { href: 'mailto:support@open-design.ai', label: 'Questions? Email our team' },
+  { href: 'https://discord.gg/mHAjSMV6gz', label: 'Join Discord' },
+  { href: 'https://github.com/zhuayu/open-house', label: 'Star openhouse on GitHub' },
+  { href: 'https://github.com/zhuayu/open-house/issues/new', label: 'Get help' },
 ];
 
 function teamContext(): WorkspaceCollabContext {
@@ -125,7 +125,7 @@ describe('OPEND-3180 — icon-only social links at the rail foot', () => {
       await act(async () => {});
       const link = screen.getByTestId('entry-nav-rail-discord');
       expect(link.getAttribute('href')).toBe('https://discord.gg/mHAjSMV6gz');
-      expect(link.getAttribute('aria-label')).toBe('加入 OpenDesign Discord');
+      expect(link.getAttribute('aria-label')).toBe('加入 Discord');
       expect(link.getAttribute('data-tooltip')).toBe(link.getAttribute('aria-label'));
       expect(link.getAttribute('data-community-platform')).toBe('discord');
       expect(link.querySelector('svg.od-icon')).not.toBeNull();
@@ -141,7 +141,7 @@ describe('OPEND-3180 — icon-only social links at the rail foot', () => {
       await act(async () => {});
       const link = screen.getByTestId('entry-nav-rail-discord');
       expect(link.getAttribute('href')).toContain('https://applink.feishu.cn/');
-      expect(link.getAttribute('aria-label')).toBe(locale === 'zh-CN' ? '加入 OpenDesign 飞书群' : '加入 OpenDesign 飛書群');
+      expect(link.getAttribute('aria-label')).toBe(locale === 'zh-CN' ? '加入 飞书群' : '加入 飛書群');
       expect(link.getAttribute('data-tooltip')).toBe(link.getAttribute('aria-label'));
       expect(link.getAttribute('data-community-platform')).toBe('feishu');
       expect(link.querySelectorAll('svg path')).toHaveLength(3);
@@ -150,7 +150,7 @@ describe('OPEND-3180 — icon-only social links at the rail foot', () => {
     }
   });
 
-  it('signed in: the account dock shows Discord / X / mail as icons with tooltips', async () => {
+  it('signed in: the account dock shows community / GitHub / help as icons with tooltips', async () => {
     renderRail(teamContext());
     await act(async () => {});
     const dock = screen.getByTestId('entry-nav-account').closest('.entry-nav-rail__account-dock') as HTMLElement;

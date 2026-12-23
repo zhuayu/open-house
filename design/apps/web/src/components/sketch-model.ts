@@ -1,3 +1,4 @@
+import { OPEN_DESIGN_GITHUB_REPO_URL } from '@open-design/contracts';
 import type { Locale } from '../i18n/types';
 
 export function excalidrawLangCode(locale: Locale): string {
@@ -94,7 +95,7 @@ const DEFAULT_SKETCH_SHAPE_SIZE = 2;
 const DEFAULT_SKETCH_TEXT_SIZE = 16;
 const DEFAULT_SKETCH_VERSION = 1;
 const EXCALIDRAW_DOCUMENT_VERSION = 2;
-const OPEN_DESIGN_EXCALIDRAW_SOURCE = 'https://open-design.ai/sketch';
+const OPEN_DESIGN_EXCALIDRAW_SOURCE = OPEN_DESIGN_GITHUB_REPO_URL;
 
 export function parseSketchDocument(text: string | null): SketchItem[] {
   return parseSketchWorkspaceDocument(text).items;

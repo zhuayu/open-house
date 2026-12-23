@@ -31,14 +31,6 @@ import { SocialShareGrid } from './SocialShareGrid';
 import { enterpriseUrl } from './enterpriseUrl';
 import { communityPresentation } from '../lib/community-links';
 
-const X_URL = 'https://x.com/OpenDesignHQ';
-const THREADS_URL = 'https://www.threads.com/@opendesign.ai';
-const YOUTUBE_URL = 'https://www.youtube.com/@Open-Design-ai';
-const INSTAGRAM_URL = 'https://www.instagram.com/opendesign.ai/';
-const LINKEDIN_URL = 'https://www.linkedin.com/company/open-design-ai/';
-const XIAOHONGSHU_URL =
-  'https://www.xiaohongshu.com/user/profile/691effad000000003002978f';
-
 export type EntrySettingsSection =
   | 'execution'
   | 'media'
@@ -317,7 +309,7 @@ export function EntrySettingsMenu({
             <span className="entry-settings-menu__item-icon" aria-hidden>
               <Icon name="sparkles" size={14} />
             </span>
-            <span>{t('entry.workspaceTeamsLabel')}</span>
+            <span>{t('settings.amrCloud')} · {t('entry.workspaceTeamsLabel')}</span>
             <Icon name="external-link" size={12} className="entry-settings-menu__item-end" />
           </a>
           <a
@@ -347,151 +339,6 @@ export function EntrySettingsMenu({
             ) : null}
             <Icon name="external-link" size={14} className="entry-settings-menu__item-end" />
           </a>
-          <a
-            className="entry-settings-menu__item"
-            href={X_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            role="menuitem"
-            onClick={() => {
-              trackSettingsPopoverClick(analytics.track, {
-                page_name: pageName,
-                area: 'settings_popover',
-                element: 'follow_x',
-              });
-              setOpen(false);
-            }}
-          >
-            <span
-              className="entry-settings-menu__item-icon entry-settings-menu__x-mark"
-              aria-hidden
-            >
-              X
-            </span>
-            <span>{t('entry.followXLabel')}</span>
-            <Icon name="external-link" size={14} className="entry-settings-menu__item-end" />
-          </a>
-          <a
-            className="entry-settings-menu__item"
-            href={THREADS_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            role="menuitem"
-            onClick={() => {
-              trackSettingsPopoverClick(analytics.track, {
-                page_name: pageName,
-                area: 'settings_popover',
-                element: 'follow_threads',
-              });
-              setOpen(false);
-            }}
-          >
-            <span
-              className="entry-settings-menu__item-icon entry-settings-menu__x-mark"
-              aria-hidden
-            >
-              @
-            </span>
-            <span>{t('entry.followThreadsLabel')}</span>
-            <Icon name="external-link" size={14} className="entry-settings-menu__item-end" />
-          </a>
-          <a
-            className="entry-settings-menu__item"
-            href={YOUTUBE_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            role="menuitem"
-            onClick={() => {
-              trackSettingsPopoverClick(analytics.track, {
-                page_name: pageName,
-                area: 'settings_popover',
-                element: 'open_youtube',
-              });
-              setOpen(false);
-            }}
-          >
-            <span
-              className="entry-settings-menu__item-icon entry-settings-menu__x-mark"
-              aria-hidden
-            >
-              YT
-            </span>
-            <span>{t('entry.youtubeLabel')}</span>
-            <Icon name="external-link" size={14} className="entry-settings-menu__item-end" />
-          </a>
-          <a
-            className="entry-settings-menu__item"
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            role="menuitem"
-            onClick={() => {
-              trackSettingsPopoverClick(analytics.track, {
-                page_name: pageName,
-                area: 'settings_popover',
-                element: 'follow_instagram',
-              });
-              setOpen(false);
-            }}
-          >
-            <span
-              className="entry-settings-menu__item-icon entry-settings-menu__x-mark"
-              aria-hidden
-            >
-              IG
-            </span>
-            <span>{t('entry.followInstagramLabel')}</span>
-            <Icon name="external-link" size={12} className="entry-settings-menu__item-end" />
-          </a>
-          <a
-            className="entry-settings-menu__item"
-            href={LINKEDIN_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            role="menuitem"
-            onClick={() => {
-              trackSettingsPopoverClick(analytics.track, {
-                page_name: pageName,
-                area: 'settings_popover',
-                element: 'follow_linkedin',
-              });
-              setOpen(false);
-            }}
-          >
-            <span
-              className="entry-settings-menu__item-icon entry-settings-menu__x-mark"
-              aria-hidden
-            >
-              in
-            </span>
-            <span>{t('entry.followLinkedinLabel')}</span>
-            <Icon name="external-link" size={12} className="entry-settings-menu__item-end" />
-          </a>
-          <a
-            className="entry-settings-menu__item"
-            href={XIAOHONGSHU_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            role="menuitem"
-            onClick={() => {
-              trackSettingsPopoverClick(analytics.track, {
-                page_name: pageName,
-                area: 'settings_popover',
-                element: 'follow_xiaohongshu',
-              });
-              setOpen(false);
-            }}
-          >
-            <span
-              className="entry-settings-menu__item-icon entry-settings-menu__x-mark"
-              aria-hidden
-            >
-              RED
-            </span>
-            <span>{t('entry.followXiaohongshuLabel')}</span>
-            <Icon name="external-link" size={12} className="entry-settings-menu__item-end" />
-          </a>
-
           <div className="entry-settings-menu__divider" aria-hidden />
 
           <button

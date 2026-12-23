@@ -664,7 +664,7 @@ rollouts separately from personal settings.
 
 Options:
   --json                   Emit the daemon response as JSON.
-  --daemon-url <url>       Override the Open Design daemon HTTP base.`);
+  --daemon-url <url>       Override the openhouse daemon HTTP base.`);
 }
 
 function printStrategyRolloutStatus(status) {
@@ -734,9 +734,9 @@ async function runStrategy(args) {
 function printAgentHelp() {
   console.log(`Usage: od agent setup deepseek-harness [options]
 
-Install or repair OpenDesign's bundled connection component in the user's
+Install or repair openhouse's bundled connection component in the user's
 official DeepSeek Harness installation. The dsh CLI itself is not installed
-or upgraded by OpenDesign.
+or upgraded by openhouse.
 
 Options:
   --json                  Print a machine-readable result.
@@ -1206,7 +1206,7 @@ function printRootHelp() {
   od plugin publish-repo <folder>
       Create/update the author's GitHub repo for a local plugin folder.
   od plugin open-design-pr <folder>
-      Push a community-catalog branch and open the OpenDesign PR form.
+      Push a community-catalog branch and open the nexu-io/open-design PR form.
 
   od automation <list|get|create|update|run|runs|pause|resume|delete> [args]
       Drive the Automations surface headlessly. Same store as the UI's
@@ -1220,13 +1220,13 @@ function printRootHelp() {
 
   od amr <login|status> [args]
       Start Vela browser sign-in or inspect the current Vela account through
-      the local OpenDesign daemon.
+      the local openhouse daemon.
 
   od memory tree <list|view|edit|move> [args]
       Inspect and edit the memory tree that is injected into agent prompts.
 
-  od share <open-design|url> [options]
-      Build localized social-share targets for the OpenDesign repo or a
+  od share <openhouse|url> [options]
+      Build localized social-share targets for the openhouse repo or a
       deployed project URL. Use --json for scripted integrations.
 
   od comment <list|create|update|status|delete> [args]
@@ -1281,9 +1281,9 @@ function printRootHelp() {
 
   od mcp [--daemon-url <url>]
       Run a stdio MCP server that proxies project tool calls to a
-      running OpenDesign daemon. Wire it into a coding agent
+      running openhouse daemon. Wire it into a coding agent
       (Claude Code, Cursor, VS Code, Zed, Windsurf) in another repo
-      to pull files from a local OpenDesign project and create
+      to pull files from a local openhouse project and create
       project-scoped artifacts without exporting a zip.
 
 Options:
@@ -1316,7 +1316,7 @@ async function runAmr(args) {
   od amr open [--target /dashboard] [--json]
 
 Options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --refresh            Bypass the daemon's short wallet display cache.
   --json               Emit raw JSON.`);
     process.exit(sub === 'help' || args.includes('--help') || args.includes('-h') ? 0 : 2);
@@ -1346,7 +1346,7 @@ Options:
       const statusResp = await fetch(`${base}/api/integrations/vela/status`);
       if (!statusResp.ok) throw new Error(`AMR status failed: HTTP ${statusResp.status}`);
       const status = await statusResp.json() as {user?: {id?: string} | null; credentialRevision?: string};
-      if (!status.credentialRevision) throw new Error('Update Open Design before signing out: logout target verification is unavailable.');
+      if (!status.credentialRevision) throw new Error('Update openhouse before signing out: logout target verification is unavailable.');
       const logoutResp = await fetch(`${base}/api/integrations/vela/logout`, {
         method: 'POST',
         headers: {'content-type': 'application/json'},
@@ -1916,7 +1916,7 @@ Options:
   --limit <n>           Positive integer page size (default: 100).
   --cursor <token>      Forward a server pagination cursor for list.
   --json                Emit raw JSON for scripts and external agents.
-  --daemon-url <url>    OpenDesign daemon HTTP base.`);
+  --daemon-url <url>    openhouse daemon HTTP base.`);
 }
 
 function messageCenterApiLocale(locale) {
@@ -2002,7 +2002,7 @@ function printResearchHelp() {
   console.log(`Usage:
   od research search --query <text> [--max-sources 5] [--daemon-url <url>]
 
-Runs Tavily-backed shallow research through the local OpenDesign daemon.
+Runs Tavily-backed shallow research through the local openhouse daemon.
 Output is JSON only on stdout:
   { "query": "...", "summary": "...", "sources": [...], "provider": "tavily", "depth": "shallow", "fetchedAt": 0 }
 
@@ -2612,7 +2612,7 @@ function surfaceFetchError(err, daemonUrl) {
     console.error(
       'hint: outbound connect was denied by a sandbox. If you launched ' +
         'this command from a code agent, check the agent\'s sandbox / ' +
-        'network policy. The OpenDesign daemon itself is unaffected - it can be ' +
+        'network policy. The openhouse daemon itself is unaffected - it can be ' +
         'reached from a regular shell.',
     );
   }
@@ -2748,11 +2748,11 @@ Common options:
   --prompt-file <path|->     Read the prompt from a file, or - for stdin (for long-form prompts).
   --output <filename>       File to write under the project. Auto-named if omitted.
   --aspect 1:1|16:9|9:16|4:3|3:4
-  --quality <tier>          OpenDesign Cloud images only: published quality tier
+  --quality <tier>          Vela Cloud images only: published quality tier
                             (gpt-image-2 accepts low|medium|high). Omit to let the
                             model's own default tier decide — tiers are priced
                             differently, so this is a billing choice.
-  --resolution <res>        OpenDesign Cloud images only: published output resolution
+  --resolution <res>        Vela Cloud images only: published output resolution
                             (e.g. 1K, 2K). Must name a resolution the model publishes
                             for --aspect. Omit to use the model's default profile.
   --length <seconds>        Video length.
@@ -2881,25 +2881,25 @@ function printMcpHelp() {
   console.log(`Usage: od mcp [--daemon-url <url>]
 
 Run a stdio MCP (Model Context Protocol) server that proxies project
-tool calls to a running OpenDesign daemon. Wire it into a coding agent
-in another repo so the agent can pull files from a local OpenDesign
+tool calls to a running openhouse daemon. Wire it into a coding agent
+in another repo so the agent can pull files from a local openhouse
 project and create project-scoped artifacts without exporting a zip
 every iteration.
 
 Options:
-  --daemon-url <url>   OpenDesign daemon HTTP base URL. Resolution
+  --daemon-url <url>   openhouse daemon HTTP base URL. Resolution
                        order: this flag, OD_DAEMON_URL, inherited sidecar status,
                        then http://127.0.0.1:7456. Each new MCP spawn
                        discovers the live daemon URL at startup, so
                        MCP client configs stay valid across daemon
                        restarts even when the port is ephemeral. A
-                       packaged install also starts the signed Open
-                       Design app in --headless mode when its daemon
+                       packaged install also starts the signed
+                       openhouse app in --headless mode when its daemon
                        is stopped; no Electron window is opened. The
                        MCP server re-discovers the registered runtime
                        before calls and safely retries reads when the
                        daemon changes ports, so an existing task can
-                       survive an OpenDesign restart.
+                       survive an openhouse restart.
 
 Environment:
   OD_MCP_STDIO_IDLE_EXIT_MS
@@ -2910,7 +2910,7 @@ Environment:
                        the MCP client disconnects.
 
 Tools exposed:
-  list_projects                  list every OpenDesign project
+  list_projects                  list every openhouse project
   get_active_context             what project/file the user has open right now
   get_artifact([project, entry]) bundle: entry file + every referenced sibling
   get_project([project])         single project metadata
@@ -2921,13 +2921,13 @@ Tools exposed:
 
 When project is omitted, get_artifact / get_project / get_file /
 search_files / list_files / create_artifact default to the project the
-user has open in OpenDesign; get_artifact and get_file additionally
+user has open in openhouse; get_artifact and get_file additionally
 default to the active file. The response stamps usedActiveContext so
 callers can see which project/file got resolved.
 
 For the copy-paste, per-client snippet (with absolute paths resolved
 for your machine, plus a one-click deeplink for Cursor), open Settings
-→ MCP server in the OpenDesign app. The daemon must be running locally
+→ MCP server in the openhouse app. The daemon must be running locally
 for tool calls to succeed.
 
 To register this server into a coding agent's own config automatically:
@@ -3167,13 +3167,13 @@ async function runMcpInstall(args) {
 function printMcpInstallHelp() {
   console.log(`Usage: od mcp install <agent> [options]
 
-Register OpenDesign's stdio MCP server into a coding agent's own config.
+Register openhouse's stdio MCP server into a coding agent's own config.
 
 Agents:
   ${AGENT_SLUGS.join(' ')}
 
 Options:
-  --uninstall, --remove   Remove the OpenDesign MCP server instead.
+  --uninstall, --remove   Remove the openhouse MCP server instead.
   --print, --dry-run      Show what would change; write nothing.
   --json                  Machine-readable result (dry runs include launchSpec).
   --name <name>           MCP server name in the agent config (default: open-design).
@@ -3550,7 +3550,7 @@ async function runPluginLogin(rest) {
     console.log(`Usage:
   od plugin login [--host github.com]
 
-Wraps GitHub CLI auth for OpenDesign registry publishing. The token stays in gh.`);
+Wraps GitHub CLI auth for upstream registry publishing. The token stays in gh.`);
     return;
   }
   const host = typeof flags.host === 'string' ? flags.host : 'github.com';
@@ -3572,7 +3572,7 @@ async function runPluginWhoami(rest) {
     console.log(`Usage:
   od plugin whoami [--host github.com] [--json]
 
-Shows the GitHub account gh will use for OpenDesign registry publishing.`);
+Shows the GitHub account gh will use for upstream registry publishing.`);
     return;
   }
   const host = typeof flags.host === 'string' ? flags.host : 'github.com';
@@ -3766,7 +3766,7 @@ async function runMarketplace(args) {
                                                               Update the marketplace trust tier.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base (default OD_DAEMON_URL, inherited sidecar discovery, or http://127.0.0.1:7456).
+  --daemon-url <url>   openhouse daemon HTTP base (default OD_DAEMON_URL, inherited sidecar discovery, or http://127.0.0.1:7456).
   --json               Emit raw JSON (suitable for scripts).`);
     process.exit(args.length === 0 ? 2 : 0);
   }
@@ -3913,7 +3913,7 @@ Common options:
         console.error('[marketplace login] GitHub CLI is required. Install gh from https://cli.github.com/ and retry.');
         process.exit(1);
       }
-      console.log(`[marketplace login] authenticating gh for ${host}. Tokens stay in gh, not OpenDesign.`);
+      console.log(`[marketplace login] authenticating gh for ${host}. Tokens stay in gh, not openhouse.`);
       const result = await spawnPassthrough('gh', ['auth', 'login', '--hostname', host, '--web']);
       process.exit(result.code ?? 0);
     }
@@ -6662,7 +6662,7 @@ function printUiHelp() {
                                                      Pre-answer a surface so the run never broadcasts it.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base (default OD_DAEMON_URL, inherited sidecar discovery, or http://127.0.0.1:7456).
+  --daemon-url <url>   openhouse daemon HTTP base (default OD_DAEMON_URL, inherited sidecar discovery, or http://127.0.0.1:7456).
   --workspace <id>     Explicit Workspace id for a bound project or run.
   --workspace-member <id>
                        Explicit Workspace member id for a bound project or run.
@@ -6720,7 +6720,7 @@ function printPluginHelp() {
   od plugin whoami [--host github.com]     Show the gh account used for publishing.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base (default OD_DAEMON_URL, inherited sidecar discovery, or http://127.0.0.1:7456).
+  --daemon-url <url>   openhouse daemon HTTP base (default OD_DAEMON_URL, inherited sidecar discovery, or http://127.0.0.1:7456).
   --json               Emit raw JSON (suitable for scripts) instead of human-readable output.
 
 Installs support local folders, github:owner/repo refs, HTTPS .tgz archives,
@@ -6744,7 +6744,7 @@ async function projectDaemonUrl(flags) {
 
 function printShareUsage() {
   console.log(`Usage:
-  od share open-design [--locale <locale>] [--platform <id>] [--json]
+  od share openhouse [--locale <locale>] [--platform <id>] [--json]
   od share url --url <https-url> [--title <title>] [--text <text>]
                [--copy-text <text>] [--locale <locale>] [--platform <id>] [--json]
 
@@ -6752,7 +6752,7 @@ Platforms:
   x, linkedin, facebook, reddit, telegram, whatsapp, weibo, line, instagram, xiaohongshu
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --json               Emit raw JSON.`);
 }
 
@@ -6766,7 +6766,7 @@ async function runShare(args) {
     process.exit(args.length === 0 ? 2 : 0);
   }
 
-  const sub = args[0] && !args[0].startsWith('-') ? args[0] : 'open-design';
+  const sub = args[0] && !args[0].startsWith('-') ? args[0] : 'openhouse';
   const rest = sub === args[0] ? args.slice(1) : args;
   const flags = parseFlags(rest, {
     string: SHARE_STRING_FLAGS,
@@ -6792,7 +6792,7 @@ async function runShare(args) {
         locale: flags.locale,
       };
 
-  if (sub !== 'open-design' && sub !== 'url') {
+  if (sub !== 'openhouse' && sub !== 'open-design' && sub !== 'url') {
     console.error(`unknown share target: ${sub}`);
     printShareUsage();
     process.exit(2);
@@ -6849,7 +6849,7 @@ Flags:
   --notes "<text>"     Design brief folded into the reshape prompt.
   --build              After import, start a run that builds the webpage.
   --prompt / --prompt-file   Override the build prompt (file or - for stdin).
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --workspace <id>     Explicit Workspace id for the bound project.
   --workspace-member <id>
                        Explicit Workspace member id for the bound project.
@@ -7539,7 +7539,7 @@ function printProjectShareHelp() {
 Supported actions: preflight, publish, resume, get, status, stop, and retry-stop.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --workspace <id>     Exact Workspace for bound project requests.
   --workspace-member <id>
                        Exact caller membership for bound project requests.
@@ -7741,7 +7741,7 @@ async function runProject(args) {
                     Write a snapshot's exact historical bytes to a local file.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --workspace <id>     Exact Workspace for bound project requests.
   --workspace-member <id>
                        Exact caller membership for bound project requests.
@@ -8239,7 +8239,7 @@ async function runWorkspace(args) {
   od workspace billing preflight --workspace <id> [--model <id>] [--json]
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --member <id>        Workspace member id for route-level authorization.
   --role <role>        Workspace role: owner, admin, or member.
   --workspace-type <t> personal or team. Shared projects and resources stay
@@ -8637,7 +8637,7 @@ BYOK start options:
                               Use --model <id> to select the BYOK model.
 
 Common options:
-  --daemon-url <url>         OpenDesign daemon HTTP base.
+  --daemon-url <url>         openhouse daemon HTTP base.
   --workspace <id>           Explicit Workspace id for a bound project.
   --workspace-member <id>    Explicit Workspace member id for a bound project.
   --json                     Emit raw JSON.`);
@@ -9055,7 +9055,7 @@ async function runShell(args) {
                                   working directory and attach to it.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --json               Print the created terminal session as JSON and exit
                        (does not attach).`);
     process.exit(args.length === 0 ? 2 : 0);
@@ -9199,7 +9199,7 @@ async function runFiles(args) {
                                                Restore a saved HTML as a new current version.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --workspace <id>     Exact Workspace for bound project requests.
   --workspace-member <id>
                        Exact caller membership for bound project requests.
@@ -9624,7 +9624,7 @@ async function runTemplates(args) {
   od templates delete <id>                          Delete a saved template by id.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --json               Emit raw JSON.`);
     process.exit(args.length === 0 ? 2 : 0);
   }
@@ -9782,7 +9782,7 @@ async function runConversation(args) {
   od conversation info <conversationId>      Print one conversation.
 
 Common options:
-  --daemon-url <url>         OpenDesign daemon HTTP base.
+  --daemon-url <url>         openhouse daemon HTTP base.
   --workspace <id>           Explicit Workspace id for a bound project.
   --workspace-member <id>    Explicit Workspace member id for a bound project.
   --json                     Emit raw JSON.`);
@@ -9890,7 +9890,7 @@ async function runChat(args) {
                                            message.
 
 Common options:
-  --daemon-url <url>         OpenDesign daemon HTTP base.
+  --daemon-url <url>         openhouse daemon HTTP base.
   --workspace <id>           Explicit Workspace id for the bound project.
   --workspace-member <id>    Explicit Workspace member id for the bound project.
   --json                     Emit raw JSON.`);
@@ -9982,7 +9982,7 @@ async function runDaemon(args) {
   od daemon db     vacuum                 Run SQLite VACUUM to reclaim space after deletes.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --headless           No browser auto-open; aliased --no-open.
   --serve-web          Serve the web UI over the existing port (no electron).
   --json               Emit raw JSON.`);
@@ -10193,7 +10193,7 @@ async function runAtoms(args) {
   od atoms info <id>        Print metadata + the bundled SKILL.md body.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --json               Emit raw JSON.`);
     process.exit(args.length === 0 ? 2 : 0);
   }
@@ -10276,7 +10276,7 @@ Commands:
                             Restricted to design formats (images, fonts, text, HTML, JSON);
                             audio, video, and other binaries are rejected.
   apply <id>                Copy an asset into a project's design files. Requires --project.
-  edit-as-page <id>         Turn a captured html asset into a new editable OD project (prints projectId).
+  edit-as-page <id>         Turn a captured html asset into a new editable openhouse project (prints projectId).
   figma <id>                Export an html asset's OD Figma capture IR (clipper-captured pages).
   sync                      Pull design systems + agent-generated project artifacts into the Library.
   pair                      Mint a browser-extension pairing code.
@@ -10501,7 +10501,7 @@ async function runLibrary(args) {
         const data = await resp.json();
         if (flags.json) return writeJson(data);
         console.log(`Pairing code: ${data.code}`);
-        console.log('Enter this code in the OD Clipper extension popup within 5 minutes.');
+        console.log('Enter this code in the openhouse Clipper extension popup within 5 minutes.');
         return;
       }
       default:
@@ -10750,7 +10750,7 @@ async function runDesignSystemImportLocal(args) {
   od design-systems import-local <path> [--name <name>] [--import-mode <mode>] [--craft <slugs>] [--json] [--daemon-url <url>]
   od design-systems import-local --path <path> [--name <name>] [--json]
 
-Imports a local project directory as an editable OpenDesign design system.
+Imports a local project directory as an editable openhouse design system.
 
   <path>                 Local project directory to scan.
   --path <path>          Path alternative for scripts that prefer named flags.
@@ -10781,7 +10781,7 @@ async function runDesignSystemImportGithub(args) {
   od design-systems import-github <url> [--branch <branch>] [--name <name>] [--import-mode <mode>] [--craft <slugs>] [--json] [--daemon-url <url>]
   od design-systems import-github --url <url> [--branch <branch>] [--json]
 
-Imports a public GitHub repository as an editable OpenDesign design system.
+Imports a public GitHub repository as an editable openhouse design system.
 
   <url>                  Repository root URL, e.g. https://github.com/acme/design-kit.
   --url <url>            URL alternative for scripts that prefer named flags.
@@ -10894,7 +10894,7 @@ async function runDesignSystemImportShadcn(args) {
     console.log(`Usage:
   od design-systems import-shadcn <reference> [--name <name>] [--import-mode <mode>] [--craft <slugs>] [--json] [--daemon-url <url>]
 
-Imports a shadcn registry item as an OpenDesign design system.
+Imports a shadcn registry item as an openhouse design system.
 
   <reference>            "<owner>/<repo>/<item>" (e.g. shadcn/ui/theme-zinc)
                          or an https URL to a registry-item JSON document.
@@ -10977,7 +10977,7 @@ into a zip. The bundle is the same one Settings → About → Export
 diagnostics produces.
 
   <path>                 Where to write the zip. Defaults to
-                         ./open-design-diagnostics-<timestamp>.zip in the
+                         ./openhouse-diagnostics-<timestamp>.zip in the
                          current working directory. Alias: --output <path>.
   --json                 Print {path, sizeBytes} on stdout instead of a
                          human-readable summary. The file is still written
@@ -11074,7 +11074,7 @@ async function runWhatsNew(args) {
   if (!resp.ok) return structuredHttpFailure(resp);
   const data = await resp.json();
   if (flags.json) return process.stdout.write(JSON.stringify(data, null, 2) + '\n');
-  console.log(`OpenDesign ${data?.version ?? 'unknown'}`);
+  console.log(`openhouse ${data?.version ?? 'unknown'}`);
   if (data?.content != null) {
     console.log(`\n${data.content.title}\n${data.content.body}`);
     if (data.content.linkUrl) console.log(`\nDetails: ${data.content.linkUrl}`);
@@ -11225,7 +11225,7 @@ async function runConfig(args) {
   od config unset <key>               Remove a top-level key.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.
+  --daemon-url <url>   openhouse daemon HTTP base.
   --json               Emit raw JSON.`);
     process.exit(args.length === 0 ? 2 : 0);
   }
@@ -11392,7 +11392,7 @@ function printMemoryHelp() {
       profile/rewrite/verify hooks; --extraction maps to chatExtractionEnabled.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.`);
+  --daemon-url <url>   openhouse daemon HTTP base.`);
 }
 
 function memoryPositionals(values) {
@@ -12320,7 +12320,7 @@ Output:
   can drive the full automation lifecycle headlessly.
 
 Common options:
-  --daemon-url <url>   OpenDesign daemon HTTP base.`);
+  --daemon-url <url>   openhouse daemon HTTP base.`);
 }
 
 async function runAutomation(args) {
@@ -12939,7 +12939,7 @@ Options:
   --workspace <id>                          Explicit Workspace id for a bound project.
   --workspace-member <id>                   Explicit Workspace member id for a bound project.
   --json                                    Emit raw JSON response.
-  --daemon-url <url>                        OpenDesign daemon HTTP base.`);
+  --daemon-url <url>                        openhouse daemon HTTP base.`);
     return;
   }
 

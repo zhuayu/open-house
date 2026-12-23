@@ -1,4 +1,4 @@
-# Open House · 给代码 Agent 的入口
+# openhouse · 给代码 Agent 的入口
 
 先确定任务属于**使用工作台**还是**修改仓库**。用户要创作或验证一个项目时，读 [Agent 操作手册](docs/agents.md)。用户要维护代码时，再按下列顺序定位。
 

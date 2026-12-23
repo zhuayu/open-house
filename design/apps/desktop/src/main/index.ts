@@ -1,5 +1,5 @@
 import { readLauncherHost } from "@open-design/launcher-proto";
-import type { AmrEndpointBinding } from "@open-design/contracts";
+import { OPEN_DESIGN_GITHUB_REPO_URL, type AmrEndpointBinding } from "@open-design/contracts";
 import { recordIncomingUpdateStageResults, recordIncomingUpdateLifecycle, type UpdateLifecycleObservation } from "./update-lifecycle-observations.js";
 export { recordIncomingUpdateLifecycle, type UpdateLifecycleObservation } from "./update-lifecycle-observations.js";
 import { randomBytes } from "node:crypto";
@@ -45,7 +45,7 @@ import {
   type SidecarRuntimeContext,
 } from "@open-design/sidecar";
 
-import { createDesktopRuntime, type DesktopRuntime } from "./runtime.js";
+import { createDesktopRuntime, resolveDesktopIconPath, type DesktopRuntime } from "./runtime.js";
 import { claimDesktopOwner } from "./desktop-owner.js";
 import { registerDesktopAuthWithDaemon } from "./register-desktop-auth.js";
 export { registerDesktopAuthWithDaemon } from "./register-desktop-auth.js";
@@ -155,7 +155,7 @@ export function applyOsLocaleSwitch(electronApp: Electron.App): string {
 
 /**
  * Lift Chromium's hardcoded 6-connections-per-origin socket cap for the
- * loopback hosts every OpenDesign renderer talks to (directly in dev,
+ * loopback hosts every openhouse renderer talks to (directly in dev,
  * through the od:// proxy's main-process net.fetch when packaged).
  *
  * Long-lived SSE streams pin pool slots, and once the pool saturates,
@@ -385,8 +385,12 @@ export function resolveAboutPanelVersion(options: Pick<DesktopMainOptions, "upda
 
 function configureAboutPanel(options: DesktopMainOptions): void {
   const version = resolveAboutPanelVersion(options);
-  if (version == null) return;
-  app.setAboutPanelOptions({ version });
+  app.setAboutPanelOptions({
+    applicationName: app.name,
+    iconPath: resolveDesktopIconPath(),
+    website: OPEN_DESIGN_GITHUB_REPO_URL,
+    ...(version ? { version } : {}),
+  });
 }
 
 function appConfigUrl(baseUrl: string): string {
@@ -649,12 +653,12 @@ function installDesktopMenu(
           {
             label: "Documentation",
             click() {
-              void shell.openExternal("https://github.com/nexu-io/open-design#readme");
+              void shell.openExternal(`${OPEN_DESIGN_GITHUB_REPO_URL}#readme`);
             },
           },
           { type: "separator" },
           {
-            label: "Contact Us",
+            label: "Upstream on X",
             click() {
               void shell.openExternal("https://x.com/OpenDesignHQ");
             },
@@ -662,11 +666,11 @@ function installDesktopMenu(
           {
             label: "Report Issue",
             click() {
-              void shell.openExternal("https://github.com/nexu-io/open-design/issues/new");
+              void shell.openExternal(`${OPEN_DESIGN_GITHUB_REPO_URL}/issues/new`);
             },
           },
           {
-            label: "Join Discord",
+            label: "Upstream Discord",
             click() {
               void shell.openExternal("https://discord.gg/mHAjSMV6gz");
             },
@@ -1267,7 +1271,7 @@ function startDirectDesktop(): void {
   const userData = process.env.OPEN_HOUSE_USER_DATA;
   if (userData) {
     mkdirSync(userData, { recursive: true, mode: 0o700 });
-    app.setName("Open House");
+    app.setName("openhouse");
     app.setPath("userData", userData);
     app.setPath("sessionData", userData);
   }

@@ -59,7 +59,7 @@ const AUTHORING_PLUGIN = {
     od: {
       kind: 'scenario',
       taskKind: 'new-generation',
-      useCase: { query: 'Create an OpenDesign plugin for {{pluginGoal}}.' },
+      useCase: { query: 'Create an openhouse plugin for {{pluginGoal}}.' },
       inputs: [
         {
           name: 'pluginGoal',
@@ -294,14 +294,14 @@ const LIVE_ARTIFACT_PLUGIN = {
     ...DEFAULT_PLUGIN.manifest,
     name: 'example-live-artifact',
     title: 'Live Artifact',
-    description: 'Create refreshable, auditable OpenDesign artifacts.',
+    description: 'Create refreshable, auditable openhouse artifacts.',
     od: {
       kind: 'scenario',
       taskKind: 'new-generation',
       mode: 'prototype',
       scenario: 'live',
       useCase: {
-        query: 'Create refreshable, auditable OpenDesign artifacts backed by connector or local data.',
+        query: 'Create refreshable, auditable openhouse artifacts backed by connector or local data.',
       },
       context: {
         skills: [{ path: './SKILL.md' }],
@@ -336,9 +336,9 @@ const LIVE_ARTIFACT_IMAGE_TEMPLATE_PLUGIN = {
 };
 
 const AUTHORING_DEFAULT_SCENARIO_INPUTS = {
-  artifactKind: 'OpenDesign plugin',
-  audience: 'OpenDesign plugin authors',
-  topic: 'packaging a reusable workflow as an OpenDesign plugin',
+  artifactKind: 'openhouse plugin',
+  audience: 'openhouse plugin authors',
+  topic: 'packaging a reusable workflow as an openhouse plugin',
 };
 
 const REFLY_DESIGN_SYSTEM = {
@@ -1040,9 +1040,9 @@ describe('HomeView prompt handoff', () => {
     ));
     expect(JSON.parse(String((applyCall?.[1] as RequestInit).body))).toMatchObject({
       inputs: {
-        artifactKind: 'OpenDesign plugin',
-        audience: 'OpenDesign plugin authors',
-        topic: 'packaging a reusable workflow as an OpenDesign plugin',
+        artifactKind: 'openhouse plugin',
+        audience: 'openhouse plugin authors',
+        topic: 'packaging a reusable workflow as an openhouse plugin',
       },
     });
     await waitFor(() => {
@@ -1057,9 +1057,9 @@ describe('HomeView prompt handoff', () => {
       pluginId: 'od-new-generation',
       appliedPluginSnapshotId: 'snap-default',
       pluginInputs: {
-        artifactKind: 'OpenDesign plugin',
-        audience: 'OpenDesign plugin authors',
-        topic: 'packaging a reusable workflow as an OpenDesign plugin',
+        artifactKind: 'openhouse plugin',
+        audience: 'openhouse plugin authors',
+        topic: 'packaging a reusable workflow as an openhouse plugin',
       },
       projectKind: 'other',
     }));

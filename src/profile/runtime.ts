@@ -1,4 +1,4 @@
-/** OpenDesign's one-request JSONL protocol over the 0.3 Harness plugin graph. */
+/** openhouse's one-request JSONL protocol over the 0.3 Harness plugin graph. */
 import { writeFrame } from '../runtime/stdio.ts'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, realpath } from 'node:fs/promises'
@@ -61,7 +61,7 @@ function sendText(send: (frame: object) => void, type: 'text' | 'thinking', text
 
 async function setup(ctx: Context, root: string, selectedProvider: string, images: TurnImages) {
   await installAgentKernel(ctx, {
-    personaPrefix: 'You are a coding and design agent for OpenDesign. Follow the project brief and delivery format in the current user message.',
+    personaPrefix: 'You are a coding and design agent for openhouse. Follow the project brief and delivery format in the current user message.',
     async registerModel(scope) {
       if (selectedProvider === localProvider && local) {
         scope.llm.registerAdapter([localProvider], new LocalOpenAI(local, images))
@@ -115,7 +115,7 @@ export async function execute(command: ExecuteCommand, signal: AbortSignal) {
         throw new Error('本机模型或服务地址已更改，请新建会话。')
       }
       if (!catalog.some(m => m.provider === selected.provider && m.id === selected.id)) {
-        throw new Error('Choose a model from the OpenDesign model list.')
+        throw new Error('Choose a model from the openhouse model list.')
       }
       const selection = {
         provider: selected.provider, model: selected.id,
@@ -147,7 +147,7 @@ export async function execute(command: ExecuteCommand, signal: AbortSignal) {
           await agent.whenIdle()
           if (signal.aborted) return { status: 'cancelled' }
           if (!isLocal && !process.env.DEEPSEEK_API_KEY?.trim()) {
-            throw Object.assign(new Error('请设置 OPEN_HOUSE_DEEPSEEK_API_KEY 后重启 Open House，或选择「本地模板 · 离线」。'), { code: 'MISSING_CREDENTIAL' })
+            throw Object.assign(new Error('请设置 OPEN_HOUSE_DEEPSEEK_API_KEY 后重启 openhouse，或选择「本地模板 · 离线」。'), { code: 'MISSING_CREDENTIAL' })
           }
           if (command.model?.provider === localProvider && command.mcp_servers.length) {
             await registerLocalMcp(ctx, command.mcp_servers, signal)

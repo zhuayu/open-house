@@ -273,7 +273,7 @@ const report = {
   ...data,
 };
 const summary = Object.fromEntries(scopes.map(scope => [scope, data[scope].totals]));
-const md = ['# OpenDesign 与 Open House 源码清单', '',
+const md = ['# OpenDesign 与 openhouse 源码清单', '',
   '在 open-house 根目录运行 `node scripts/inventory.mjs` 可重新生成本文件和 `inventory.json`。上游路径相对于 `../open-design`，当前路径相对于 `design`。', '',
   '**本表只检查静态源码，不代表功能已通过运行验收。**', '',
   '| 范围 | 上游 | 当前 | 一致 | 缺失 | 新增 | 内容变化 |', '|---|---:|---:|---:|---:|---:|---:|'];

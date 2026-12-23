@@ -73,7 +73,7 @@ import { resetCloudSignInTipDismissal } from './CloudSignInTip';
 import { SignOutConfirmDialog } from './SignOutConfirmDialog';
 import { notifyAmrLoginStatusChanged } from './amrLoginPolling';
 import { Icon } from './Icon';
-import { GITHUB_STARS_FALLBACK_LABEL, formatStars, useGithubStars } from './useGithubStars';
+import { GITHUB_REPO_URL as REPO_URL, formatStars, useGithubStars } from './useGithubStars';
 import { PlanWordmark, planBadgeTierForWorkspace } from './PlanWordmark';
 import { MarqueeLabel } from './MarqueeLabel';
 import { RemixIcon } from './RemixIcon';
@@ -149,11 +149,8 @@ const ACCOUNT_MENU_CARD_INSET = 11;
  *  instead of collapsing the menu into a sliver. */
 const ACCOUNT_MENU_MIN_HEIGHT = 200;
 
-const REPO_URL = 'https://github.com/nexu-io/open-design';
 const GITHUB_HELP_URL = `${REPO_URL}/issues/new`;
 const GITHUB_FEATURE_URL = `${REPO_URL}/pulls`;
-const X_URL = 'https://x.com/OpenDesignHQ';
-const CONTACT_EMAIL_URL = 'mailto:support@open-design.ai';
 const externalLinkProps = { target: '_blank', rel: 'noreferrer noopener' } as const;
 
 // Last directory this shell successfully read. `coalescedGet` only collapses
@@ -1179,6 +1176,7 @@ export function EntryTopRightCluster({
   const [logoutBusy,setLogoutBusy] = useState(false);
   const [accountStatus,setAccountStatus] = useState<VelaLoginStatus | null>(null);
   const githubStars = useGithubStars();
+  const githubLabel = githubStars == null ? t('entry.githubStarAria') : `GitHub · ${formatStars(githubStars)} stars`;
   // Signed-in account email for the menu head (#5517 shows it under the
   // display name). The workspace context carries no email, so lazily read the
   // vela login-status projection the first time the menu opens — never on
@@ -1394,8 +1392,8 @@ export function EntryTopRightCluster({
               className="entry-top-right-github"
               href={REPO_URL}
               {...externalLinkProps}
-              aria-label={`GitHub · ${githubStars == null ? GITHUB_STARS_FALLBACK_LABEL : formatStars(githubStars)} stars`}
-              title={`GitHub · ${githubStars == null ? GITHUB_STARS_FALLBACK_LABEL : formatStars(githubStars)} stars`}
+              aria-label={githubLabel}
+              title={githubLabel}
               data-testid="entry-top-right-github"
               onClick={() => trackAccountAction('github')}
             >
@@ -1404,7 +1402,7 @@ export function EntryTopRightCluster({
                   equal box heights drew an optically smaller mark. 15 puts the
                   two drawn glyphs on the same ~12.5px height. */}
               <Icon name="github-filled" size={15} />
-              <span>{githubStars == null ? GITHUB_STARS_FALLBACK_LABEL : formatStars(githubStars)}</span>
+              <span>{githubStars == null ? 'GitHub' : formatStars(githubStars)}</span>
             </a>
           ) : null}
           {inviteSlot}
@@ -1859,43 +1857,7 @@ export function WorkspaceTopRightAccountCluster({
   );
 }
 
-/**
- * Community/contact links pinned to the bottom of the nav rail.
- *
- * All three labels are translated and surface through the shared
- * `.od-tooltip` layer. Analytics keeps reporting these
- * under `area: 'account_menu'` so the existing funnel stays comparable across
- * the move out of that menu.
- */
-/** X's own mark (inline SVG — it is not in the Remix set the Icon component
- *  draws from). Sized like its Discord / mail neighbours; the colour rides
- *  the link so hover moves all three together. */
-function XMark({ size }: { size: number }) {
-  return (
-    <svg
-      className="entry-nav-rail__menu-x"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="currentColor"
-      aria-hidden
-      focusable="false"
-    >
-      <path d="M10.4883 14.651L15.25 21H22.25L14.3917 10.5223L20.9308 3H18.2808L13.1643 8.88578L8.75 3H1.75L9.26086 13.0145L2.31915 21H4.96917L10.4883 14.651ZM16.25 19L5.75 5H7.75L18.25 19H16.25Z" />
-    </svg>
-  );
-}
-
-/**
- * Community / contact links (Discord / X / mail), icon only (OPEND-3180).
- *
- * One row, two homes: the signed-in account dock stacks it directly above
- * the identity row, and the signed-out rail renders the same row in its local
- * dock. The glyph is all a sighted user sees — the name lives on
- * `aria-label` and rides the shared `.od-tooltip` layer on hover, so the icon
- * still explains itself without a label beside it.
- */
+/** Icon-only links shared by the signed-in account and local docks. */
 function RailSocialRow({
   page,
   dimensions,
@@ -1916,8 +1878,8 @@ function RailSocialRow({
   // than naming the destination.
   const community = communityPresentation(locale, t);
   const communityLabel = community.aria;
-  const xLabel = t('entry.xAria');
-  const mailLabel = t('entry.mailAria');
+  const githubLabel = t('entry.githubStarAria');
+  const helpLabel = t('entry.accountGithubHelp');
   const btnClass = 'entry-nav-rail__menu-social-btn od-tooltip';
   const hint = (label: string) => ({
     'data-tooltip': label,
@@ -1950,22 +1912,23 @@ function RailSocialRow({
       </a>
       <a
         className={btnClass}
-        href={X_URL}
+        href={REPO_URL}
         {...externalLinkProps}
-        aria-label={xLabel}
-        {...hint(xLabel)}
-        onClick={() => track('twitter')}
+        aria-label={githubLabel}
+        {...hint(githubLabel)}
+        onClick={() => track('github')}
       >
-        <XMark size={glyph} />
+        <Icon name="github-filled" size={glyph} />
       </a>
       <a
         className={btnClass}
-        href={CONTACT_EMAIL_URL}
-        aria-label={mailLabel}
-        {...hint(mailLabel)}
-        onClick={() => track('email')}
+        href={GITHUB_HELP_URL}
+        {...externalLinkProps}
+        aria-label={helpLabel}
+        {...hint(helpLabel)}
+        onClick={() => track('github_help')}
       >
-        <Icon name="mail" size={glyph} />
+        <Icon name="comment" size={glyph} />
       </a>
     </div>
   );

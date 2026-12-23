@@ -3,7 +3,7 @@
   "id": "clean",
   "name": "Clean",
   "category": "Modern & Minimal",
-  "description": "Bundled OpenDesign package for Clean, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "description": "Bundled openhouse package for Clean, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "source": {
     "type": "bundled",
     "origin": "OpenDesign curated bundled fixture"

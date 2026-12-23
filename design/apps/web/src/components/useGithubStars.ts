@@ -6,13 +6,12 @@
 // the renderer.
 
 import { useEffect, useState } from 'react';
-import type { OpenDesignGithubRepoResponse } from '@open-design/contracts';
+import { OPEN_DESIGN_GITHUB_REPO_URL, type OpenDesignGithubRepoResponse } from '@open-design/contracts';
 
 const API = '/api/github/open-design';
-const REPO = 'https://github.com/nexu-io/open-design';
-const LS_KEY = 'open-design:gh-stars';
-const FAILURE_LS_KEY = 'open-design:gh-stars:last-failure';
-export const GITHUB_STARS_FALLBACK_LABEL = '40K+';
+// The former cache contains star counts for a different repository.
+const LS_KEY = `open-design:gh-stars:${OPEN_DESIGN_GITHUB_REPO_URL}`;
+const FAILURE_LS_KEY = `${LS_KEY}:last-failure`;
 
 // One-hour soft cache — long enough to dodge GitHub's 60/hr
 // unauthenticated quota when the same user reopens the app several
@@ -95,7 +94,7 @@ export function formatStars(count: number): string {
   return `${(count / 1000).toFixed(1).replace(/\.0$/, '')}K`;
 }
 
-export const GITHUB_REPO_URL = REPO;
+export const GITHUB_REPO_URL = OPEN_DESIGN_GITHUB_REPO_URL;
 
 export function useGithubStars(): number | null {
   const [count, setCount] = useState<number | null>(() => {

@@ -61,7 +61,7 @@ import { promisify } from 'node:util';
 import { Agent as UndiciAgent } from 'undici';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
 import { load as loadHtml } from 'cheerio';
-import { SETTINGS_MEDIA_PROVIDERS_PATH } from '@open-design/contracts';
+import { OPEN_DESIGN_GITHUB_REPO_URL, SETTINGS_MEDIA_PROVIDERS_PATH } from '@open-design/contracts';
 import {
   findRealTagOffset,
   HTML_TAG_PATTERNS,
@@ -441,7 +441,7 @@ export async function generateMedia(args: {
       def = {
         id: model,
         label: model,
-        hint: 'OpenDesign Cloud',
+        hint: 'Vela Cloud',
         provider: 'vela',
         caps: surface === 'image' ? ['t2i', 'i2i'] : ['t2v', 'i2v'],
       };
@@ -1692,7 +1692,7 @@ async function renderVolcengineImage(ctx: MediaContext, credentials: ProviderCon
 async function renderGrokImage(ctx: MediaContext, credentials: ProviderConfig): Promise<RenderResult> {
   if (!credentials.apiKey) {
     throw new Error(
-      `no xAI credentials — sign in with your SuperGrok subscription (in OD or via \`hermes auth add xai-oauth\`), set XAI_API_KEY, or configure a key in ${SETTINGS_MEDIA_PROVIDERS_PATH}`,
+      `no xAI credentials — sign in with your SuperGrok subscription (in openhouse or via \`hermes auth add xai-oauth\`), set XAI_API_KEY, or configure a key in ${SETTINGS_MEDIA_PROVIDERS_PATH}`,
     );
   }
   const baseUrl = (credentials.baseUrl || 'https://api.x.ai/v1').replace(/\/$/, '');
@@ -1939,8 +1939,8 @@ async function renderOpenRouterImage(
     headers: {
       'authorization': `Bearer ${credentials.apiKey}`,
       'content-type': 'application/json',
-      'HTTP-Referer': 'https://opendesign.dev',
-      'X-Title': 'OpenDesign',
+      'HTTP-Referer': OPEN_DESIGN_GITHUB_REPO_URL,
+      'X-Title': 'openhouse',
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(Math.max(OPENAI_IMAGE_HEADERS_TIMEOUT_MS, OPENAI_IMAGE_BODY_TIMEOUT_MS)),
@@ -2099,8 +2099,8 @@ async function renderOpenRouterVideo(
       'content-type': 'application/json',
       // OpenRouter attribution headers per
       // https://openrouter.ai/docs/app-attribution
-      'HTTP-Referer': 'https://opendesign.dev',
-      'X-Title': 'OpenDesign',
+      'HTTP-Referer': OPEN_DESIGN_GITHUB_REPO_URL,
+      'X-Title': 'openhouse',
     },
     body: JSON.stringify(body),
   }));
@@ -2155,8 +2155,8 @@ async function renderOpenRouterVideo(
     const pollResp = await fetch(pollingUrl, withMediaRequestInit(ctx, {
       headers: {
         'authorization': `Bearer ${credentials.apiKey}`,
-        'HTTP-Referer': 'https://opendesign.dev',
-        'X-Title': 'OpenDesign',
+        'HTTP-Referer': OPEN_DESIGN_GITHUB_REPO_URL,
+        'X-Title': 'openhouse',
       },
     }));
     const pollText = await pollResp.text();
@@ -2382,7 +2382,7 @@ async function renderLeonardoImage(ctx: MediaContext, credentials: ProviderConfi
 async function renderGrokVideo(ctx: MediaContext, credentials: ProviderConfig, onProgress?: ProgressFn): Promise<RenderResult> {
   if (!credentials.apiKey) {
     throw new Error(
-      `no xAI credentials — sign in with your SuperGrok subscription (in OD or via \`hermes auth add xai-oauth\`), set XAI_API_KEY, or configure a key in ${SETTINGS_MEDIA_PROVIDERS_PATH}`,
+      `no xAI credentials — sign in with your SuperGrok subscription (in openhouse or via \`hermes auth add xai-oauth\`), set XAI_API_KEY, or configure a key in ${SETTINGS_MEDIA_PROVIDERS_PATH}`,
     );
   }
   const baseUrl = (credentials.baseUrl || 'https://api.x.ai/v1').replace(/\/$/, '');
@@ -2547,7 +2547,7 @@ const XAI_TTS_DEFAULT_LANGUAGE = 'en';
 async function renderXAITTS(ctx: MediaContext, credentials: ProviderConfig): Promise<RenderResult> {
   if (!credentials.apiKey) {
     throw new Error(
-      `no xAI credentials — sign in with your SuperGrok subscription (in OD or via \`hermes auth add xai-oauth\`), set XAI_API_KEY, or configure a key in ${SETTINGS_MEDIA_PROVIDERS_PATH}`,
+      `no xAI credentials — sign in with your SuperGrok subscription (in openhouse or via \`hermes auth add xai-oauth\`), set XAI_API_KEY, or configure a key in ${SETTINGS_MEDIA_PROVIDERS_PATH}`,
     );
   }
   const baseUrl = (credentials.baseUrl || XAI_TTS_DEFAULT_BASE_URL).replace(
@@ -3977,7 +3977,7 @@ async function renderHyperFrames(
       );
     } else {
       throw new Error(
-        'Open Design desktop frame renderer is unavailable. Open or upgrade the desktop client and try again.',
+        'openhouse desktop frame renderer is unavailable. Open or upgrade the desktop client and try again.',
       );
     }
     if (motionExport) await assertMotionExport(tmpOutput, motionExport);

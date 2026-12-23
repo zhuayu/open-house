@@ -25,7 +25,8 @@ describe('image model defaults', () => {
     expect(findMediaModel('gpt-image-2')?.provider).toBe('openai');
   });
 
-  it('registers all nine OpenDesign Cloud (Vela) image models', () => {
+  it('registers all nine Vela Cloud image models', () => {
+    expect(MEDIA_PROVIDERS.find((provider) => provider.id === 'vela')?.label).toBe('Vela Cloud');
     const velaImageIds = IMAGE_MODELS
       .filter((model) => model.provider === 'vela')
       .map((model) => model.id);

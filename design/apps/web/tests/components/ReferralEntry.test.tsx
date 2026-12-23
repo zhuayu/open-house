@@ -66,7 +66,7 @@ it.each(LOCALES.filter(locale => locale !== 'en'))('OPEND-4676/4677 provides tra
  render(<I18nProvider initial={locale}><ReferralEntryProvider accountId="localized" profile="local"><ReferralEntry /></ReferralEntryProvider></I18nProvider>);
  const entry = await screen.findByTestId('referral-entry');
  const [title, subtitle] = getReferralEntryCopy(locale);
- expect(title).not.toBe('Share OpenDesign');
+ expect(title).not.toBe('Share Vela Cloud');
  expect(subtitle).not.toBe('Earn reset cards');
  expect(entry.textContent).toContain(title);
  fireEvent.click(entry);

@@ -3184,10 +3184,7 @@ body[data-web-modal-scroll-lock] .entry-main--scroll {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
-.entry-blank__mark-line--cursor {
-  stroke-width: 0.7;
-}
-/* Hovering the mark replays a draw-on demo (outline → circle → cursor).
+/* Hovering the mark replays a draw-on demo (roof → walls → doorway).
    It settles at the resting frame; nothing about the mark persists changed. */
 @media (prefers-reduced-motion: no-preference) {
   .entry-blank__mark:hover .entry-blank__mark-line {

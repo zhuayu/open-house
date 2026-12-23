@@ -1,3 +1,4 @@
+import { OPEN_DESIGN_GITHUB_REPO_URL } from '@open-design/contracts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { OpenDesignHostUpdaterStatusSnapshot } from '@open-design/host';
 
@@ -28,7 +29,7 @@ import {
 } from '../lib/updater';
 import styles from './UpdateDialog.module.css';
 
-const RELEASES_URL = 'https://github.com/nexu-io/open-design/releases';
+const RELEASES_URL = `${OPEN_DESIGN_GITHUB_REPO_URL}/releases`;
 const MENU_SOURCE = 'mac-app-menu';
 
 function withEllipsis(value: string): string {

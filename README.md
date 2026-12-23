@@ -1,12 +1,12 @@
-# Open House
+# openhouse
 
-在一个项目里把需求做成可预览的页面，继续对话改稿，再导出交付。Open House 用 [DeepSeek Harness](harness/README.md) 管理工作台挂载、桌面生命周期和 Agent 任务，沿用 [OpenDesign](design/README.md) 的产品界面、项目、对话和设计资源。Electron 与浏览器使用同一个工作台。
+在一个项目里把需求做成可预览的页面，继续对话改稿，再导出交付。openhouse 用 [DeepSeek Harness](harness/README.md) 管理工作台挂载、桌面生命周期和 Agent 任务，沿用[工作台](design/README.md)的产品界面、项目、对话和设计资源。Electron 与浏览器使用同一个工作台。
 
 **第一次体验可以不用模型账号。** 内置离线模板能做出第一份 HTML。要让 Agent 理解复杂需求、读取插件资源或修改已有代码，可以切换到 Codex、Claude Code、支持工具调用的本机模型或 DeepSeek 官方模型。
 
 [快速开始](#快速开始) · [使用指南](docs/usage.md) · [开发与测试](docs/development.md) · [架构图](docs/architecture.md) · [让 Agent 操作工作台](docs/agents.md) · [给代码 Agent 的入口](AGENTS.md)
 
-![Open House 工作区，左侧为 Codex 对话和交付文件，右侧为月港书会的网页预览](docs/images/studio.png)
+![openhouse 工作区，左侧为 Codex 对话和交付文件，右侧为月港书会的网页预览](docs/images/studio.png)
 
 ## 可以做什么
 
@@ -50,9 +50,9 @@ npm run build
 | 检查状态 | `npm run status` | 核对服务和端口 |
 | 停止或切换入口 | `npm stop` | 等服务停止，再启动所需模式 |
 
-两种入口共享项目和端口。下次使用直接启动即可。macOS 构建完成后也可以双击 [Open House.command](Open%20House.command)。
+两种入口共享项目和端口。下次使用直接启动即可。macOS 构建完成后也可以双击 [openhouse.command](openhouse.command)。
 
-**已经有另一份 Open House 正在运行？** 多个工作副本默认使用同一个进程命名空间。请在新终端先按[第二份副本的启动方法](docs/agents.md#在第二份副本中验收)设置独立测试 ID，再执行启动、状态和停止命令。这样可以在 17574 端口验收，无需关闭日常窗口。
+**已经有另一份 openhouse 正在运行？** 多个工作副本默认使用同一个进程命名空间。请在新终端先按[第二份副本的启动方法](docs/agents.md#在第二份副本中验收)设置独立测试 ID，再执行启动、状态和停止命令。这样可以在 17574 端口验收，无需关闭日常窗口。
 
 ### 3. 用两句话验证改稿和恢复
 
@@ -69,7 +69,7 @@ npm run build
 <details>
 <summary>查看首页、输入框和工作目录入口</summary>
 
-![Open House 首页，中央是创作输入框，下方可选工作目录和项目类型](docs/images/home.png)
+![openhouse 首页，中央是创作输入框，下方可选工作目录和项目类型](docs/images/home.png)
 
 </details>
 

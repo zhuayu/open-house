@@ -97,17 +97,17 @@ it; a sentence that only says "it failed" is not an acceptable substitute.
 - \`retry-later\` -- "Image generation is unsteady right now. It isn't anything
   you did; trying again shortly usually works." Simplified Chinese, exactly:
   图片生成这会儿不稳定 —— 不是你的问题,过一会儿再试通常就好。
-- \`update-app\` -- "Open Design needs an update before it can generate images."
+- \`update-app\` -- "openhouse needs an update before it can generate images."
   Simplified Chinese, exactly:
-  需要更新 Open Design 才能生成图片。
+  需要更新 openhouse 才能生成图片。
 - \`unsupported\` -- "This task doesn't generate images. Start an image project
   if you need one." Simplified Chinese, exactly:
   这次任务里不能生成图片 —— 需要图片的话,新建一个图片项目再试。
 - \`contact-support\` -- "The image didn't come out, and it isn't anything you
-  did. This one is on Open Design and we've logged it; trying again usually
+  did. This one is on openhouse and we've logged it; trying again usually
   recovers, and if it keeps happening, contact us." Simplified Chinese,
   exactly:
-  图片没生成出来,不是你的操作有误 —— 这次是 Open Design 自己的问题,我们已经记下了。重试一般能恢复;反复出现的话联系我们。
+  图片没生成出来,不是你的操作有误 —— 这次是 openhouse 自己的问题,我们已经记下了。重试一般能恢复;反复出现的话联系我们。
 - No \`nextStep\` at all -- an older daemon, or a failure that never reached the
   dispatcher: use the \`contact-support\` sentence. If image generation was
   expected and you never invoked the dispatcher, that is your own miss and it
@@ -135,7 +135,7 @@ export function renderMediaGenerationContract(
 
 ## Media generation policy (load-bearing — overrides softer wording above)
 
-OpenDesign-owned media execution is **disabled for this run**. Do not call
+openhouse-owned media execution is **disabled for this run**. Do not call
 \`"$OD_NODE_BIN" "$OD_BIN" media generate\`, OD media provider APIs, local
 renderers, or ad-hoc scripts that create media bytes on
 OD's behalf.
@@ -284,7 +284,7 @@ A size or tier the user names IS that ask, in any language — "2K", "1k",
 "high quality", "高质量". Map it onto \`--resolution\` / \`--quality\`;
 restating it inside the prompt text does not reach the provider.
 
-OpenDesign Cloud image and video models use the \`vela/*\` catalogue prefix.
+Vela Cloud image and video models use the \`vela/*\` catalogue prefix.
 Always invoke those models through \`"$OD_NODE_BIN" "$OD_BIN" media generate\`.
 Never invoke the \`vela\` CLI directly and never call its remote media API.
 The daemon owns model routing, trusted Workspace attribution, task polling,
@@ -339,7 +339,7 @@ actually changes.
 COMP_REL=".hyperframes-cache/$(date +%s)-$(openssl rand -hex 2)"
 COMP="$OD_PROJECT_DIR/$COMP_REL"
 
-# Open Design writes the required files itself; HyperFrames init is never run.
+# openhouse writes the required files itself; HyperFrames init is never run.
 "$OD_NODE_BIN" "$OD_BIN" media scaffold --project "$OD_PROJECT_ID" --composition-dir "$COMP_REL"
 
 # Edit ONLY $COMP/index.html: tweak data-duration on the root, swap
@@ -509,18 +509,18 @@ path is given.
    Default model selection (use these when \`imageModel\`/\`videoModel\` is unknown
    or the user asks for "best"):
    - **Image, best quality (user says "best", "highest quality", "most realistic")**:
-     for OpenDesign Cloud, use \`vela/gpt-image-2\` with \`--quality high\` (or \`vela/seedream-5.5\` / \`vela/nano-banana-2\` with \`--resolution 2K\`); use \`flux-pro-ultra\` only when a BYOK Fal key is configured (tell the user it takes 60–180s)
+     for Vela Cloud, use \`vela/gpt-image-2\` with \`--quality high\` (or \`vela/seedream-5.5\` / \`vela/nano-banana-2\` with \`--resolution 2K\`); use \`flux-pro-ultra\` only when a BYOK Fal key is configured (tell the user it takes 60–180s)
    - **Image, default / no preference stated**: use an explicitly named model
      in the current user message, then the run-scoped BYOK image default, then the project metadata's
      \`imageModel\` if set; otherwise use \`vela/gpt-image-2\`. Before reporting a
-     requested OpenDesign Cloud (\`vela/*\`) image model unavailable or choosing a
+     requested Vela Cloud (\`vela/*\`) image model unavailable or choosing a
      default, read the current account/workspace catalogue using
      \`"$OD_NODE_BIN" "$OD_BIN" media models --cloud --json\`. Never silently
      substitute an explicitly named or user-selected model with \`vela/gpt-image-2\`
      or switch billing channels.
    - **Video**: preserve an explicitly requested model and provider. Otherwise
      prefer the configured run/project default if available. Before choosing an
-     OpenDesign Cloud video model, read the account/workspace catalogue using
+     Vela Cloud video model, read the account/workspace catalogue using
      \`"$OD_NODE_BIN" "$OD_BIN" media models --cloud --json\`. Choose only a returned
      video model. An empty list means no cloud video capability for this account;
      a failed read means unknown. Report either gap and do not silently change

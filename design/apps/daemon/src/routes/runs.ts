@@ -2795,7 +2795,7 @@ export function registerRunRoutes(app: Express, ctx: RegisterRunRoutesDeps) {
         res,
         409,
         'RUN_NOT_RECHARGE_RESUMABLE',
-        'Only a failed OpenDesign Cloud run waiting for recharge can be resumed with the same request',
+        'Only a failed Vela Cloud run waiting for recharge can be resumed with the same request',
       );
     }
     if (preparedRun.kind === 'assistant_claim_conflict') {

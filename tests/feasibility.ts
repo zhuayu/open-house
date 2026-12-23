@@ -51,7 +51,7 @@ test('Harness AgentLoop → OpenDesign artifact stream → project preview after
     ctx.on('agent/assistant-stream', ({frame}) => {
       if (frame.type === 'chunk' && frame.chunk.type === 'text-delta') events.push(...parser.feed(frame.chunk.text))
     })
-    await agent.followup(createUserMessage({content:[{type:'text',text:'Open House Studio'}],source:{kind:'user'}}))
+    await agent.followup(createUserMessage({content:[{type:'text',text:'openhouse Studio'}],source:{kind:'user'}}))
     await agent.whenIdle()
     const log = agent.session.snapshotEvents()
     const end = log.findLast(e=>e.type==='turn/end')
@@ -70,7 +70,7 @@ test('Harness AgentLoop → OpenDesign artifact stream → project preview after
   try {
     const stored = (await restarted.db.loadAll()).tables.projects.studio
     const html = await readFile(join(root,stored.path),'utf8')
-    assert.match(html,/<title>Open House Studio/)
+    assert.match(html,/<title>openhouse Studio/)
     assert.ok(stored.events.some(e=>e.type==='user/message'))
   } finally {
     await restarted.ctx.fiber.dispose()

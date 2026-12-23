@@ -1,5 +1,5 @@
 #!/bin/sh
-# OpenDesign runs the selected agent in the project's working directory.
+# openhouse runs the selected agent in the project's working directory.
 set -eu
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 runtime="$root/.local/node-v24.22.3-darwin-arm64/bin/node"

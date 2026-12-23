@@ -6,12 +6,25 @@ import {
 } from '../src/api/social-share';
 
 describe('social-share contract', () => {
-  it('builds OpenDesign repository share targets', () => {
+  it('uses the openhouse repository for default shares without changing the target kind', () => {
+    const repo = buildSocialSharePayload({ kind: 'open-design-repo' });
+    expect(repo).toMatchObject({
+      kind: 'open-design-repo',
+      title: 'openhouse',
+      url: 'https://github.com/zhuayu/open-house',
+    });
+    const project = buildSocialSharePayload({ kind: 'project-html' });
+    expect(project.title).toBe('openhouse project');
+    expect(project.copyText).toContain('built with openhouse');
+    expect(project.copyText).toContain(repo.url);
+  });
+
+  it('builds openhouse repository share targets', () => {
     const payload = buildSocialSharePayload({
       kind: 'open-design-repo',
       locale: 'zh-CN',
-      title: 'OpenDesign GitHub',
-      text: '推荐 OpenDesign',
+      title: 'openhouse GitHub',
+      text: '推荐 openhouse',
     });
 
     expect(payload.url).toBe(OPEN_DESIGN_GITHUB_REPO_URL);
@@ -26,7 +39,7 @@ describe('social-share contract', () => {
       locale: 'en',
       url: 'https://example.com/open-design-demo',
       title: 'Demo',
-      text: `Built with OpenDesign. Repo: ${OPEN_DESIGN_GITHUB_REPO_URL}`,
+      text: `Built with openhouse. Repo: ${OPEN_DESIGN_GITHUB_REPO_URL}`,
       copyText: `Demo\nhttps://example.com/open-design-demo\n${OPEN_DESIGN_GITHUB_REPO_URL}`,
     });
 

@@ -297,7 +297,7 @@ exit "\${FAKE_OPENCODE_EXIT:-0}"
     expect(res.status).toBe(0);
     expect(res.stdout).toContain('ARG=run');
     expect(res.stderr).toContain(
-      'OpenDesign: could not initialize isolated macOS session keychain',
+      'openhouse: could not initialize isolated macOS session keychain',
     );
   });
 

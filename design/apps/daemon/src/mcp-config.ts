@@ -597,7 +597,7 @@ export const MCP_TEMPLATES: McpTemplate[] = [
     id: 'higgsfield-openclaw',
     label: 'Higgsfield (OpenClaw)',
     description:
-      'Image and video generation MCP from higgsfield.ai. Exposes Soul, Nano Banana, Flux, Kling, Veo, Seedance, and 25+ other models. Endpoint is streamable HTTP at /mcp; click "Connect" after saving — OpenDesign completes OAuth and stores the token server-side, so no terminal step is needed and the connection survives across chat turns and cloud deployments.',
+      'Image and video generation MCP from higgsfield.ai. Exposes Soul, Nano Banana, Flux, Kling, Veo, Seedance, and 25+ other models. Endpoint is streamable HTTP at /mcp; click "Connect" after saving — openhouse completes OAuth and stores the token server-side, so no terminal step is needed and the connection survives across chat turns and cloud deployments.',
     transport: 'http',
     authMode: 'oauth',
     category: 'image-generation',
@@ -1154,7 +1154,7 @@ export const MCP_TEMPLATES: McpTemplate[] = [
     category: 'publishing',
     homepage: 'https://ogforge.dev/',
     example:
-      'Generate a 1200×630 dark-theme OG image titled "OpenDesign 1.0" with a subtitle "Design with agents", with a Lucide "sparkles" icon.',
+      'Generate a 1200×630 dark-theme OG image titled "openhouse" with a subtitle "Design with agents", with a Lucide "sparkles" icon.',
     command: 'npx',
     args: ['-y', 'ogforge-api'],
   },
@@ -1167,7 +1167,7 @@ export const MCP_TEMPLATES: McpTemplate[] = [
     category: 'publishing',
     homepage: 'https://qrmcp.dev/',
     example:
-      'Generate a brand-orange (#FF5722) QR code pointing to https://opendesign.app, with our logo at /absolute/path/to/logo.png embedded in the center.',
+      'Generate a brand-orange (#FF5722) QR code pointing to https://example.com, with our logo at /absolute/path/to/logo.png embedded in the center.',
     command: 'npx',
     args: ['-y', 'qr-mcp'],
   },
@@ -1211,7 +1211,7 @@ export const MCP_TEMPLATES: McpTemplate[] = [
     id: 'filesystem',
     label: 'Filesystem',
     description:
-      'Read, write and list files in a sandboxed directory. Useful for letting the agent operate on a folder outside your OpenDesign project.',
+      'Read, write and list files in a sandboxed directory. Useful for letting the agent operate on a folder outside your openhouse project.',
     transport: 'stdio',
     category: 'utilities',
     homepage: 'https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem',

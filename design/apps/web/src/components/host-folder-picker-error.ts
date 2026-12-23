@@ -12,7 +12,7 @@ import {
 export function hostFolderPickerErrorMessage(result: OpenDesignHostPickWorkingDirResult): string {
   const reason = 'reason' in result ? result.reason : 'host unavailable';
   const advice = isHostPickWorkingDirUnsupported(result)
-    ? 'Please update OpenDesign and try again.'
+    ? 'Please update openhouse and try again.'
     : 'Please try again.';
   return `Couldn't open the folder picker (${reason}). ${advice}`;
 }

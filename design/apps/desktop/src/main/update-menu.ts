@@ -22,7 +22,7 @@ export const DEFAULT_DESKTOP_UPDATE_MENU_LABELS: DesktopUpdateMenuLabels = Objec
   downloading: "Downloading Update…",
   install: "Install Update…",
   installing: "Installing Update…",
-  restart: "Restart to Update OpenDesign…",
+  restart: "Restart to Update openhouse…",
 });
 
 export const JA_DESKTOP_UPDATE_MENU_LABELS: DesktopUpdateMenuLabels = Object.freeze({
@@ -31,7 +31,7 @@ export const JA_DESKTOP_UPDATE_MENU_LABELS: DesktopUpdateMenuLabels = Object.fre
   downloading: "アップデートをダウンロード中…",
   install: "アップデートをインストール…",
   installing: "アップデートをインストール中…",
-  restart: "再起動して OpenDesign を更新…",
+  restart: "再起動して openhouse を更新…",
 });
 
 export function resolveDesktopUpdateMenuLabelsForLocale(

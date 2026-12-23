@@ -58,12 +58,12 @@ export function buildMcpInstallPayload(
   const hints: string[] = [];
   if (!inputs.cliExists) {
     hints.push(
-      `OpenDesign CLI entry is missing at ${inputs.cliPath}. Rebuild the daemon or packaged app and refresh.`,
+      `openhouse CLI entry is missing at ${inputs.cliPath}. Rebuild the daemon or packaged app and refresh.`,
     );
   }
   if (!inputs.nodeExists) {
     hints.push(
-      `Node-compatible runtime at ${inputs.execPath} no longer exists. Reinstall OpenDesign or Node and restart the daemon.`,
+      `Node-compatible runtime at ${inputs.execPath} no longer exists. Reinstall openhouse or Node and restart the daemon.`,
     );
   }
   // Pin OD_DATA_DIR to the daemon's resolved data root so the spawned

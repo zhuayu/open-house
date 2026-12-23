@@ -1,8 +1,9 @@
 import type { Express } from 'express';
-import type {
-  OpenDesignDiscordPresenceResponse,
-  OpenDesignGithubLatestReleaseResponse,
-  OpenDesignGithubRepoResponse,
+import {
+  OPEN_DESIGN_GITHUB_REPO,
+  type OpenDesignDiscordPresenceResponse,
+  type OpenDesignGithubLatestReleaseResponse,
+  type OpenDesignGithubRepoResponse,
 } from '@open-design/contracts';
 import type { RouteDeps } from '../server-context.js';
 import {
@@ -28,7 +29,7 @@ export function registerOpenDesignPublicMetadataRoutes(
     try {
       const stats = await openDesignPublicMetadata.readGithubRepoStats();
       const payload: OpenDesignGithubRepoResponse = {
-        repo: 'nexu-io/open-design',
+        repo: OPEN_DESIGN_GITHUB_REPO,
         stargazers_count: stats.stargazersCount,
         fetchedAt: stats.fetchedAt,
         stale: stats.stale,
@@ -43,7 +44,7 @@ export function registerOpenDesignPublicMetadataRoutes(
     try {
       const release = await openDesignPublicMetadata.readLatestReleaseInfo();
       const payload: OpenDesignGithubLatestReleaseResponse = {
-        repo: 'nexu-io/open-design',
+        repo: OPEN_DESIGN_GITHUB_REPO,
         tag_name: release.tagName,
         html_url: release.htmlUrl,
         fetchedAt: release.fetchedAt,

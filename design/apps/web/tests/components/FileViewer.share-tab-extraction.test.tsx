@@ -188,7 +188,7 @@ async function openSharePanel(
 describe('Z11a · ShareTab 搬动前的 DOM 基线', () => {
   it('个人工作区:分享面板提示登录后创建链接', async () => {
     const panel = await openSharePanel(null);
-    expect(panel).toHaveTextContent('Sign in to Open Design to create a share link and invite others to view and comment.');
+    expect(panel).toHaveTextContent('Sign in to Vela Cloud to create a share link and invite others to view and comment.');
     expect(within(panel).getByRole('button', { name: 'Sign in to share' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Share', level: 2 })).toBeVisible();
   });
@@ -325,7 +325,7 @@ describe('G4 · retired HTML publishing section label', () => {
     if (origin === 'toolbar') fireEvent.click(toolbarAction('Share'));
     const publish = await screen.findByRole('menuitem', { name: /Generate and copy link/i });
     // Actual English rendering of fileViewer.shareMenuPublishViaOd, not a mocked t().
-    expect(screen.queryByText('QUICK SHARE · OPENDESIGN')).toBeNull();
+    expect(screen.queryByText('QUICK SHARE · Vela Cloud')).toBeNull();
     expect(document.querySelectorAll('.chrome-unified-panel--share')).toHaveLength(1);
     if (origin === 'artifact-card') {
       expect(document.querySelector('[data-artifact-anchor="g4-card"]')).not.toBeNull();
@@ -373,7 +373,7 @@ describe('G4 · retired HTML publishing section label', () => {
     expect(screen.getByText('Visibility in workspace')).toBeVisible();
     expect(panel.querySelector('.chrome-access-trigger')).not.toBeNull();
     expect(panel.querySelector('input')).toBeNull();
-    expect(screen.queryByText('QUICK SHARE · OPENDESIGN')).toBeNull();
+    expect(screen.queryByText('QUICK SHARE · Vela Cloud')).toBeNull();
     expect(stop).toBeEnabled();
     const copy = screen.getByRole('button', { name: /copy share link/i });
     expect(copy).toBeEnabled();

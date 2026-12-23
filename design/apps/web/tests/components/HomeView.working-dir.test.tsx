@@ -77,7 +77,7 @@ describe('HomeView working-dir picker host fallback', () => {
       expect(screen.getByText(/Couldn't open the folder picker/i)).toBeTruthy();
     });
     // A host build without the picker can only be fixed by updating.
-    expect(screen.getByText(/Please update OpenDesign and try again\./)).toBeTruthy();
+    expect(screen.getByText(/Please update openhouse and try again\./)).toBeTruthy();
     expect(mockedOpenFolderDialog).not.toHaveBeenCalled();
   });
 
@@ -97,7 +97,7 @@ describe('HomeView working-dir picker host fallback', () => {
       expect(screen.getByText(/Couldn't open the folder picker/i)).toBeTruthy();
     });
     expect(screen.getByText(/\. Please try again\./)).toBeTruthy();
-    expect(screen.queryByText(/Please update OpenDesign/)).toBeNull();
+    expect(screen.queryByText(/Please update openhouse/)).toBeNull();
     expect(mockedOpenFolderDialog).not.toHaveBeenCalled();
   });
 

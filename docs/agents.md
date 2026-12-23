@@ -1,4 +1,4 @@
-# 让 Agent 操作 Open House
+# 让 Agent 操作 openhouse
 
 [返回首页](../README.md) · [代码 Agent 入口](../AGENTS.md) · [桌面操作指南](usage.md) · [运行架构](architecture.md)
 
@@ -8,7 +8,7 @@
 
 以下提示可用于已经构建的工作副本。
 
-> 先读 AGENTS.md 和 docs/agents.md。确认当前目录是 Open House，运行默认的 first-project 示例。用离线模板生成两版书店首页，核对对话、两份预览与清理结果。保留现有项目、模型配置和 CLI 登录状态。只报告实际验证过的项目。如失败，给出失败步骤、可复现命令和脱敏错误。
+> 先读 AGENTS.md 和 docs/agents.md。确认当前目录是 openhouse，运行默认的 first-project 示例。用离线模板生成两版书店首页，核对对话、两份预览与清理结果。保留现有项目、模型配置和 CLI 登录状态。只报告实际验证过的项目。如失败，给出失败步骤、可复现命令和脱敏错误。
 
 ### 验证真实工作台
 

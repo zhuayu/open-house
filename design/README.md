@@ -1,4 +1,4 @@
-# Open House 产品层
+# openhouse 产品层
 
 本目录基于 [OpenDesign](https://github.com/nexu-io/open-design) 0.27.4，保留 [Apache-2.0 许可](LICENSE)。启动、安装与备份请看[仓库首页](../README.md)。所有命令均从仓库根目录执行。
 

@@ -25,8 +25,8 @@
     "mode": "prototype",
     "useCase": {
       "query": {
-        "en": "Create a compact status card that explains how a community OpenDesign plugin flows from Available to Installed.",
-        "zh-CN": "创建一个紧凑状态卡片，说明社区 OpenDesign 插件如何从 Available 安装到 Installed。"
+        "en": "Create a compact status card that explains how a community openhouse plugin flows from Available to Installed.",
+        "zh-CN": "创建一个紧凑状态卡片，说明社区 openhouse 插件如何从 Available 安装到 Installed。"
       }
     },
     "capabilities": [

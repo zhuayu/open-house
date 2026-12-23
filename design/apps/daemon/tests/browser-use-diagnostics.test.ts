@@ -22,9 +22,10 @@ afterEach(async () => {
 });
 
 describe('browser use diagnostics', () => {
-  it('detects Browser Use prompts from the OpenDesign Browser menu', () => {
+  it('detects Browser Use prompts from current and legacy Browser menus', () => {
     expect(isBrowserUseRequested('hello')).toBe(false);
     expect(isBrowserUseRequested('@agent-browser\n\nBrowser tab context:')).toBe(true);
+    expect(isBrowserUseRequested('Use the selected openhouse Browser tab as the bound target.')).toBe(true);
     expect(isBrowserUseRequested('Use the selected OpenDesign Browser tab as the bound target.')).toBe(true);
   });
 

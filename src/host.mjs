@@ -80,7 +80,7 @@ const HarnessProfile = {
   }
 }
 
-// OpenDesign owns the desktop authentication handshake, sidecar supervision and shutdown.
+// openhouse owns the desktop authentication handshake, sidecar supervision and shutdown.
 const Sidecars = {
   name: 'house-sidecars', inject: ['houseAgentEnv'],
   apply(ctx) {

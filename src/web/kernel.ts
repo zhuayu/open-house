@@ -83,7 +83,7 @@ export async function bootWorkbench(container: HTMLElement, hooks: WorkbenchHook
       },
     })
     signal.throwIfAborted()
-    if (!ctx.get('uiRenderer')) throw new Error('The Open House workspace renderer did not activate')
+    if (!ctx.get('uiRenderer')) throw new Error('The openhouse workspace renderer did not activate')
     await mountClient(ctx, container)
     signal.throwIfAborted()
     return dispose

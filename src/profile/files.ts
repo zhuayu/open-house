@@ -95,7 +95,7 @@ export function registerFiles(ctx: Context, root: string) {
   }))
   ctx.tools.register(defineTool({
     name: 'read',
-    description: 'Read a UTF-8 project file or a task-input: attachment by exact reference (up to 2 MiB). Use read_design_resource for bundled OpenDesign files.',
+    description: 'Read a UTF-8 project file or a task-input: attachment by exact reference (up to 2 MiB). Use read_design_resource for bundled openhouse files.',
     parameters: { file_path },
     output,
     async execute(args, { signal }) {

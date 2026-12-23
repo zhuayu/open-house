@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "OpenDesign Web Clipper"
+    "message": "openhouse Web Clipper"
   },
   "extensionDescription": {
-    "message": "Guarda páginas, kits de marca, capturas, imágenes y JSON de importación de Figma en tu Library de OpenDesign."
+    "message": "Guarda páginas, kits de marca, capturas, imágenes y JSON de importación de Figma en tu Library de openhouse."
   }
 }

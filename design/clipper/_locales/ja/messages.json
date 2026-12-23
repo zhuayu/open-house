@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "OpenDesign Web Clipper"
+    "message": "openhouse Web Clipper"
   },
   "extensionDescription": {
-    "message": "ページ、デザインシステム、スクリーンショット、画像、Figma インポート JSON を OpenDesign Library に保存します。"
+    "message": "ページ、デザインシステム、スクリーンショット、画像、Figma インポート JSON を openhouse Library に保存します。"
   }
 }

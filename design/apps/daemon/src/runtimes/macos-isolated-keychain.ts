@@ -217,7 +217,7 @@ case "\${HOME:-}" in
           printf '%s\\n' "$_od_pw" > "$_od_marker" || exit 1
           /bin/chmod 600 "$_od_marker" 2>/dev/null || true
         fi
-      ) || printf '%s\\n' 'OpenDesign: could not initialize isolated macOS session keychain' >&2
+      ) || printf '%s\\n' 'openhouse: could not initialize isolated macOS session keychain' >&2
     fi
     if [ -f "$_od_marker" ] && [ -f "$_od_kc" ]; then
       _od_pw=""
@@ -320,7 +320,7 @@ export function prepareAmrMacKeychainLauncher(
     return launcher;
   } catch (error) {
     console.warn(
-      'OpenDesign: could not prepare the AMR macOS isolated-keychain launcher; using the selected companion:',
+      'openhouse: could not prepare the AMR macOS isolated-keychain launcher; using the selected companion:',
       error instanceof Error ? error.message : String(error),
     );
     return opencodeBin;
@@ -442,7 +442,7 @@ export function ensureMacOsIsolatedKeychain(
     return true;
   } catch (error) {
     console.warn(
-      'OpenDesign: could not initialize isolated macOS keychain:',
+      'openhouse: could not initialize isolated macOS keychain:',
       error instanceof Error ? error.message : String(error),
     );
     return false;

@@ -4,8 +4,8 @@
 <dict>
   <key>CFBundleExecutable</key><string>OpenHouseLauncher</string>
   <key>CFBundleIdentifier</key><string>local.openhouse.workspace-launcher</string>
-  <key>CFBundleName</key><string>Open House</string>
-  <key>CFBundleDisplayName</key><string>Open House</string>
+  <key>CFBundleName</key><string>openhouse</string>
+  <key>CFBundleDisplayName</key><string>openhouse</string>
   <key>CFBundleIconFile</key><string>icon.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1.0</string>

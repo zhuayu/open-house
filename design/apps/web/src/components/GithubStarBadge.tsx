@@ -4,21 +4,19 @@
 // count via `useGithubStars` (shared module-scoped cache) and
 // renders a small CTA that opens the GitHub repo in a new tab. The
 // hook handles offline / rate-limited failures so the pill simply
-// falls back to 'Star' with a placeholder count.
+// falls back to 'Star' without a count.
 
 import { Icon } from './Icon';
 import { useT } from '../i18n';
 import {
   formatStars,
   GITHUB_REPO_URL,
-  GITHUB_STARS_FALLBACK_LABEL,
   useGithubStars,
 } from './useGithubStars';
 
 export function GithubStarBadge() {
   const t = useT();
   const count = useGithubStars();
-  const countLabel = count == null ? GITHUB_STARS_FALLBACK_LABEL : formatStars(count);
 
   return (
     <a
@@ -33,12 +31,12 @@ export function GithubStarBadge() {
     >
       <Icon name="github-filled" size={16} className="entry-star-badge__icon" />
       <span className="entry-star-badge__label">{t('entry.githubStarLabel')}</span>
-      <span className="entry-star-badge__sep" aria-hidden>
-        ·
-      </span>
-      <span className="entry-star-badge__count">
-        {countLabel}
-      </span>
+      {count != null ? (
+        <>
+          <span className="entry-star-badge__sep" aria-hidden>·</span>
+          <span className="entry-star-badge__count">{formatStars(count)}</span>
+        </>
+      ) : null}
     </a>
   );
 }

@@ -104,10 +104,14 @@ describe("open-design host contract", () => {
     expect(detectOpenDesignHostClientType(scope)).toBe("desktop");
   });
 
-  it("falls back to web when no host is installed", () => {
+  it("falls back to web when no host is installed", async () => {
     expect(getOpenDesignHost({})).toBeNull();
     expect(isOpenDesignHostAvailable({})).toBe(false);
     expect(detectOpenDesignHostClientType({})).toBe("web");
+    await expect(openHostProjectPath("project-1", {})).resolves.toEqual({
+      ok: false,
+      reason: "openhouse host is not available",
+    });
   });
 
   it("wraps host action throws into structured failures", async () => {

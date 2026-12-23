@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-contents='Open House.app/Contents'
+contents='openhouse.app/Contents'
 mkdir -p "$contents/MacOS" "$contents/Resources"
 cp src/macos/Info.plist "$contents/Info.plist"
 cp src/macos/icon.icns "$contents/Resources/icon.icns"

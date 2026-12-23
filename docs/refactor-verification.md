@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [架构](architecture.md) · [复测命令](development.md#验证顺序) · [Agent 使用](agents.md)
 
-本轮使用 macOS Apple Silicon、Node.js 24.22.3、pnpm 10.33.2。界面比较的基线是重构前的 [Open House 7c4285a9](https://github.com/zhuayu/open-house/commit/7c4285a9d88e2c699f0c949598da6ed5b77fbf5f)。另以 OpenDesign 0.27.4 参考源码核验路由、样式和组件，以 DeepSeek Harness 0.3.0-rc.4 参考源码核验依赖来源。没有把历史在线验收计入本轮。
+本轮使用 macOS Apple Silicon、Node.js 24.22.3、pnpm 10.33.2。界面比较的基线是重构前的 [openhouse 7c4285a9](https://github.com/zhuayu/open-house/commit/7c4285a9d88e2c699f0c949598da6ed5b77fbf5f)。另以 OpenDesign 0.27.4 参考源码核验路由、样式和组件，以 DeepSeek Harness 0.3.0-rc.4 参考源码核验依赖来源。没有把历史在线验收计入本轮。
 
 ## 结构变化
 

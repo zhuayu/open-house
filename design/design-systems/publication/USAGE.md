@@ -1,6 +1,6 @@
 # Publication Usage
 
-Design System 2.0 package guide for OpenDesign agents and reviewers.
+Design System 2.0 package guide for openhouse agents and reviewers.
 
 ## Read Order
 

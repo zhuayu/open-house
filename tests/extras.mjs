@@ -1,4 +1,4 @@
-// Run on Node 24 against an already-running local Open House server.
+// Run on Node 24 against an already-running local openhouse server.
 // Only temporary, locally managed projects and their own template are changed.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -173,7 +173,7 @@ async function checkTemplate(source) {
 const status = await json('/api/daemon/status')
 assert.ok(status.ok && !status.shuttingDown && status.bindHost === '127.0.0.1')
 const root = await realpath(join(import.meta.dirname, '..'))
-assert.ok((await realpath(status.dataDir)).startsWith(root + sep), 'Expected isolated Open House data')
+assert.ok((await realpath(status.dataDir)).startsWith(root + sep), 'Expected isolated openhouse data')
 await withProject({ kind: 'prototype' }, async project => {
   await checkAssets(project)
   await checkSketch(project)

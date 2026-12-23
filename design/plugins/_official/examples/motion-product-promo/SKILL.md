@@ -58,7 +58,7 @@ script or font CDN is needed.
 ## Preview and video export
 Keep the stage edge to edge in both gallery and MP4 capture. Playback controls
 are an overlay that stays transparent until hovered or focused; never reserve
-stage space for them or include them in the poster. Inside an Open Design
+stage space for them or include them in the poster. Inside an openhouse
 project the motion source player fits the stage and owns the controls, so the
 preview shell yields its own fit and controls there.
 

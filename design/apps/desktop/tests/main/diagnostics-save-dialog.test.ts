@@ -40,6 +40,7 @@ describe("exportDiagnosticsToFile save dialog", () => {
     expect(showSaveDialog).toHaveBeenCalledTimes(1);
 
     const opts = showSaveDialog.mock.calls[0]![0];
+    expect(opts).toMatchObject({ title: "Export openhouse diagnostics" });
     expect(opts.defaultPath).not.toContain(sep);
     expect(opts.defaultPath).not.toContain("Downloads");
     expect(opts.properties).toContain("dontAddToRecent");

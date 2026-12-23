@@ -245,7 +245,7 @@ function createBriefAppHarness(options: {
   };
 }
 
-describe('local OpenDesign MCP brief app', () => {
+describe('local openhouse MCP brief app', () => {
   it('exposes collect_brief through the canonical MCP Apps resource', () => {
     const collectBrief = localMcpToolDefinitions().find(
       (tool) => tool.name === 'collect_brief',
@@ -844,7 +844,7 @@ describe('local OpenDesign MCP brief app', () => {
     });
   });
 
-  it('keeps user-facing MCP copy on public OpenDesign product terms', () => {
+  it('identifies openhouse and Vela Cloud in user-facing MCP copy', () => {
     const visibleToolCopy = localMcpToolDefinitions()
       .flatMap((tool) => [
         tool.description,
@@ -868,10 +868,11 @@ describe('local OpenDesign MCP brief app', () => {
       MCP_SERVER_INSTRUCTIONS,
     ].join('\n');
 
-    expect(userFacingCopy).toContain('OpenDesign Cloud');
+    expect(userFacingCopy).toContain('openhouse');
+    expect(userFacingCopy).toContain('Vela Cloud');
     expect(userFacingCopy).toContain('Local Codex');
     expect(userFacingCopy).not.toContain('Secure BYOK');
-    expect(userFacingCopy).not.toMatch(/\b(?:Vela|AMR)\b/u);
+    expect(userFacingCopy).not.toMatch(/\b(?:Open ?Design|AMR|Vela(?! Cloud))\b/u);
     expect(userFacingCopy).not.toMatch(/agent\s*:\s*["']?[a-z]/iu);
   });
 });

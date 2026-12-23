@@ -3,7 +3,7 @@
   "id": "mission-control",
   "name": "Mission Control Design System",
   "category": "Developer Tools",
-  "description": "Bundled OpenDesign package for Mission Control Design System, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
+  "description": "Bundled openhouse package for Mission Control Design System, derived from curated DESIGN.md, tokens.css, and components.html fixtures.",
   "source": {
     "type": "bundled",
     "origin": "OpenDesign curated bundled fixture"
