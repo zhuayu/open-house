@@ -317,7 +317,7 @@ describe('InlineModelSwitcher AMR row', () => {
     renderSwitcher({}, [amrAgent, codexAgent]);
 
     const chip = screen.getByRole('button', {
-      name: /OpenDesign/i,
+      name: /Vela Cloud/i,
     });
     expect(chip).toBe(screen.getByTestId('inline-model-switcher-chip'));
     expect(chip.getAttribute('aria-label')).toMatch(/·/u);
@@ -341,7 +341,7 @@ describe('InlineModelSwitcher AMR row', () => {
     );
 
     const chip = screen.getByTestId('inline-model-switcher-chip');
-    expect(chip.getAttribute('aria-label')).toContain('OpenDesign');
+    expect(chip.getAttribute('aria-label')).toContain('Vela Cloud');
     expect(chip.getAttribute('aria-label')).toContain('default');
     expect(chip.getAttribute('aria-label')).not.toContain('Kimi K2.6');
 
@@ -363,7 +363,7 @@ describe('InlineModelSwitcher AMR row', () => {
     );
   });
 
-  it('labels AMR without vela branding and keeps AMR models from AgentInfo.models', async () => {
+  it('labels AMR as Vela Cloud and keeps AMR models from AgentInfo.models', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = input.toString();
       if (url === '/api/integrations/vela/status') {
@@ -384,7 +384,7 @@ describe('InlineModelSwitcher AMR row', () => {
     renderSwitcher();
 
     expect(screen.getByTestId('inline-model-switcher-chip').textContent).toContain(
-      'OpenDesign',
+      'Vela Cloud',
     );
     expect(screen.getByTestId('inline-model-switcher-chip').textContent).not.toContain('AMR');
 
@@ -394,14 +394,14 @@ describe('InlineModelSwitcher AMR row', () => {
     expect(within(popover).getByTestId('inline-model-switcher-open-settings')).toBeTruthy();
     expect(within(popover).getByRole('button', { name: /settings/i })).toBeTruthy();
     const amrButton = await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Sign in$/i,
+      name: /^Vela Cloud\s+Sign in$/i,
     });
     expect(amrButton.querySelector('.inline-switcher__agent-status-icon')).toBeNull();
     expect(
       amrButton.querySelector('.inline-switcher__account-name')?.textContent,
-    ).toBe('OpenDesign');
+    ).toBe('Vela Cloud');
     expect(within(popover).queryByText(/AMR \(vela\)/i)).toBeNull();
-    expect(within(popover).queryByText(/vela/i)).toBeNull();
+    expect(within(popover).queryByText(/^vela$/i)).toBeNull();
     expect(within(popover).queryByText(/Not signed in/i)).toBeNull();
 
     const modelPicker = within(popover).getByTestId(
@@ -476,13 +476,13 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     const amrButton = await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Signed in$/i,
+      name: /^Vela Cloud\s+Signed in$/i,
     });
     expect(within(popover).queryByText(/manual-amr@example\.local/i)).toBeNull();
     expect(within(popover).queryByRole('button', { name: 'Sign out' })).toBeNull();
   });
 
-  it('shows wallet balance in the OpenDesign account row when signed-in status has no account summary', async () => {
+  it('shows wallet balance in the Vela Cloud account row when signed-in status has no account summary', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = input.toString();
       if (url === '/api/integrations/vela/status') {
@@ -525,7 +525,7 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Signed in$/i,
+      name: /^Vela Cloud\s+Signed in$/i,
     });
     await waitFor(() => {
       expect(within(popover).getByText('Allowance')).toBeTruthy();
@@ -1179,7 +1179,7 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     const amrButton = await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Signed in$/i,
+      name: /^Vela Cloud\s+Signed in$/i,
     });
     expect(within(popover).queryByText(/@/i)).toBeNull();
     expect(within(popover).queryByRole('button', { name: 'Sign out' })).toBeNull();
@@ -1209,7 +1209,7 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     const amrButton = await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Signing in/i,
+      name: /^Vela Cloud\s+Signing in/i,
     });
     expect(
       within(popover)
@@ -1260,7 +1260,7 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     const amrButton = await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Signed in$/i,
+      name: /^Vela Cloud\s+Signed in$/i,
     });
     fireEvent.click(amrButton);
 
@@ -1271,7 +1271,7 @@ describe('InlineModelSwitcher AMR row', () => {
     });
     expectVelaLoginWithAttribution(fetchMock, 'inline_model_switcher_amr_row');
     expect(
-      within(popover).getByRole('radio', { name: /^OpenDesign\s+Signing in/i }),
+      within(popover).getByRole('radio', { name: /^Vela Cloud\s+Signing in/i }),
     ).toBeTruthy();
   });
 
@@ -1306,20 +1306,20 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     const amrButton = await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Sign in$/i,
+      name: /^Vela Cloud\s+Sign in$/i,
     });
     fireEvent.click(amrButton);
 
     await waitFor(() => {
       expect(
         within(popover).getByRole('radio', {
-          name: /^OpenDesign\s+profile "prod" api URL: is not configured/i,
+          name: /^Vela Cloud\s+profile "prod" api URL: is not configured/i,
         }),
       ).toBeTruthy();
     });
     expect(
       within(popover).queryByRole('radio', {
-        name: /^OpenDesign\s+Sign-in failed\./i,
+        name: /^Vela Cloud\s+Sign-in failed\./i,
       }),
     ).toBeNull();
     expect(
@@ -1369,7 +1369,7 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     const amrButton = await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Sign in$/i,
+      name: /^Vela Cloud\s+Sign in$/i,
     });
     vi.useFakeTimers();
     fireEvent.click(amrButton);
@@ -1381,7 +1381,7 @@ describe('InlineModelSwitcher AMR row', () => {
     });
     expectVelaLoginWithAttribution(fetchMock, 'inline_model_switcher_amr_row');
     expect(
-      within(popover).getByRole('radio', { name: /^OpenDesign\s+Signing in/i }),
+      within(popover).getByRole('radio', { name: /^Vela Cloud\s+Signing in/i }),
     ).toBeTruthy();
 
     await act(async () => {
@@ -1397,7 +1397,7 @@ describe('InlineModelSwitcher AMR row', () => {
       }),
     );
     expect(
-      within(popover).getByRole('radio', { name: /^OpenDesign\s+Sign-in failed\./i }),
+      within(popover).getByRole('radio', { name: /^Vela Cloud\s+Sign-in failed\./i }),
     ).toBeTruthy();
     expect(
       popover.querySelector('.inline-switcher__account-status.is-error'),
@@ -1446,7 +1446,7 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     let amrButton = await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Sign in$/i,
+      name: /^Vela Cloud\s+Sign in$/i,
     });
     vi.useFakeTimers();
     fireEvent.click(amrButton);
@@ -1457,7 +1457,7 @@ describe('InlineModelSwitcher AMR row', () => {
       await Promise.resolve();
     });
     amrButton = within(popover).getByRole('radio', {
-      name: /^OpenDesign\s+Signing in/i,
+      name: /^Vela Cloud\s+Signing in/i,
     });
     expect(
       within(popover)
@@ -1480,7 +1480,7 @@ describe('InlineModelSwitcher AMR row', () => {
       }),
     );
     expect(
-      within(popover).getByRole('radio', { name: /^OpenDesign\s+Sign in$/i }),
+      within(popover).getByRole('radio', { name: /^Vela Cloud\s+Sign in$/i }),
     ).toBeTruthy();
   });
 
@@ -1532,7 +1532,7 @@ describe('InlineModelSwitcher AMR row', () => {
 
     const popover = screen.getByTestId('inline-model-switcher-popover');
     await within(popover).findByRole('radio', {
-      name: /^OpenDesign\s+Sign in$/i,
+      name: /^Vela Cloud\s+Sign in$/i,
     });
     vi.useFakeTimers();
     fireEvent.click(
@@ -1576,7 +1576,7 @@ describe('InlineModelSwitcher AMR row', () => {
       canonicalAuthAttemptId,
     ]);
     expect(
-      within(popover).getByRole('radio', { name: /^OpenDesign\s+Sign in$/i }),
+      within(popover).getByRole('radio', { name: /^Vela Cloud\s+Sign in$/i }),
     ).toBeTruthy();
     const statusCallsAfterCanonicalCancel = statusCalls;
     await act(async () => {
@@ -1585,7 +1585,7 @@ describe('InlineModelSwitcher AMR row', () => {
     expect(statusCalls).toBe(statusCallsAfterCanonicalCancel);
     expect(
       within(popover).queryByRole('radio', {
-        name: /^OpenDesign\s+Signing in/i,
+        name: /^Vela Cloud\s+Signing in/i,
       }),
     ).toBeNull();
   });
@@ -1623,15 +1623,15 @@ describe('InlineModelSwitcher AMR row', () => {
 
     fireEvent.click(screen.getByTestId('inline-model-switcher-chip'));
     let popover = screen.getByTestId('inline-model-switcher-popover');
-    await within(popover).findByRole('radio', { name: /^OpenDesign\s+Signed in$/i });
+    await within(popover).findByRole('radio', { name: /^Vela Cloud\s+Signed in$/i });
 
     fireEvent.click(screen.getByTestId('inline-model-switcher-chip'));
     expect(screen.queryByTestId('inline-model-switcher-popover')).toBeNull();
 
     fireEvent.click(screen.getByTestId('inline-model-switcher-chip'));
     popover = screen.getByTestId('inline-model-switcher-popover');
-    await within(popover).findByRole('radio', { name: /^OpenDesign\s+Sign in$/i });
-    expect(within(popover).queryByRole('radio', { name: /^OpenDesign\s+Signed in$/i })).toBeNull();
+    await within(popover).findByRole('radio', { name: /^Vela Cloud\s+Sign in$/i });
+    expect(within(popover).queryByRole('radio', { name: /^Vela Cloud\s+Signed in$/i })).toBeNull();
   });
 
   it('starts AMR re-login only after the user explicitly clicks the signed-out AMR row', async () => {
@@ -1677,14 +1677,14 @@ describe('InlineModelSwitcher AMR row', () => {
 
     fireEvent.click(screen.getByTestId('inline-model-switcher-chip'));
     const popover = screen.getByTestId('inline-model-switcher-popover');
-    await within(popover).findByRole('radio', { name: /^OpenDesign\s+Sign in$/i });
+    await within(popover).findByRole('radio', { name: /^Vela Cloud\s+Sign in$/i });
     expect(loginCalls).toBe(0);
 
     fireEvent.click(screen.getByTestId('inline-model-switcher-chip'));
     fireEvent.click(screen.getByTestId('inline-model-switcher-chip'));
     const reopenedPopover = screen.getByTestId('inline-model-switcher-popover');
     const reopenedAmrButton = await within(reopenedPopover).findByRole('radio', {
-      name: /^OpenDesign\s+Sign in$/i,
+      name: /^Vela Cloud\s+Sign in$/i,
     });
     expect(loginCalls).toBe(0);
 
@@ -1698,7 +1698,7 @@ describe('InlineModelSwitcher AMR row', () => {
   it('offers the BYOK provider catalogue, not the CLI agent catalogue, in the compact home popover', () => {
     // Bug: with BYOK active, the compact home-hero chip correctly showed the
     // BYOK model (e.g. gpt-4o), but opening the popover listed the local CLI
-    // agent's models (the OpenDesign cloud catalogue) instead of the BYOK
+    // agent's models (the Vela Cloud cloud catalogue) instead of the BYOK
     // provider's catalogue. The popover body must always reflect the active
     // execution mode; `compact` only affects layout density.
     const onApiModelChange = vi.fn();

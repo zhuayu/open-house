@@ -138,6 +138,8 @@ import { cachedHomeAmrFundingBlock, checkAmrFundingFeedback, confirmHomeAmrFundi
 import { ReferralNotice } from './ReferralNotice';
 import { HomeView, seedHomeComposerPrompt } from './HomeView';
 import { HomeInviteSurface, HomeInviteTrigger } from './HomeInviteSurface';
+import { useOpenHouseAccount } from '../providers/open-house-account';
+import { OpenHouseAccountControl } from './OpenHouseAccountControl';
 import { entryStrategyRoutingFields } from './entry-strategy-routing';
 import { EntryBlankState } from './EntryBlankState';
 import { RecentProjectsStrip, type ProjectCollectionScope } from './RecentProjectsStrip';
@@ -735,6 +737,10 @@ export function EntryShell({
   const railWorkspaceContext = accountFooterState === 'sign-in'
     ? null
     : workspaceContext;
+  const houseAccount = useOpenHouseAccount();
+  // A local account can sign in without a Vela installation. Only a real
+  // Cloud workspace can grant invite permissions or supply a member ID.
+  const inviteNeedsAccount = houseAccount ? !railWorkspaceContext : amrLoggedIn === false;
   const usesOpenDesignCloud = config.mode === 'daemon' && config.agentId === 'amr';
   const amrProfile = config.agentCliEnv?.amr?.OPEN_DESIGN_AMR_PROFILE ?? null;
   const amrAuthRequired =
@@ -753,7 +759,9 @@ export function EntryShell({
     navigate({ kind: 'home', view: 'onboarding' }, { replace: true });
   }, [amrAuthRequired, amrLoggedIn, usesOpenDesignCloud, view]);
   let accountFooterNotice: ReactNode = null;
-  if (accountFooterState === 'syncing') {
+  if (houseAccount) {
+    accountFooterNotice = <OpenHouseAccountControl surface="rail" />;
+  } else if (accountFooterState === 'syncing') {
     accountFooterNotice = <RailAccountSyncTip />;
   } else if (accountFooterState === 'recovering') {
     accountFooterNotice = <RailAccountRecoveryTip />;
@@ -2194,7 +2202,7 @@ export function EntryShell({
           }}
           onOpenSearch={() => setProjectSearchOpen(true)}
           open={railOpen}
-          inviteSlot={<HomeInviteTrigger signedOut={amrLoggedIn === false} context={railWorkspaceContext} />}
+          inviteSlot={<HomeInviteTrigger signedOut={inviteNeedsAccount} context={railWorkspaceContext} />}
           topRightSlot={<>
             {topRightCampaignAudience || (homeCampaignHostsVisible && amrLoggedIn === true) ? (
             <>
@@ -2285,7 +2293,19 @@ export function EntryShell({
                 {...homeViewProps}
                 isActive={view === 'home'}
                 referralNotice={<ReferralNotice accountId={amrLoggedIn === true ? amrAccountId : null} profile={amrRegistrationStatus?.profile?.trim() || amrProfile} consoleOrigin={amrRegistrationStatus?.consoleOrigin} active={view === 'home'} context={homeFundingContext} billing={workspaceBillingResponse} />}
-                inviteSurface={<HomeInviteSurface signedOut={amrLoggedIn === false} identityReady={!workspaceContextState.loading && !workspaceContextState.identityChangePending && !workspaceContextState.failure} accountId={amrLoggedIn === true ? amrAccountId : null} context={railWorkspaceContext} active={view === 'home'} onSignInRequested={() => { setInviteSignInRequest('start'); navigate({ kind: 'home', view: 'onboarding' }); }} openAfterSignIn={inviteSignInRequest === 'waiting'} onSignInInviteConsumed={() => setInviteSignInRequest(null)} />}
+                inviteSurface={<HomeInviteSurface
+                  signedOut={inviteNeedsAccount}
+                  identityReady={!workspaceContextState.loading && !workspaceContextState.identityChangePending && !workspaceContextState.failure}
+                  accountId={amrLoggedIn === true ? amrAccountId : null}
+                  context={railWorkspaceContext}
+                  active={view === 'home'}
+                  onSignInRequested={houseAccount ? undefined : () => {
+                    setInviteSignInRequest('start');
+                    navigate({ kind: 'home', view: 'onboarding' });
+                  }}
+                  openAfterSignIn={inviteSignInRequest === 'waiting'}
+                  onSignInInviteConsumed={() => setInviteSignInRequest(null)}
+                />}
                 /* Home is the one composer in the shell and consumes the page
                    handoff. The community view used to dock a second HomeView
                    (`variant="dock"`) with a handoff of its own; that mount
@@ -2629,6 +2649,7 @@ function OnboardingView({
 }) {
   const t = useT();
   const analytics = useAnalytics();
+  const house = useOpenHouseAccount();
   const [step, setStep] = useState(0);
   const [runtime, setRuntime] = useState<'amr' | 'local' | 'byok' | null>(null);
   const [apiKeyVisible, setApiKeyVisible] = useState(false);
@@ -3582,13 +3603,13 @@ function OnboardingView({
   }
 
   useEffect(() => {
-    if (!autoCloudSignInRequested || !amrStatusResolved || autoCloudSignInClaimedRef.current) return;
+    if (house || !autoCloudSignInRequested || !amrStatusResolved || autoCloudSignInClaimedRef.current) return;
     // The invitation entry hands off before starting auth: this mounted
     // welcome screen owns the single login request and its cancel/retry UI.
     autoCloudSignInClaimedRef.current = true;
     onAutoCloudSignInConsumed?.();
     if (!amrLoginBusy) void handleCloudSignIn();
-  }, [autoCloudSignInRequested, amrStatusResolved]);
+  }, [autoCloudSignInRequested, amrStatusResolved, house]);
 
   async function handleCancelAmrLogin() {
     if (!amrLoginBusy || amrLoginCancelPending) return;
@@ -4068,11 +4089,17 @@ function OnboardingView({
       >
         <div className="onboarding-cloud__pane">
           <div className="onboarding-cloud__center">
-            <img className={onboardingWelcomeStyles.logo} src="/auth-symbol.svg" alt="OpenDesign" />
-            <h1 className="onboarding-cloud__title">{t('settings.onboardingCloudTitle')}</h1>
+            <img className={onboardingWelcomeStyles.logo} src="/auth-symbol.svg" alt={t('app.brand')} />
+            <h1 className="onboarding-cloud__title">{house ? t('app.brand') : t('settings.onboardingCloudTitle')}</h1>
             <p className="onboarding-cloud__body">{t('settings.onboardingCloudBody')}</p>
             <div className={onboardingWelcomeStyles.signInAction}>
-              {!amrSignedIn && !amrStatusResolving && !cloudBusy ? (
+              {house ? <OpenHouseAccountControl surface="welcome" /> : null}
+              {house?.name && hasRestorableModelSourceConfig && !(config.mode === 'daemon' && config.agentId === 'amr') ? (
+                <button type="button" className="onboarding-cloud__primary" onClick={onFinish}>
+                  {t('settings.onboardingContinue')}
+                </button>
+              ) : null}
+              {!house && !amrSignedIn && !amrStatusResolving && !cloudBusy ? (
                 <span className={onboardingWelcomeStyles.creditCorner}>
                   <span
                     className={`${onboardingWelcomeStyles.credits} od-tooltip`}
@@ -4088,7 +4115,7 @@ function OnboardingView({
               ) : null}
               <button
                 type="button"
-                className="onboarding-cloud__primary"
+                className={house ? onboardingWelcomeStyles.cancel : 'onboarding-cloud__primary'}
                 onClick={() => {
                   if (amrStatusResolving) return;
                   if (amrLoginError) {
@@ -4118,13 +4145,14 @@ function OnboardingView({
               >
                 <Icon name="log-in" size={17} />
                 <span>
+                  {house ? t('settings.amrCloud') + ' · ' : null}
                   {amrStatusResolving
                       ? t('common.loading')
                       : cloudBusy
                         ? t('settings.amrSigningIn')
                         : amrSignedIn
                         ? t('settings.onboardingCloudContinue')
-                        : t('settings.onboardingCloudSignIn')}
+                        : house ? t('settings.amrAuthorize') : t('settings.onboardingCloudSignIn')}
                 </span>
               </button>
               {activationHintVisible ? (
@@ -4213,7 +4241,7 @@ function OnboardingView({
           <footer className="onboarding-cloud__footer">
             <LanguageMenu placement="up" align="start" />
             <span>
-              © {new Date().getFullYear()} OpenDesign · {t('settings.onboardingCloudRights')}
+              © {new Date().getFullYear()} openhouse · {t('settings.onboardingCloudRights')}
             </span>
           </footer>
         </div>
@@ -4350,7 +4378,7 @@ function OnboardingView({
       <footer className="onboarding-view__footer">
         <LanguageMenu placement="up" align="start" />
         <span>
-          © {new Date().getFullYear()} OpenDesign · {t('settings.onboardingCloudRights')}
+          © {new Date().getFullYear()} openhouse · {t('settings.onboardingCloudRights')}
         </span>
       </footer>
       {dshSetup ? (

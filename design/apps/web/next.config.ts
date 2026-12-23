@@ -197,6 +197,7 @@ export function cmsHostReleaseFingerprint(
 
 const nextConfig: NextConfig = {
   env: {
+    NEXT_PUBLIC_OPEN_HOUSE_AUTH: existsSync(resolve(WEB_ROOT, '../../../src/web/kernel.ts')) ? '1' : undefined,
     // Embedded in the client at build time. Packaged servers use the already
     // compiled client and need not retain source files to load this config.
     NEXT_PUBLIC_CMS_HOST_RELEASE: existsSync(resolve(WEB_ROOT, 'src/components/touchpoint-component.ts'))

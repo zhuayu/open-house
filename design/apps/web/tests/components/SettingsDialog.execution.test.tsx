@@ -413,10 +413,10 @@ function renderSettingsDialog(
 }
 
 // The signed-out banner carries its own "Sign up / Sign in"; card-level
-// assertions scope to the OpenDesign card so they don't match the banner.
+// assertions scope to the Vela Cloud card so they don't match the banner.
 function amrCardElement(): HTMLElement {
   const card = screen.getByTestId('settings-agent-select-amr').closest('.agent-card');
-  if (!(card instanceof HTMLElement)) throw new Error('missing OpenDesign card');
+  if (!(card instanceof HTMLElement)) throw new Error('missing Vela Cloud card');
   return card;
 }
 
@@ -2862,7 +2862,7 @@ describe('SettingsDialog execution settings Local CLI interactions', () => {
     await waitForPersist(onPersist, expect.objectContaining({ agentId: embedded.id }), {});
   });
 
-  it('pins OpenDesign to the top of the installed CLI list', () => {
+  it('pins Vela Cloud to the top of the installed CLI list', () => {
     const claudeAgent: AgentInfo = {
       id: 'claude',
       name: 'Claude Code',
@@ -3484,7 +3484,7 @@ describe('SettingsDialog execution settings Local CLI interactions', () => {
     ).toBeTruthy();
   });
 
-  it('renders the AMR local agent without vela branding and with the Local CLI test action', async () => {
+  it('renders the AMR local agent as Vela Cloud and with the Local CLI test action', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = input.toString();
       if (url === '/api/workspace/context') {
@@ -3524,7 +3524,8 @@ describe('SettingsDialog execution settings Local CLI interactions', () => {
     expect(screen.getByTestId('settings-agent-select-amr')).toBeTruthy();
     expect(screen.queryByText('1.0.0')).toBeNull();
     expect(screen.queryByText(/AMR \(vela\)/i)).toBeNull();
-    expect(screen.queryByText(/vela/i)).toBeNull();
+    expect(within(amrCardElement()).getByText('Vela Cloud')).toBeTruthy();
+    expect(screen.queryByText(/^vela$/i)).toBeNull();
     expect(screen.queryByText(/Not signed in/i)).toBeNull();
     expect(screen.getByText('Official')).toBeTruthy();
     expect(screen.queryByText('Lower cost')).toBeNull();
@@ -3534,7 +3535,7 @@ describe('SettingsDialog execution settings Local CLI interactions', () => {
     expect(screen.queryByRole('button', { name: 'Test' })).toBeNull();
   });
 
-  it('selects the signed-out OpenDesign row in place and only then offers sign-up', async () => {
+  it('selects the signed-out Vela Cloud row in place and only then offers sign-up', async () => {
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = input.toString();
       if (url === '/api/workspace/context') {
@@ -3585,7 +3586,7 @@ describe('SettingsDialog execution settings Local CLI interactions', () => {
     ).toBeTruthy();
   });
 
-  it('commits OpenDesign as the CLI once sign-in from its selected card succeeds', async () => {
+  it('commits Vela Cloud as the CLI once sign-in from its selected card succeeds', async () => {
     let loginStarted = false;
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = input.toString();
@@ -3649,7 +3650,7 @@ describe('SettingsDialog execution settings Local CLI interactions', () => {
     fireEvent.click(
       await within(amrCard).findByRole('button', { name: 'Sign up / Sign in' }),
     );
-    // Selected in Settings only: committing a signed-out OpenDesign would
+    // Selected in Settings only: committing a signed-out Vela Cloud would
     // send the user back to onboarding.
     expect(
       onPersist.mock.calls.some(([config]) => (config as AppConfig).agentId === 'amr'),
@@ -3665,7 +3666,7 @@ describe('SettingsDialog execution settings Local CLI interactions', () => {
     );
   }, 15_000);
 
-  it('keeps a DeepSeek Harness choice made after a pending OpenDesign pick when sign-in lands later', async () => {
+  it('keeps a DeepSeek Harness choice made after a pending Vela Cloud pick when sign-in lands later', async () => {
     let loginStarted = false;
     let companionInstalled = false;
     const dshAgent: AgentInfo = {
@@ -5176,12 +5177,12 @@ describe('SettingsDialog MCP server interactions', () => {
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith('/api/mcp/install-info');
     });
-    expect(screen.getByRole('heading', { name: /Connect OpenDesign to your coding agent/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Connect openhouse to your coding agent/i })).toBeTruthy();
     expect(screen.queryByText(/Run this command in your terminal/i)).toBeNull();
     await waitFor(() => {
       expect(screen.getByText(/claude mcp add-json --scope user open-design/i)).toBeTruthy();
     });
-    expect(screen.getByText(/Keep OpenDesign running\. Restart your coding agent after setup\./i)).toBeTruthy();
+    expect(screen.getByText(/Keep openhouse running\. Restart your coding agent after setup\./i)).toBeTruthy();
     expect(screen.getByText(/What your agent can do/i)).toBeTruthy();
   });
 
@@ -6223,7 +6224,7 @@ describe('SettingsDialog about interactions', () => {
 
     fireEvent.click(screen.getByRole('button', { name: en['settings.updateViewReleases'] }));
 
-    expect(openExternalUrlMock).toHaveBeenCalledWith('https://github.com/nexu-io/open-design/releases');
+    expect(openExternalUrlMock).toHaveBeenCalledWith('https://github.com/zhuayu/open-house/releases');
   });
 
   it('downloads an available packaged update from the about page', async () => {

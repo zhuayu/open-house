@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { installErrorHandlers } from '../../src/analytics/error-tracking';
 import { MatrixLoader } from '../../src/components/MatrixLoader';
 import { installWebObservability } from '../../src/observability/install';
+import { OpenHouseAccountProvider } from '../../src/providers/open-house-account';
 import { installChatScrollExperiments } from '../../src/runtime/chat-scroll-experiments';
 import { installChatScrollTakeover } from '../../src/runtime/chat-scroll-takeover';
 import { bootWorkbench } from '../../src/runtime/harness-web.mjs';
@@ -29,7 +30,7 @@ function LoadingShell() {
   return (
     <div className="od-loading-shell">
       <MatrixLoader />
-      <span>Loading OpenDesign…</span>
+      <span>Loading openhouse…</span>
     </div>
   );
 }
@@ -69,5 +70,10 @@ export function ClientApp() {
   if (failure) throw failure;
   // Keep the Next root's I18n and analytics contexts. Harness controls the
   // mount point without a second React runtime or a layout wrapper.
-  return target ? createPortal(<App />, target) : <LoadingShell />;
+  return target ? createPortal(
+    process.env.NEXT_PUBLIC_OPEN_HOUSE_AUTH === '1'
+      ? <OpenHouseAccountProvider><App /></OpenHouseAccountProvider>
+      : <App />,
+    target,
+  ) : <LoadingShell />;
 }

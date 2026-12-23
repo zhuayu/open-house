@@ -253,7 +253,9 @@ export function AmrAccountControl({
           onClick={onSignIn}
         >
           {signInIcon ? <Icon name={signInIcon} size={15} aria-hidden /> : null}
-          {signInLabel ?? t('settings.amrSignIn')}
+          {process.env.NEXT_PUBLIC_OPEN_HOUSE_AUTH === '1'
+            ? t('settings.amrAuthorize') + ' ' + t('settings.amrCloud')
+            : signInLabel ?? t('settings.amrSignIn')}
         </button>
       ) : null}
       {hasError ? (

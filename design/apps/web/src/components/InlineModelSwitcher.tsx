@@ -169,11 +169,11 @@ function markAmrReminderSeen(): void {
 }
 
 function displayAgentName(agent: Pick<AgentInfo, 'id' | 'name'>): string {
-  return agent.id === 'amr' ? 'OpenDesign' : agent.name;
+  return agent.id === 'amr' ? 'Vela Cloud' : agent.name;
 }
 
 function displayAgentChipName(agent: Pick<AgentInfo, 'id' | 'name'>): string {
-  return agent.id === 'amr' ? 'OpenDesign' : displayAgentName(agent);
+  return agent.id === 'amr' ? 'Vela Cloud' : displayAgentName(agent);
 }
 
 export function InlineModelSwitcher({
@@ -554,6 +554,8 @@ export function InlineModelSwitcher({
       });
       onAgentChange?.(agentId);
       if (agentId !== 'amr') return;
+      // The adjacent Cloud authorization control owns the external handoff.
+      if (process.env.NEXT_PUBLIC_OPEN_HOUSE_AUTH === '1') return;
       if (amrLoginPending) {
         await handleAmrCancelLogin();
         return;
@@ -992,7 +994,7 @@ export function InlineModelSwitcher({
     ? t('settings.amrSigningIn')
     : amrLoggedIn
       ? amrPlanLabel ?? ''
-      : t('settings.amrSignIn');
+      : process.env.NEXT_PUBLIC_OPEN_HOUSE_AUTH === '1' ? t('settings.amrAuthorize') : t('settings.amrSignIn');
   const amrPendingHoverLabel = t('settings.amrCancelSignIn');
   // Visually hidden state for screen readers keeps announcing "signed in" even
   // when no plan label is shown.
@@ -1628,7 +1630,7 @@ export function InlineModelSwitcher({
                     type="button"
                     role="radio"
                     aria-checked={config.agentId === 'amr'}
-                    aria-label={`OpenDesign ${amrInlineStatus}`}
+                    aria-label={`${t('settings.amrCloud')} ${amrInlineStatus}`}
                     className="inline-switcher__account-id inline-switcher__account-select"
                     data-testid="inline-model-switcher-agent-amr"
                     title={amrLoginPending ? amrPendingHoverLabel : undefined}
@@ -1647,7 +1649,7 @@ export function InlineModelSwitcher({
                     <span className="inline-switcher__account-text">
                       <span className="inline-switcher__account-name-row">
                         <span className="inline-switcher__account-name">
-                          OpenDesign
+                          {t('settings.amrCloud')}
                         </span>
                         {amrLoggedIn ? (
                           <PlanBadge plan={amrPlanLabel} size="md" />

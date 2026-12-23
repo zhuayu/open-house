@@ -31,6 +31,7 @@ export function ShareSignInButton({ variant, actionLabel, onLoginSuccess }: {
 
   return (
     <div className={styles.wrap}>
+      {process.env.NEXT_PUBLIC_OPEN_HOUSE_AUTH === '1' ? <p className={styles.status}>{t('settings.amrCloud')}</p> : null}
       <ShareButton
         variant={variant}
         type="button"

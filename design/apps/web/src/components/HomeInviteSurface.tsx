@@ -4,6 +4,7 @@ import { workspaceAnalyticsDimensions } from '../analytics/workspace';
 import { useWorkspaceJourney } from '../analytics/use-workspace-journey';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCloudSignIn } from './use-cloud-sign-in';
+import { useOpenHouseAccount } from '../providers/open-house-account';
 import { createPortal } from 'react-dom';
 import { Button } from '@open-design/components';
 import type { WorkspaceCollabContext } from '@open-design/contracts';
@@ -41,7 +42,9 @@ interface Props {
 /** Account-scoped dismissal survives workspace changes without sharing it with
  * another account. Workspace membership IDs intentionally are not account IDs. */
 export function HomeInviteSurface({ accountId, context, active, signedOut = false, identityReady = true, onSignInRequested, openAfterSignIn = false, onSignInInviteConsumed }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const house = useOpenHouseAccount();
+  const [needsCloud, setNeedsCloud] = useState(false);
   const bannerRef = useRef<HTMLDivElement>(null);
   const storageKey = accountId ? `od.invitation-banner.dismissed:${encodeURIComponent(accountId)}` : signedOut ? 'od.invitation-banner.dismissed:local' : null;
   const [dismissal, setDismissal] = useState<string | null>(() => {
@@ -68,7 +71,10 @@ export function HomeInviteSurface({ accountId, context, active, signedOut = fals
   }, [pendingSignInInvite, openAfterSignIn, signedOut, accountId, identityReady, context, onSignInInviteConsumed]);
 
   function requestSignIn() {
-    if (onSignInRequested) onSignInRequested();
+    if (house) {
+      setNeedsCloud(true);
+      if (!house.revision && !house.pending) void house.login();
+    } else if (onSignInRequested) onSignInRequested();
     else void begin();
   }
 
@@ -81,7 +87,7 @@ export function HomeInviteSurface({ accountId, context, active, signedOut = fals
     }
     window.addEventListener(OPEN_INVITE, onOpen);
     return () => window.removeEventListener(OPEN_INVITE, onOpen);
-  }, [context, signedOut, begin, onSignInRequested]);
+  }, [context, signedOut, begin, onSignInRequested, house]);
   useEffect(() => {
     if (!storageKey) return;
     try {
@@ -144,16 +150,21 @@ export function HomeInviteSurface({ accountId, context, active, signedOut = fals
   }, [active, context, storageKey]);
   if (!signedOut && (!context || context.memberStatus !== 'active'
     || context.lifecycleState !== 'active' || !context.permissions.canInviteMembers)) return null;
+  const signing = house ? house.pending : signInState === 'signing';
   const banner = active && storageKey && dismissal !== storageKey ? (
     <div ref={bannerRef} className={styles.banner} data-home-invite-row role="region" aria-label={t('homeInvite.invite')}>
       <span className={styles.copy}>{t('homeInvite.banner')}</span>
-      <Button variant="ghost" className={styles.invite} disabled={signInState === 'signing'} onClick={() => { setEntryFrom('home_banner'); bannerJourney.click('invite_teammates'); signedOut ? requestSignIn() : setOpen(true); }}>{t(signInState === 'signing' ? 'settings.amrSigningIn' : 'homeInvite.invite')}</Button>
+      <Button variant="ghost" className={styles.invite} disabled={signedOut && (signing || house?.busy)} onClick={() => { setEntryFrom('home_banner'); bannerJourney.click('invite_teammates'); signedOut ? requestSignIn() : setOpen(true); }}>{t(signedOut && signing ? 'settings.amrSigningIn' : 'homeInvite.invite')}</Button>
       <Button variant="ghost" className={styles.close} aria-label={t('homeInvite.dismiss')} onClick={dismiss}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg></Button>
     </div>
   ) : null;
   return (
     <>
       {banner ?? (active ? <div className={styles.bannerSpace} data-home-invite-row data-dismissed={dismissal === storageKey ? "true" : undefined} aria-hidden="true" /> : null)}
+      {(active || entryFrom === 'home_header') && needsCloud && signedOut && house?.name ? (
+        <Toast tone="default" placement="top" portalToBody ttlMs={6000} onDismiss={() => setNeedsCloud(false)}
+          message={locale.startsWith('zh') ? '邀请成员需在设置中单独授权 Vela Cloud。' : 'To invite teammates, authorize Vela Cloud separately in Settings.'} />
+      ) : null}
       {signedOut && signInState === 'error' ? <p role="alert">{t('settings.amrLoginErrorCompact')}</p> : null}
       {signedOut && signInState === 'signing' ? <div role="status">{signInStatus?.activationUrl ? <a href={signInStatus.activationUrl} target="_blank" rel="noopener noreferrer">{t('settings.amrActivationOpen')}</a> : null}<Button onClick={() => void cancel()}>{t('settings.amrCancelSignIn')}</Button></div> : null}
       {sent ? <Toast key={sentGeneration} className={styles.toast} message={t('homeInvite.sent', { n: sent })} tone="success" placement="top" portalToBody ttlMs={4000} onDismiss={() => setSent(0)} /> : null}

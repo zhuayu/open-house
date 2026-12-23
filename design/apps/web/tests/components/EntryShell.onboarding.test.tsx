@@ -333,7 +333,7 @@ describe('EntryShell settings menu', () => {
       }
       if (url.endsWith('/api/github/open-design')) {
         return jsonResponse({
-          repo: 'nexu-io/open-design',
+          repo: 'zhuayu/open-house',
           stargazers_count: 56100,
           fetchedAt: Date.now(),
           stale: false,
@@ -499,7 +499,7 @@ describe('EntryShell project reopen request priority', () => {
         }
         if (url.endsWith('/api/github/open-design')) {
           return jsonResponse({
-            repo: 'nexu-io/open-design',
+            repo: 'zhuayu/open-house',
             stargazers_count: 0,
             fetchedAt: Date.now(),
             stale: false,
@@ -598,7 +598,7 @@ describe('EntryShell new project rail', () => {
         }
         if (url.endsWith('/api/github/open-design')) {
           return jsonResponse({
-            repo: 'nexu-io/open-design',
+            repo: 'zhuayu/open-house',
             stargazers_count: 0,
             fetchedAt: Date.now(),
             stale: false,
@@ -783,7 +783,7 @@ describe('EntryShell onboarding OpenDesign AMR runtime', () => {
     const entries = await screen.findAllByRole('button', { name: /^Invite$/ });
     expect(entries).toHaveLength(2);
     fireEvent.click(entries[entry === 'header' ? 0 : 1]!);
-    expect(await screen.findByRole('heading', { name: 'Welcome to OpenDesign' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Welcome to openhouse' })).toBeTruthy();
     expect(window.location.pathname).toBe('/onboarding');
     await waitFor(() => expect(fetchMock.mock.calls.filter(([url, init]) => String(url).endsWith('/api/integrations/vela/login') && init?.method === 'POST')).toHaveLength(1));
     expect(screen.getByRole('button', { name: /Cancel sign-in/i })).toBeTruthy();
@@ -803,7 +803,7 @@ describe('EntryShell onboarding OpenDesign AMR runtime', () => {
     const props = renderHome({ config, amrLoggedIn: false });
 
     expect(
-      await screen.findByRole('heading', { name: 'Welcome to OpenDesign' }),
+      await screen.findByRole('heading', { name: 'Welcome to openhouse' }),
     ).toBeTruthy();
     expect(await screen.findByText('Free Credits')).toBeTruthy();
     expect(screen.getByLabelText('New users get free starter credits to try DeepSeek V4.1 Flash.')).toBeTruthy();
@@ -830,7 +830,7 @@ describe('EntryShell onboarding OpenDesign AMR runtime', () => {
     expect(await screen.findByTestId('home-hero-input')).toBeTruthy();
     expect(window.location.pathname).toBe('/');
     expect(
-      screen.queryByRole('heading', { name: 'Welcome to OpenDesign' }),
+      screen.queryByRole('heading', { name: 'Welcome to openhouse' }),
     ).toBeNull();
   });
 
@@ -1523,7 +1523,7 @@ describe('EntryShell onboarding OpenDesign AMR runtime', () => {
       onRefreshAgents: vi.fn(() => [cliAgent()]),
     });
 
-    expect(await screen.findByRole('heading', { name: 'Welcome to OpenDesign' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Welcome to openhouse' })).toBeTruthy();
     expect(await findCloudSignInButton()).toBeTruthy();
     expect(screen.queryByRole('button', { name: /OpenDesign AMR/i })).toBeNull();
 
@@ -1539,13 +1539,13 @@ describe('EntryShell onboarding OpenDesign AMR runtime', () => {
     expect(screen.queryByText('Sign in to continue')).toBeNull();
   });
 
-  it('shows OpenDesign Cloud as the default connect surface when AMR is available', async () => {
+  it('shows Vela Cloud as the default connect surface when AMR is available', async () => {
     globalThis.fetch = vi.fn(async () =>
       jsonResponse({ loggedIn: false, profile: 'prod', user: null, configPath: '/x' }),
     ) as typeof fetch;
     renderOnboarding();
 
-    expect(screen.getByRole('heading', { name: 'Welcome to OpenDesign' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Welcome to openhouse' })).toBeTruthy();
     expect(await findCloudSignInButton()).toBeTruthy();
     // No runtime card, no AMR version text, no "Sign in to continue" CTA.
     expect(screen.queryByRole('button', { name: /OpenDesign AMR/i })).toBeNull();
@@ -2623,7 +2623,7 @@ describe('EntryShell onboarding OpenDesign AMR runtime', () => {
       onRefreshAgents: vi.fn(() => [cliAgent()]),
     });
 
-    expect(screen.getByRole('heading', { name: 'Welcome to OpenDesign' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Welcome to openhouse' })).toBeTruthy();
     const primary = screen.getByRole('button', { name: /Loading/i });
     expect(primary).toBeTruthy();
     expect(primary.getAttribute('aria-busy')).toBe('true');

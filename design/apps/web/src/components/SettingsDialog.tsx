@@ -1,6 +1,9 @@
+import { OPEN_DESIGN_GITHUB_REPO_URL } from '@open-design/contracts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, Dispatch, SetStateAction } from 'react';
 import { Button, VisuallyHidden } from '@open-design/components';
+import { OpenHouseAccountControl } from './OpenHouseAccountControl';
+import { useOpenHouseAccount } from '../providers/open-house-account';
 import type {
   AmrWalletSnapshot,
   WorkspaceCollabContext,
@@ -295,7 +298,7 @@ interface ByokProviderPreset {
 // sign-in coachmark when the user has not authorized AMR yet).
 export type SettingsHighlight = 'amr' | null;
 
-const OPEN_DESIGN_RELEASES_URL = 'https://github.com/nexu-io/open-design/releases';
+const OPEN_DESIGN_RELEASES_URL = `${OPEN_DESIGN_GITHUB_REPO_URL}/releases`;
 
 type AboutUpdatePrimaryAction = 'check' | 'download' | 'install' | 'quit';
 type AboutUpdateTone = 'neutral' | 'success' | 'warning' | 'error';
@@ -890,7 +893,7 @@ function cleanAgentVersionLabel(
 }
 
 function displayAgentName(agent: Pick<AgentInfo, 'id' | 'name'>): string {
-  return agent.id === 'amr' ? 'OpenDesign' : agent.name;
+  return agent.id === 'amr' ? 'Vela Cloud' : agent.name;
 }
 
 const AGENT_CLI_ENV_FIELDS = [
@@ -1718,6 +1721,7 @@ export function SettingsDialog({
   const [amrCardStatus, setAmrCardStatus] = useState<VelaLoginStatus | null>(null);
   const [amrCardStatusReady, setAmrCardStatusReady] = useState(false);
   const amrCardSignedIn = isAmrSessionAuthenticated(amrCardStatus);
+  const houseAccount = useOpenHouseAccount();
   // Picking OpenDesign while signed out only selects it inside Settings:
   // writing `agentId: 'amr'` without a session trips App's "cloud identity
   // rejected" guard, which bounces the user to onboarding. The selected card
@@ -4574,7 +4578,7 @@ export function SettingsDialog({
                 </button>
               </div>
               </div>
-              {cfg.mode === 'daemon' && !amrCardSignedIn ? (
+              {houseAccount ? <OpenHouseAccountControl surface="settings" /> : cfg.mode === 'daemon' && !amrCardSignedIn ? (
                 // Only prompt to sign into OpenDesign Cloud when NOT already
                 // signed in — the AMR/vela session IS the cloud identity (one
                 // session drives both), so a logged-in user has nothing to do

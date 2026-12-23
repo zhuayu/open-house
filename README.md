@@ -52,6 +52,8 @@ npm run build
 
 两种入口共享项目和端口。下次使用直接启动即可。macOS 构建完成后也可以双击 [openhouse.command](openhouse.command)。
 
+可选的 [openhouse 账号](docs/usage.md#openhouse-账号) 由独立服务处理。桌面和 Web 共用本机登录状态，离线创作无需登录。部署与测试见[登录服务说明](services/auth/README.md)。
+
 **已经有另一份 openhouse 正在运行？** 多个工作副本默认使用同一个进程命名空间。请在新终端先按[第二份副本的启动方法](docs/agents.md#在第二份副本中验收)设置独立测试 ID，再执行启动、状态和停止命令。这样可以在 17574 端口验收，无需关闭日常窗口。
 
 ### 3. 用两句话验证改稿和恢复
